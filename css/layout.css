@@ -1,0 +1,185 @@
+/* =========================================================
+   layout.css - header, nav, footer, container, grid
+   Owner: Shanti. Mobile-first: base styles are for phones,
+   then 768px (tablet) and 1200px (desktop) add more room.
+   ========================================================= */
+
+/* ---------- Container ---------- */
+.container {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-3);
+}
+
+/* ---------- Header ---------- */
+/* Sticky keeps the menu reachable while scrolling. flex-wrap lets the mobile
+   menu drop onto its own full-width row under the logo and Menu button. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-cream);
+  box-shadow: var(--shadow);
+}
+
+.logo {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* 44px minimum so it is easy to tap on a phone. */
+.nav-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-white);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* ---------- Navigation (mobile) ---------- */
+/* Hidden until nav.js adds .is-open, then shown as a vertical list. */
+.site-nav {
+  display: none;
+  width: 100%;
+}
+
+.site-nav.is-open {
+  display: block;
+}
+
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.site-nav a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.site-nav a:hover {
+  background: var(--color-blush);
+}
+
+/* Current page: nav.js sets aria-current="page" on the matching link. */
+.site-nav a[aria-current="page"] {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* "Design a Cake" stands out as a pill button. */
+.site-nav .nav-cta {
+  background: var(--color-accent-strong);
+  color: var(--color-white);
+  font-weight: 600;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.site-nav .nav-cta:hover {
+  background: var(--color-text);
+}
+
+.site-nav .nav-cta[aria-current="page"] {
+  color: var(--color-white);
+}
+
+/* ---------- Navigation (desktop) ---------- */
+/* 8 links need the room, so the menu stays collapsed until 1200px. */
+@media (min-width: 1200px) {
+  .nav-toggle {
+    display: none;
+  }
+
+  .site-nav {
+    display: block;
+    width: auto;
+  }
+
+  .site-nav ul {
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+  }
+}
+
+/* ---------- Main sections ---------- */
+.section {
+  padding-block: var(--space-6);
+}
+
+/* 1 column on phones, 2 on tablets, 3 on desktop. */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: var(--space-5) var(--space-3);
+  background: var(--color-blush);
+  text-align: center;
+}
+
+.site-footer p {
+  margin-bottom: var(--space-2);
+}
+
+/* ---------- Back to top ---------- */
+/* nav.js toggles the hidden attribute after scrolling. Round, 48px (over the 44px tap minimum). */
+.back-to-top {
+  position: fixed;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 40;
+  width: 48px;
+  height: 48px;
+  font-size: 1.25rem;
+  color: var(--color-white);
+  background: var(--color-accent-strong);
+  border: none;
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+/* Our button styles must not override the hidden attribute. */
+.back-to-top[hidden] {
+  display: none;
+}
