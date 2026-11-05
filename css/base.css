@@ -1,0 +1,125 @@
+/* =========================================================
+   base.css - design tokens, reset and typography
+   Owner: Shanti. Only Shanti changes token values (A5).
+   Every other CSS file uses these variables, never raw colors.
+   ========================================================= */
+
+/* ---------- Design tokens ---------- */
+:root {
+  --color-cream: #FFF8F0;          /* page background */
+  --color-blush: #F6E1DC;          /* soft section background */
+  --color-accent: #E8833A;         /* brand orange: decoration, borders, icons */
+  --color-accent-strong: #B85A17;  /* orange for buttons and links with text (passes contrast) */
+  --color-text: #3B2418;           /* dark chocolate body text */
+  --color-muted: #7A6458;          /* secondary text */
+  --color-white: #FFFFFF;
+  --color-error: #B3261E;
+  --color-success: #2E7D32;
+
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Inter", Arial, sans-serif;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 16px;
+  --space-4: 24px; --space-5: 32px; --space-6: 48px;
+  --radius: 16px; --radius-sm: 8px;
+  --shadow: 0 4px 16px rgba(59, 36, 24, 0.10);
+  --container: 1200px;
+}
+
+/* ---------- Small reset ---------- */
+/* Padding and borders stay inside an element's width, so sizes are predictable. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-cream);
+  line-height: 1.6;
+}
+
+/* Images never overflow their box, which prevents horizontal scrolling on phones. */
+img {
+  max-width: 100%;
+  display: block;
+  height: auto;
+}
+
+/* ---------- Typography ---------- */
+/* clamp(min, preferred, max): headings grow with the screen but never get too small or too big. */
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  margin: 0 0 var(--space-3);
+}
+
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+h2 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); }
+h3 { font-size: clamp(1.25rem, 2.5vw, 1.75rem); }
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+/* accent-strong, not accent, because plain orange text fails the 4.5:1 contrast rule. */
+a {
+  color: var(--color-accent-strong);
+}
+
+/* ---------- Keyboard focus ---------- */
+/* :focus-visible shows the outline for keyboard users without showing it on every mouse click. */
+:focus-visible {
+  outline: 3px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+/* ---------- Skip link ---------- */
+/* Hidden off-screen until a keyboard user presses Tab, then it jumps them past the menu. */
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -100px;
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-accent-strong);
+  color: var(--color-white);
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+/* ---------- Utilities ---------- */
+/* Hides text visually but screen readers still read it (e.g. labels for icon buttons). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Reduced motion ---------- */
+/* Respect users who turned off animations in their device settings. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
