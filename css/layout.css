@@ -183,3 +183,74 @@
 .back-to-top[hidden] {
   display: none;
 }
+
+/* =========================================================
+   Shared decorations (our own shapes, drawn in CSS/SVG)
+   ========================================================= */
+
+/* ---------- Wavy section edge ---------- */
+/* Add .wave-top to a section with a background color, e.g.
+   <section class="section section-blush wave-top">. A wave in the same
+   color sits on top of it, so the edge looks like soft frosting. */
+.section-blush {
+  background: var(--color-blush);
+}
+
+.wave-top {
+  position: relative;
+  margin-top: 40px; /* room for the wave */
+}
+
+.wave-top::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -39px; /* 1px overlap hides a hairline gap */
+  height: 40px;
+  background: inherit; /* same color as the section */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C150 2 250 2 400 22S650 42 800 22S1050 2 1200 22V40Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C150 2 250 2 400 22S650 42 800 22S1050 2 1200 22V40Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* ---------- Sparkle ---------- */
+/* A small 4-point star. Decoration only, so use it as
+   <span class="sparkle" aria-hidden="true"></span> and place it with your own CSS. */
+.sparkle {
+  display: inline-block;
+  width: 20px;
+  aspect-ratio: 1;
+  background: var(--color-accent);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+/* ---------- Stamp-edge photo frame ---------- */
+/* Wrap a photo: <div class="stamp-frame"><img ...></div>.
+   Two mask layers: a solid middle (content-box) plus a grid of
+   circles that cuts half-circles out of the outer edge. */
+.stamp-frame {
+  padding: 10px;
+  background: var(--color-white);
+  -webkit-mask:
+    linear-gradient(black 0 0) content-box,
+    radial-gradient(circle, transparent 5px, black 5.5px) -8px -8px / 16px 16px round;
+  mask:
+    linear-gradient(black 0 0) content-box,
+    radial-gradient(circle, transparent 5px, black 5.5px) -8px -8px / 16px 16px round;
+}
+
+/* ---------- Round step number ---------- */
+/* For numbered steps like "How to order": <span class="step-badge">1</span> */
+.step-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums; /* Cormorant's default "1" looks like a small "ı" */
+  color: var(--color-white);
+  background: var(--color-accent-strong);
+  border-radius: 50%;
+}
