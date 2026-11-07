@@ -1,8 +1,8 @@
 # Phase Tasks: Crazy Cake Lady
 
-Based on [PRD.md](PRD.md) §18 (Delivery Plan). Each member owns their own pages and features, so everyone can explain their part in the demo (PRD §19).
+Based on [PRD.md](../PRD.md) §18 (Delivery Plan). Each member owns their own pages and features, so everyone can explain their part in the demo (PRD §19).
 
-**Detailed step-by-step files (paste the whole file into an AI assistant):** [Shanti](tasks/shanti.md) · [Jehna](tasks/jehna.md) · [Stacey](tasks/stacey.md) · [Danielle](tasks/danielle.md) · [Kate](tasks/kate.md)
+**Detailed step-by-step files (paste the whole file into an AI assistant):** [Shanti](shanti.md) · [Jehna](jehna.md) · [Stacey](stacey.md) · [Danielle](danielle.md) · [Kate](kate.md)
 
 ## Who owns what
 
