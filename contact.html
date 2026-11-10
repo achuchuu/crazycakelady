@@ -33,11 +33,138 @@
     </nav>
   </header>
 
-  <main id="main">
-    <!-- Page content: Danielle. Use <section>, <article>, <aside> with headings. -->
+    <main id="main">
     <section class="section container">
-      <h1>Contact Us</h1>
-      <p>This page is being built.</p>
+      <h1>Contact &amp; Inquiries</h1>
+      <p>Reach Crazy Cake Lady through the links below, or fill in the practice inquiry form further down.</p>
+    </section>
+
+    <!-- Contact info: only facts from A3-->
+    <section class="section container" aria-labelledby="contact-info-heading">
+      <h2 id="contact-info-heading">Find Us</h2>
+      <address>
+        Alta Tierra Village, Jaro, Iloilo City 5000
+      </address>
+      <ul class="contact-links">
+        <li><a href="https://www.facebook.com/crazycakeladyiloilo" target="_blank" rel="noopener">Facebook page</a></li>
+        <li><a href="https://m.me/crazycakeladyiloilo" target="_blank" rel="noopener">Message us on Messenger</a></li>
+        <li><a href="https://forms.gle/98WqpED2pMQmi15fA" target="_blank" rel="noopener">Official order form (Google Form)</a></li>
+        <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Alta+Tierra+Village+Jaro+Iloilo+City" target="_blank" rel="noopener">View on Google Maps</a></li>
+      </ul>
+      <p><strong>Phone:</strong> +639613292717 </p>
+      <p><strong>Opening hours:</strong> 9:00 AM - 5:00 PM</p>
+    </section>
+
+    <!-- Inquiry form: validated by js/validation.js. novalidate turns off the browser's own popups so our messages show instead. -->
+    <section class="section container" aria-labelledby="inquiry-heading">
+      <h2 id="inquiry-heading">Inquiry Form</h2>
+      <p><strong>Demo only:</strong> this form does not send or store anything. To actually reach the bakery, use Messenger or the order form above.</p>
+      <p class="hint">All fields are required unless marked optional.</p>
+
+      <form id="inquiry-form" novalidate>
+        <div class="error-summary" tabindex="-1" hidden></div>
+
+        <div class="form-field">
+          <label for="first-name">First name</label>
+          <input id="first-name" name="first-name" type="text" autocomplete="given-name" aria-required="true" aria-describedby="first-name-error">
+          <p class="field-error" id="first-name-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="last-name">Last name</label>
+          <input id="last-name" name="last-name" type="text" autocomplete="family-name" aria-required="true" aria-describedby="last-name-error">
+          <p class="field-error" id="last-name-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-required="true" aria-describedby="email-error">
+          <p class="field-error" id="email-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="phone">Phone</label>
+          <p class="hint" id="phone-hint">e.g. 0917 123 4567</p>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" aria-required="true" aria-describedby="phone-hint phone-error">
+          <p class="field-error" id="phone-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="date">Preferred date</label>
+          <input id="date" name="date" type="date" aria-required="true" aria-describedby="date-error">
+          <p class="field-error" id="date-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="time">Preferred time</label>
+          <input id="time" name="time" type="time" aria-required="true" aria-describedby="time-error">
+          <p class="field-error" id="time-error" hidden></p>
+        </div>
+
+        <!-- The FIRST radio has id="occasion" so the error summary link (#occasion) jumps to it -->
+        <fieldset aria-describedby="occasion-error">
+          <legend>Occasion</legend>
+          <label class="form-option"><input type="radio" id="occasion" name="occasion" value="Birthday"> Birthday</label>
+          <label class="form-option"><input type="radio" id="occasion-wedding" name="occasion" value="Wedding"> Wedding</label>
+          <label class="form-option"><input type="radio" id="occasion-christening" name="occasion" value="Christening"> Christening</label>
+          <label class="form-option"><input type="radio" id="occasion-anniversary" name="occasion" value="Anniversary"> Anniversary</label>
+          <label class="form-option"><input type="radio" id="occasion-other" name="occasion" value="Other"> Other</label>
+          <p class="field-error" id="occasion-error" hidden></p>
+        </fieldset>
+
+        <div class="form-field">
+          <label for="cake-type">Cake type</label>
+          <select id="cake-type" name="cake-type" aria-required="true" aria-describedby="cake-type-error">
+            <option value="">Choose…</option>
+            <option value="Birthday">Birthday</option>
+            <option value="Wedding">Wedding</option>
+            <option value="Christening">Christening</option>
+            <option value="Custom">Custom</option>
+            <option value="My own design from the builder">My own design from the builder</option>
+          </select>
+          <p class="field-error" id="cake-type-error" hidden></p>
+        </div>
+
+        <fieldset>
+          <legend>Add-ons (optional)</legend>
+          <label class="form-option"><input type="checkbox" id="addon-candles" name="addons" value="Candles"> Candles (ask about availability)</label>
+          <label class="form-option"><input type="checkbox" id="addon-topper" name="addons" value="Cake topper"> Cake topper (ask about availability)</label>
+          <label class="form-option"><input type="checkbox" id="addon-message" name="addons" value="Message on cake"> Message on cake (ask about availability)</label>
+        </fieldset>
+
+        <div class="form-field">
+          <label for="message">Message</label>
+          <p class="hint" id="message-hint">Tell us about your cake, 10 to 1000 characters.</p>
+          <textarea id="message" name="message" rows="5" aria-required="true" aria-describedby="message-hint message-error"></textarea>
+          <p class="field-error" id="message-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="photo">Reference photo (optional)</label>
+          <p class="hint" id="photo-hint">An image file, up to 5 MB.</p>
+          <input id="photo" name="photo" type="file" accept="image/*" aria-describedby="photo-hint photo-error">
+          <p class="field-error" id="photo-error" hidden></p>
+        </div>
+
+        <button class="btn" type="submit">Check my details</button>
+      </form>
+
+      <!-- Shown by validation.js after a valid submit. Wording must never say "sent", "submitted" or "received". -->
+      <section class="form-success" id="form-success" tabindex="-1" aria-labelledby="success-heading" hidden>
+        <h2 id="success-heading">Thank you!</h2>
+        <p><strong>Demo: this page does not send or store your message.</strong></p>
+        <div class="form-field">
+          <label for="summary-text">Your details (you can copy these into Messenger)</label>
+          <textarea id="summary-text" rows="10" readonly></textarea>
+        </div>
+        <p class="copy-status" role="status"></p>
+        <div class="form-actions">
+          <button class="btn" type="button" id="copy-summary">Copy summary</button>
+          <a class="btn" href="https://m.me/crazycakeladyiloilo" target="_blank" rel="noopener">Open Messenger</a>
+          <a class="btn" href="https://forms.gle/98WqpED2pMQmi15fA" target="_blank" rel="noopener">Open order form</a>
+          <button class="btn" type="button" id="start-over">Start over</button>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -51,6 +178,7 @@
 
   <script src="js/cart-store.js" defer></script>
   <script src="js/nav.js" defer></script>
-  <!-- page-specific JS here, also with defer -->
+  <script src="js/validation.js" defer></script>
+
 </body>
 </html>

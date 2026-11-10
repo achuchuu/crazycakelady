@@ -31,7 +31,9 @@ Full spec: `PRD.md` in the repo. If this file and the PRD disagree, the PRD wins
 - Facebook: https://www.facebook.com/crazycakeladyiloilo (about 5.1K followers as of Nov 2026)
 - Order form (Google Form): https://forms.gle/98WqpED2pMQmi15fA
 - Messenger link: https://m.me/crazycakeladyiloilo
-- **Unknown until the owner replies:** phone, email, opening hours, real prices, real menu, freebie rules, photo permission. Leave these out, or show "To be confirmed".
+- Operating hours: 9:00 AM to 5:00 PM
+- Phone: +639613292717
+- **Unknown until the owner replies:** email, real prices, real menu, freebie rules, photo permission. Leave these out, or show "To be confirmed".
 
 ### A4. Folder and file structure (use these exact names, all lowercase)
 ```
