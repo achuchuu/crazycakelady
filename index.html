@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <!-- page-specific CSS here -->
+  <link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,10 +34,217 @@
   </header>
 
   <main id="main">
-    <!-- Page content: Kate. Use <section>, <article>, <aside> with headings. -->
-    <section class="section container">
-      <h1>Crazy Cake Lady</h1>
-      <p>This page is being built.</p>
+    <!-- home page content: kate. facts are from the studio's facebook page and order form -->
+
+    <!-- hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="awning" aria-hidden="true"></div>
+
+      <div class="container hero-inner">
+        <div>
+          <p class="label">Fine art cake studio · Jaro, Iloilo City</p>
+          <h1 id="hero-title">Design the cake you <em>imagine</em></h1>
+          <!-- tagline from their facebook page -->
+          <p class="hero-tagline">A fine art cake studio in Iloilo City. Thoughtfully designed, delicately made, inspired by you.</p>
+          <p class="actions">
+            <a class="btn btn-primary" href="builder.html">Design Your Cake</a>
+            <a class="btn btn-secondary" href="cakes.html">See Cakes</a>
+          </p>
+        </div>
+
+        <figure class="hero-figure">
+          <!-- not lazy because it is at the top -->
+          <img class="arch hero-photo" src="images/gallery/peach-flower-tall-cake.jpg" width="1000" height="1333" fetchpriority="high"
+               alt="A tall white four-tier cake with peach, orange and lilac flowers climbing up one side">
+          <!-- spinning badge, textpath puts the words on a circle -->
+          <svg class="spin-badge" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="badge-disc" cx="60" cy="60" r="58"/>
+            <path id="badge-ring" d="M16 60a44 44 0 1 1 88 0a44 44 0 1 1-88 0" fill="none"/>
+            <text class="badge-text"><textPath href="#badge-ring" textLength="268">FINE ART CAKE STUDIO · ILOILO CITY ·</textPath></text>
+            <path class="badge-star" d="M60 42l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+          </svg>
+          <figcaption><strong>Peach flower cake</strong> Four tiers, peach and lilac flowers</figcaption>
+          <!-- decoration only, so alt is empty -->
+          <img class="hero-polaroid hero-polaroid-1" src="images/gallery/lemon-blue-flower-cake-thumb.jpg"
+               width="400" height="500" alt="">
+          <img class="hero-polaroid hero-polaroid-2" src="images/gallery/white-cross-peony-cake-thumb.jpg"
+               width="400" height="500" alt="">
+        </figure>
+      </div>
+
+      <!-- moving words, written twice so the loop has no gap -->
+      <div class="ticker" aria-hidden="true">
+        <p class="ticker-track">
+          <span>Birthday cakes</span><span>Wedding cakes</span><span>Christening cakes</span><span>Custom cakes</span><span>Thoughtfully designed</span><span>Delicately made</span><span>Inspired by you</span>
+          <span>Birthday cakes</span><span>Wedding cakes</span><span>Christening cakes</span><span>Custom cakes</span><span>Thoughtfully designed</span><span>Delicately made</span><span>Inspired by you</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- what we offer -->
+    <section class="section container" aria-labelledby="offer-title">
+      <div class="board">
+        <p class="label">What we offer</p>
+        <h2 id="offer-title">On the menu</h2>
+        <ul class="plain-list">
+          <li class="menu-item">
+            <h3><a class="row-link" href="builder.html">Your own design</a></h3>
+            <span class="menu-dots" aria-hidden="true"></span>
+            <span class="menu-go" aria-hidden="true">Design it →</span>
+            <p>Choose the shape, tiers, flavor and flowers in our 3D Cake Builder, and see your cake before you order.</p>
+          </li>
+          <li class="menu-item">
+            <h3><a class="row-link" href="cakes.html">Celebration cakes</a></h3>
+            <span class="menu-dots" aria-hidden="true"></span>
+            <span class="menu-go" aria-hidden="true">Browse →</span>
+            <p>Birthdays, weddings, christenings and every milestone in between.</p>
+          </li>
+          <li class="menu-item">
+            <h3><a class="row-link" href="freebies.html">The pastry shop</a></h3>
+            <span class="menu-dots" aria-hidden="true"></span>
+            <span class="menu-go" aria-hidden="true">Step inside →</span>
+            <p>Little extras to pick for your sweet table.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- the studio. photos used with permission, see docs/credits.md -->
+    <section class="section section-blush wave-top" aria-labelledby="studio-title">
+      <div class="container split">
+        <figure class="split-figure">
+          <div class="arch studio-frame">
+            <img id="studio-photo" class="studio-photo" src="images/gallery/painted-landscape-cake.jpg"
+                 width="1000" height="1249" loading="lazy"
+                 alt="A tall yellow cake painted with a mountain landscape and autumn trees, with orange lilies rising up one side, on a white cake stand">
+          </div>
+          <button class="zoom-btn" type="button" aria-controls="studio-photo">Look closer</button>
+        </figure>
+        <div>
+          <p class="label">Meet the studio</p>
+          <h2 id="studio-title">Fine art, on a cake</h2>
+          <p>A two-person studio that specializes in floral cake design. Press "Look closer" to see the painting on this one.</p>
+          <!-- round photos are decoration, so alt is empty -->
+          <ul class="plain-list values">
+            <li>
+              <img class="value-thumb" src="images/gallery/white-cross-peony-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
+              <h3>Thoughtfully designed</h3>
+              <p>A limited number of orders, so every design gets full attention.</p>
+            </li>
+            <li>
+              <img class="value-thumb" src="images/gallery/pink-rose-cross-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
+              <h3>Delicately made</h3>
+              <p>Every flower and detail is handcrafted in sugar.</p>
+            </li>
+            <li>
+              <img class="value-thumb" src="images/gallery/hot-air-balloon-bunny-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
+              <h3>Inspired by you</h3>
+              <p>Your theme, your colors, your favorite flowers.</p>
+            </li>
+          </ul>
+          <p><a href="about.html">More about Crazy Cake Lady</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- featured cakes. home.js shows one panel at a time -->
+    <section class="section container" aria-labelledby="occasion-title">
+      <p class="label">Made for the moment</p>
+      <h2 id="occasion-title">What are you celebrating?</h2>
+
+      <div class="picker-tabs" role="group" aria-label="Choose an occasion" hidden>
+        <button class="picker-tab" type="button" data-show="birthday" aria-pressed="true">Birthday</button>
+        <button class="picker-tab" type="button" data-show="wedding" aria-pressed="false">Wedding</button>
+        <button class="picker-tab" type="button" data-show="christening" aria-pressed="false">Christening</button>
+      </div>
+
+      <div class="picker-stage">
+        <article class="picker-panel" data-panel="birthday">
+          <div class="stamp-frame picker-art">
+            <img src="images/gallery/hot-air-balloon-bunny-cake-thumb.jpg" width="400" height="500" loading="lazy"
+                 alt="A pastel tiered cake with clouds and bunting, topped by a bunny riding a hot-air balloon">
+          </div>
+          <div>
+            <h3>Birthday cakes</h3>
+            <p>From first birthdays to big milestones. This pastel cake has clouds, bunting, and a bunny floating up in a hot-air balloon.</p>
+            <p><a class="btn btn-secondary" href="cakes.html?category=birthday">See birthday cakes</a></p>
+          </div>
+        </article>
+
+        <article class="picker-panel" data-panel="wedding">
+          <div class="stamp-frame picker-art">
+            <img src="images/gallery/white-orchid-tiered-cake-thumb.jpg" width="400" height="500" loading="lazy"
+                 alt="A tall tiered cake with a rustic semi-naked finish, white orchids and pink blossoms">
+          </div>
+          <div>
+            <h3>Wedding cakes</h3>
+            <p>Tall, tiered designs for your wedding day, like this one with white orchids and pink blossoms. Try stacking tiers in the builder to share your idea.</p>
+            <p><a class="btn btn-secondary" href="cakes.html?category=wedding">See wedding cakes</a></p>
+          </div>
+        </article>
+
+        <article class="picker-panel" data-panel="christening">
+          <div class="stamp-frame picker-art">
+            <img src="images/gallery/white-cross-peony-cake-thumb.jpg" width="400" height="500" loading="lazy"
+                 alt="A tall white cake with a raised cross and leaf pattern, topped with a pink flower">
+          </div>
+          <div>
+            <h3>Christening cakes</h3>
+            <p>Soft, gentle designs to welcome a little one, like this white cake with a raised cross and a single pink flower on top.</p>
+            <p><a class="btn btn-secondary" href="cakes.html?category=christening">See christening cakes</a></p>
+          </div>
+        </article>
+
+        <!-- lowest starting price from the october 2025 price guide -->
+        <p class="price-tag">
+          <span class="price-tag-big">Cakes from ₱6,000</span>
+          <span>Final price by quote</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="section section-blush wave-top" aria-labelledby="steps-title">
+      <div class="container">
+        <p class="label">The recipe</p>
+        <h2 id="steps-title">From idea to cake in three steps</h2>
+        <ol class="plain-list trail">
+          <li>
+            <span class="trail-num" aria-hidden="true">01</span>
+            <h3>Dream it</h3>
+            <p>Build your cake in the <a href="builder.html">Cake Builder</a>, or start from one of our <a href="cakes.html">cakes</a>.</p>
+          </li>
+          <li>
+            <span class="trail-num" aria-hidden="true">02</span>
+            <h3>Review it</h3>
+            <p>See your design, extras and details together in your <a href="cart.html">cart</a>.</p>
+          </li>
+          <li>
+            <span class="trail-num" aria-hidden="true">03</span>
+            <h3>Send it</h3>
+            <p>Fill out the <a href="https://forms.gle/98WqpED2pMQmi15fA">order form</a>. Your date is reserved once payment is made.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- closing banner -->
+    <section class="closing-banner" aria-labelledby="closing-title">
+      <div class="container">
+        <!-- decoration only, so alt is empty -->
+        <div class="photo-fan" aria-hidden="true">
+          <img src="images/gallery/hot-air-balloon-bunny-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
+          <img src="images/gallery/pink-rose-cross-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
+          <img src="images/gallery/sculpted-robot-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
+          <img src="images/gallery/yellow-four-tier-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
+        </div>
+        <h2 id="closing-title">Let's make your cake</h2>
+        <p>The studio takes a limited number of orders, so send your idea early.</p>
+        <p class="actions">
+          <a class="btn btn-primary" href="contact.html">Contact us</a>
+          <a class="btn btn-secondary" href="https://www.facebook.com/crazycakeladyiloilo">Visit our Facebook page</a>
+        </p>
+      </div>
     </section>
   </main>
 
@@ -51,6 +258,6 @@
 
   <script src="js/cart-store.js" defer></script>
   <script src="js/nav.js" defer></script>
-  <!-- page-specific JS here, also with defer -->
+  <script src="js/home.js" defer></script>
 </body>
 </html>
