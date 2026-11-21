@@ -140,3 +140,284 @@ legend {
     gap: var(--space-2) var(--space-4);
   }
 }
+
+/* === Gallery and lightbox (Kate) === */
+/* mobile-first, tokens only */
+
+/* ---------- page header ---------- */
+.gallery-hero {
+  text-align: center;
+  background: radial-gradient(var(--color-blush) 3px, transparent 3.5px) 0 0 / 28px 28px;
+}
+
+.gallery-hero .container {
+  padding-block: var(--space-5);
+}
+
+.gallery-hero h1 {
+  font-size: clamp(2.6rem, 7vw, 4.5rem);
+}
+
+.gallery-intro {
+  max-width: 48ch;
+  margin-inline: auto;
+  font-size: 1.125rem;
+}
+
+/* ---------- filter tabs ---------- */
+/* line under the chosen tab */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-blush);
+}
+
+/* keep the hidden attribute working */
+.filters[hidden],
+.gallery-grid li[hidden] {
+  display: none;
+}
+
+.filter-btn {
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  font: inherit;
+  color: var(--color-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  color: var(--color-text);
+}
+
+/* chosen tab, set by gallery.js */
+.filter-btn[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent-strong);
+}
+
+/* small number after each tab name */
+.filter-num {
+  font-size: 0.75rem;
+  vertical-align: super;
+  color: var(--color-accent-strong);
+}
+
+.filter-count {
+  margin: var(--space-3) 0 var(--space-5);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* ---------- photo wall ---------- */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-grid figure {
+  margin: 0;
+}
+
+/* no button look */
+.gallery-item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: zoom-in;
+}
+
+/* no grey flash on tap */
+.gallery-item,
+.filter-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gallery-item img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  box-shadow: var(--shadow);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* spotlight for keyboard users */
+.gallery-grid:has(.gallery-item:focus-visible) .gallery-item:not(:focus-visible) img {
+  opacity: 0.45;
+}
+
+.gallery-item:focus-visible img {
+  transform: translateY(-4px);
+}
+
+/* spotlight for a mouse only, taps would get stuck */
+@media (hover: hover) {
+  .gallery-grid:has(.gallery-item:hover) .gallery-item:not(:hover) img {
+    opacity: 0.45;
+  }
+
+  .gallery-item:hover img {
+    transform: translateY(-4px);
+  }
+}
+
+/* press effect for touch */
+.gallery-item:active img {
+  transform: scale(0.97);
+}
+
+/* museum label */
+.gallery-grid figcaption {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-text);
+}
+
+.plaque-num {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+
+.gallery-grid figcaption strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+@media (min-width: 768px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
+  }
+}
+
+@media (min-width: 1200px) {
+  .gallery-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- lightbox ---------- */
+/* full screen on phones, a card on bigger screens.
+   no padding, so a click on the dialog is outside the photo */
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text);
+  background: var(--color-cream);
+  border: none;
+}
+
+.lightbox::backdrop {
+  background: var(--color-text);
+  opacity: 0.85;
+}
+
+.lightbox-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-3);
+  text-align: center;
+}
+
+/* never taller than 70% of the screen */
+.lightbox-img {
+  width: 100%;
+  max-height: 70vh;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+.lightbox-caption {
+  margin: var(--space-3) 0 var(--space-1);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.lightbox-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.lightbox-counter {
+  min-width: 70px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* 44px buttons */
+.lightbox button {
+  width: 44px;
+  height: 44px;
+  font: inherit;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lightbox button:hover {
+  color: var(--color-accent-strong);
+}
+
+/* thin focus ring */
+.lightbox button:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 0;
+}
+
+.lightbox-close {
+  align-self: flex-end;
+}
+
+@media (min-width: 768px) {
+  .lightbox {
+    width: min(90vw, 680px);
+    height: auto;
+    margin: auto;
+    border-radius: var(--radius);
+  }
+
+  .lightbox-inner {
+    min-height: 0;
+    padding: var(--space-4);
+  }
+}

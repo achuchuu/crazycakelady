@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <!-- page-specific CSS here -->
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/about.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,10 +35,212 @@
   </header>
 
   <main id="main">
-    <!-- Page content: Kate. Use <section>, <article>, <aside> with headings. -->
-    <section class="section container">
-      <h1>About Crazy Cake Lady</h1>
-      <p>This page is being built.</p>
+    <!-- about page: kate. sources are in docs/credits.md -->
+
+    <!-- hero -->
+    <section class="about-hero" aria-labelledby="about-title">
+      <div class="awning" aria-hidden="true"></div>
+      <div class="container">
+        <p class="label">The story</p>
+        <h1 id="about-title">About Crazy Cake Lady</h1>
+        <blockquote class="motto">
+          <p>A fine art cake studio in Iloilo City. Thoughtfully designed, delicately made, inspired by you.</p>
+        </blockquote>
+
+        <!-- cakes on a shelf -->
+        <div class="shelf">
+          <img src="images/gallery/sunflower-vase-cake-thumb.jpg" width="400" height="500"
+               alt="A yellow cake shaped like a vase, holding a single sugar sunflower">
+          <img src="images/gallery/dragon-pillar-cake-thumb.jpg" width="400" height="500"
+               alt="A tall bronze pillar cake with a gold dragon wrapped around it">
+          <img src="images/gallery/peacock-blossom-cake-thumb.jpg" width="400" height="500"
+               alt="A cake decorated with a blue peacock and white cherry blossoms on a teal base">
+        </div>
+      </div>
+    </section>
+
+    <!-- story, from their facebook post (oct 14, 2025) -->
+    <section class="section section-blush wave-top" aria-labelledby="story-title">
+      <div class="container split">
+        <div>
+          <img class="story-logo" src="images/logo.png" width="400" height="400" loading="lazy"
+               alt="Crazy Cake Lady logo: a line drawing of a woman holding a whisk">
+          <p class="label">Since 2019</p>
+          <h2 id="story-title">How it started</h2>
+          <!-- their own words -->
+          <blockquote class="pull-quote">
+            <p>Family is why we do this. Creating is what fuels us.</p>
+            <cite>Sofia and Paul, founders</cite>
+          </blockquote>
+          <p>Running the studio is still a balancing act, but they slowed down on purpose and now work with intention.</p>
+        </div>
+
+        <!-- timeline -->
+        <ol class="plain-list story">
+          <li>
+            <span class="when">November 2019</span>
+            <h3>Something of their own</h3>
+            <p>After years of 16-hour days in a corporate job, one of the founders left to build a business that would let the family work from home.</p>
+          </li>
+          <li>
+            <span class="when">The first studio</span>
+            <h3>A corner of home</h3>
+            <p>The studio began in a small corner of their house. The early years were long, and holidays often slipped by while cakes were being finished.</p>
+          </li>
+          <li>
+            <span class="when">A bigger studio</span>
+            <h3>Room for family</h3>
+            <p>They later built a bigger studio with space for their son to stay close, and began taking fewer cakes with more meaningful designs.</p>
+          </li>
+          <li>
+            <span class="when">Today</span>
+            <h3>Fine art, with balance</h3>
+            <p>The ambition hasn't gone anywhere. It simply looks different now.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- the team -->
+    <section class="section container split" aria-labelledby="team-title">
+      <div>
+        <p class="label">The team</p>
+        <h2 id="team-title">Two pairs of hands</h2>
+        <p>Every Crazy Cake Lady cake is made by Sofia and Paul, a team of two who look after it from the first message to the finished cake.</p>
+        <p>Because the team is small, the studio accepts a limited number of orders, and replies can take a little time.</p>
+      </div>
+
+      <!-- checklist -->
+      <div class="job-card">
+        <p class="job-card-title">Who does what?</p>
+        <ul class="plain-list job-list">
+          <li>Baking and prep</li>
+          <li>Floral decoration</li>
+          <li>Answering your inquiries</li>
+          <li>Delivering your cake</li>
+        </ul>
+        <p class="job-card-answer">Sofia and Paul, every time.</p>
+      </div>
+    </section>
+
+    <!-- your idea -->
+    <section class="section section-blush wave-top" aria-labelledby="design-title">
+      <div class="container split">
+        <figure class="tilted-photo">
+          <img src="images/gallery/orange-dahlia-cake-thumb.jpg" width="400" height="500" loading="lazy"
+               alt="A cake with orange watercolor brushstrokes, topped with a tall bouquet of orange and cream sugar dahlias">
+        </figure>
+        <div>
+          <p class="label">Thoughtfully designed</p>
+          <h2 id="design-title">It starts with your idea</h2>
+          <p>Floral cakes are the studio's specialty, and every order starts with four questions:</p>
+          <!-- graph paper card -->
+          <dl class="brief">
+            <div><dt>Occasion</dt><dd>wedding, birthday, baptism…</dd></div>
+            <div><dt>Theme</dt><dd>the look and mood of your party</dd></div>
+            <div><dt>Colors</dt><dd>the colors you want on the cake</dd></div>
+            <div><dt>Flowers</dt><dd>the ones you love most</dd></div>
+          </dl>
+          <p>Want to see the cake before it is made? A custom sketch is available for ₱600. The studio will talk you through the design and work in your feedback.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- inside a cake -->
+    <section class="section container" aria-labelledby="layers-title">
+      <p class="label">Delicately made</p>
+      <h2 id="layers-title">Inside every cake</h2>
+      <p>Cut one open and this is what you will find, from top to bottom.</p>
+      <div class="layers">
+        <!-- cake drawing, decoration only -->
+        <div class="slice" aria-hidden="true">
+          <span class="b-flowers"></span>
+          <span class="b-fondant"></span>
+          <span class="b-ganache"></span>
+          <span class="b-sponge"></span>
+        </div>
+        <ol class="plain-list layer-list">
+          <li><strong>Sugar flowers</strong> Every petal and leaf, shaped by hand from sugar</li>
+          <li><strong>Rice paste fondant</strong> A delicate, smooth icing that holds up in humid weather</li>
+          <li><strong>Ganache</strong> A firm layer of white chocolate or chocolate cream under the icing</li>
+          <li><strong>The cake</strong> Vanilla, chocolate or carrot</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- cake sizes and starting prices -->
+    <section class="section section-blush wave-top" aria-labelledby="sizes-title">
+      <div class="container">
+        <p class="label">Inspired by you</p>
+        <h2 id="sizes-title">From intimate to grand</h2>
+        <p>From a small cake for an anniversary dinner to five tiers for a wedding. Starting prices are from the studio's October 2025 price guide.</p>
+        <!-- tiers stack from the bottom up -->
+        <ul class="plain-list lineup">
+          <li>
+            <span class="tiers" aria-hidden="true"><span class="t1"></span></span>
+            <strong>Standard 1 tier</strong> from ₱6,000
+          </li>
+          <li>
+            <span class="tiers" aria-hidden="true"><span class="t1 tall"></span></span>
+            <strong>Tall 1 tier</strong> from ₱10,000
+          </li>
+          <li>
+            <span class="tiers" aria-hidden="true"><span class="t1"></span><span class="t2"></span></span>
+            <strong>Standard 2 tier</strong> from ₱15,000
+          </li>
+          <li>
+            <span class="tiers" aria-hidden="true"><span class="t1"></span><span class="t2"></span><span class="t3"></span></span>
+            <strong>3 tiers</strong> from ₱25,000
+          </li>
+          <li>
+            <span class="tiers" aria-hidden="true"><span class="t1"></span><span class="t2"></span><span class="t3"></span><span class="t4"></span></span>
+            <strong>4 tiers</strong> from ₱40,000
+          </li>
+          <li>
+            <span class="tiers" aria-hidden="true"><span class="t1"></span><span class="t2"></span><span class="t3"></span><span class="t4"></span><span class="t5"></span></span>
+            <strong>5 tiers</strong> from ₱60,000
+          </li>
+        </ul>
+        <p class="small-print">Prices for 2 to 5 tiers are for a semi-edible cake: only the bottom tier is real cake, and the tiers above are decorated display tiers. If you want every tier to be cake, choose "all edible" on the order form. Sculpted cakes are made on request. Prices may change without notice.</p>
+      </div>
+    </section>
+
+    <!-- pickup and delivery stamps -->
+    <section class="section container" aria-labelledby="delivery-title">
+      <p class="label">Pickup and delivery</p>
+      <h2 id="delivery-title">Where your cake can go</h2>
+      <p>Cakes can be picked up at the studio from 1:00 PM to 5:00 PM. Delivery depends on the team's availability, so mention it when you order.</p>
+      <ul class="plain-list stamps">
+        <li class="stamp-frame stamp stamp-home">
+          <a class="row-link" href="https://www.google.com/maps/search/?api=1&amp;query=10.73823,122.56608">Pickup</a>
+          <span>Jaro, see map</span>
+        </li>
+        <li class="stamp-frame stamp"><strong>Iloilo City and Province</strong> <span>from ₱300</span></li>
+        <li class="stamp-frame stamp"><strong>Guimaras</strong> <span>₱4,000</span></li>
+        <li class="stamp-frame stamp"><strong>Carles</strong> <span>₱4,000</span></li>
+        <li class="stamp-frame stamp"><strong>Capiz</strong> <span>₱5,000</span></li>
+        <li class="stamp-frame stamp"><strong>Aklan</strong> <span>₱6,000</span></li>
+        <li class="stamp-frame stamp"><strong>Antique</strong> <span>₱7,000</span></li>
+        <li class="stamp-frame stamp"><strong>Boracay</strong> <span>₱8,000</span></li>
+      </ul>
+      <p class="small-print">Delivery outside Panay starts at ₱15,000.</p>
+    </section>
+
+    <!-- closing banner -->
+    <section class="closing-banner" aria-labelledby="about-closing-title">
+      <div class="container">
+        <h2 id="about-closing-title">Come say hello</h2>
+        <p>Over 5,000 people follow the studio on Facebook (as of November 2026). Follow along for the newest designs.</p>
+        <ul class="plain-list socials">
+          <li><a href="https://www.facebook.com/crazycakeladyiloilo">Facebook</a></li>
+          <li><a href="https://www.facebook.com/crazycakeladyiloilo/reels/">Reels</a></li>
+          <li><a href="https://www.instagram.com/crazycakeladyiloilo/">Instagram</a></li>
+        </ul>
+        <p class="actions">
+          <a class="btn btn-primary" href="https://forms.gle/98WqpED2pMQmi15fA">Open the order form</a>
+          <a class="btn btn-secondary" href="gallery.html">See the Gallery</a>
+        </p>
+      </div>
     </section>
   </main>
 
