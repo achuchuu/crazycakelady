@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Freebies | Crazy Cake Lady</title>
-  <meta name="description" content="Choose freebies to go with your Crazy Cake Lady order.">
+  <meta name="description" content="Pick up to three demo freebies from the Crazy Cake Lady pastry case and add them to your cart.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <!-- page-specific CSS here -->
+  <link rel="stylesheet" href="css/freebies.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,11 +34,92 @@
   </header>
 
   <main id="main">
-    <!-- Page content: Danielle. Use <section>, <article>, <aside> with headings. -->
+    <!-- Notice: the freebie rules are placeholders until the owner confirms them -->
+    <div class="notice-banner" role="note">
+      <p><strong>Demonstration only:</strong> this is not an active promotion. Freebie rules will be confirmed by Crazy Cake Lady.</p>
+    </div>
+
     <section class="section container">
       <h1>Pick Your Freebies</h1>
-      <p>This page is being built.</p>
+      <p>Choose up to 3 treats from the pastry case and drop them into your freebie box. Select a pastry again to take it out.</p>
+
+      <!-- The scene: display case on top, then the box and the register (stacked on phones) -->
+      <div class="freebies-scene">
+
+        <!-- Display case. -->
+        <section class="case-area" aria-labelledby="case-heading">
+          <h2 id="case-heading">Pastry case</h2>
+          <ul class="pastry-case">
+            <li class="pastry-slot">
+              <button class="pastry" type="button" data-id="cookie" aria-pressed="false">
+                <img src="images/freebies/cookie.svg" alt="" width="96" height="96">
+                <span class="pastry-name">Cookie</span>
+                <span class="pastry-tag">FREE</span>
+              </button>
+            </li>
+            <li class="pastry-slot">
+              <button class="pastry" type="button" data-id="cupcake" aria-pressed="false">
+                <img src="images/freebies/cupcake.svg" alt="" width="96" height="96">
+                <span class="pastry-name">Cupcake</span>
+                <span class="pastry-tag">FREE</span>
+              </button>
+            </li>
+            <li class="pastry-slot">
+              <button class="pastry" type="button" data-id="macaron" aria-pressed="false">
+                <img src="images/freebies/macaron.svg" alt="" width="96" height="96">
+                <span class="pastry-name">Macaron</span>
+                <span class="pastry-tag">FREE</span>
+              </button>
+            </li>
+            <li class="pastry-slot">
+              <button class="pastry" type="button" data-id="brownie" aria-pressed="false">
+                <img src="images/freebies/brownie.svg" alt="" width="96" height="96">
+                <span class="pastry-name">Brownie</span>
+                <span class="pastry-tag">FREE</span>
+              </button>
+            </li>
+            <li class="pastry-slot">
+              <button class="pastry" type="button" data-id="croissant" aria-pressed="false">
+                <img src="images/freebies/croissant.svg" alt="" width="96" height="96">
+                <span class="pastry-name">Croissant</span>
+                <span class="pastry-tag">FREE</span>
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Freebie box: freebies.js fills the list with the picked items (each with a Remove button) -->
+        <section class="freebie-box" aria-label="Your freebie box">
+          <h2>Your freebie box</h2>
+          <p class="box-empty" id="box-empty">Your box is empty. Pick a pastry from the case.</p>
+          <ul class="box-items" id="box-items"></ul>
+        </section>
+
+        <!-- Register: the total is always free; the count is announced to screen readers -->
+        <section class="register" aria-label="Register">
+          <p class="register-total">₱0.00 FREE</p>
+          <p class="register-count" id="register-count" aria-live="polite">0 of 3 picked</p>
+          <p class="limit-message" id="limit-message" role="status"></p>
+          <button class="btn" type="button" id="claim-button" disabled>Claim my freebies</button>
+        </section>
+
+      </div>
     </section>
+
+    <!-- Claim confirmation. dialog.showModal() opens it; the Keep browsing button closes it
+         with no JavaScript (form method="dialog"). Go to cart is a link, not a button. -->
+    <dialog class="claim-dialog" aria-labelledby="claim-title">
+      <h2 id="claim-title">Added to your cart</h2>
+      <p>These demo freebies are now in your cart:</p>
+      <ul id="claim-list"></ul>
+      <p class="hint">Demo only: this is not an active promotion.</p>
+      <div class="dialog-actions">
+        <a class="btn" href="cart.html">Go to cart</a>
+        <form method="dialog">
+          <button class="btn" type="submit">Keep browsing</button>
+        </form>
+      </div>
+    </dialog>
   </main>
 
   <footer class="site-footer">
@@ -51,6 +132,6 @@
 
   <script src="js/cart-store.js" defer></script>
   <script src="js/nav.js" defer></script>
-  <!-- page-specific JS here, also with defer -->
+  <script src="js/freebies.js" defer></script>
 </body>
 </html>
