@@ -34,10 +34,144 @@
   </header>
 
   <main id="main">
-    <!-- Page content: Stacey. Use <section>, <article>, <aside> with headings. -->
     <section class="section container">
       <h1>Our Cakes</h1>
-      <p>This page is being built.</p>
+      <p>Cakes from the Crazy Cake Lady Facebook page. Prices are on inquiry. Add a cake to your cart, or customize your own in the builder.</p>
+
+      <div class="filter-buttons" role="group" aria-label="Filter cakes by category">
+        <button class="btn btn-secondary" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="btn btn-secondary" type="button" data-filter="birthday" aria-pressed="false">Birthday</button>
+        <button class="btn btn-secondary" type="button" data-filter="wedding" aria-pressed="false">Wedding</button>
+        <button class="btn btn-secondary" type="button" data-filter="christening" aria-pressed="false">Christening</button>
+        <button class="btn btn-secondary" type="button" data-filter="custom" aria-pressed="false">Custom</button>
+      </div>
+
+      <p class="filter-status" aria-live="polite">Showing 11 cakes</p>
+
+      <div class="grid">
+        <article class="card cake-card" data-category="birthday" data-name="Rectangular blueberry floral birthday cake" data-price="">
+          <img src="images/cakes/birthday-blueberry-rectangular.webp" alt="Rectangular white cake with scattered flowers and blueberries" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Rectangular blueberry floral birthday cake</h2>
+            <p>Rectangular cake with a white outer layer and scattered flowers with blueberries.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="birthday" data-name="Draped white floral birthday cake" data-price="">
+          <img src="images/cakes/birthday-draped-floral.webp" alt="Square-ish white cake with a draped sheet look and yellow-to-red flowers" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Draped white floral birthday cake</h2>
+            <p>Square-ish cake with a white sheet-like drape and yellow-to-scarlet flowers.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="birthday" data-name="Three-tier white birthday cake with sculpted wrap" data-price="">
+          <img src="images/cakes/birthday-three-tier-sculpted.webp" alt="Three-tier round white cake with yellow-to-red flowers and a sculpted wrap" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Three-tier white birthday cake with sculpted wrap</h2>
+            <p>Round 3-tier white cake with yellow-to-red flowers, small scattered leaves and a white, see-through sculpted wrap-around.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="wedding" data-name="Round white wedding cake with greenery and citrus" data-price="">
+          <img src="images/cakes/wedding-greenery-citrus.webp" alt="Round white textured cake covered in leaves, calamansi, lime and figs" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Round white wedding cake with greenery and citrus</h2>
+            <p>Round cake with a white, textured outer layer, covered in green leaves, calamansi, lime and figs.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="wedding" data-name="Two-tier white wedding cake with sheer fabric look" data-price="">
+          <img src="images/cakes/wedding-two-tier-sheer.webp" alt="Two-tier round white cake with white flowers over a sheer fabric look" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Two-tier white wedding cake with sheer fabric look</h2>
+            <p>Round 2-tier white cake with white flowers over a sheer, fabric-like dressing made with crepe paper.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="wedding" data-name="Three-tier cream wedding cake with tulips and mini cats" data-price="">
+          <img src="images/cakes/wedding-three-tier-tulips.webp" alt="Three-tier cream cake with white tulips and miniature cats" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Three-tier cream wedding cake with tulips and mini cats</h2>
+            <p>Round 3-tier creme-white cake with white tulips, miniature cats and scattered fold-like details.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="christening" data-name="Christening cake with peonies and cross" data-price="">
+          <img src="images/cakes/christening-peonies-cross.webp" alt="Round cream cake with peonies and a white cross on top" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Christening cake with peonies and cross</h2>
+            <p>Round creme-white cake with a fluted lower tier, peony flowers, and a white cross in the middle of a white floral top.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="christening" data-name="Christening cake with wavy fluted tier and cross" data-price="">
+          <img src="images/cakes/christening-wavy-fluted-cross.webp" alt="Round cream cake with a wavy fluted tier, flowers and a cross" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Christening cake with wavy fluted tier and cross</h2>
+            <p>Round creme-white cake with a wavy fluted upper tier, a flower arrangement and a cross at the center.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="custom" data-name="Moana-themed custom cake" data-price="">
+          <img src="images/cakes/custom-moana.webp" alt="Sky blue cake with Moana and Pua in front of ocean waves" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Moana-themed custom cake</h2>
+            <p>Round-ish cake, sky blue on top and black-to-sky-blue below, with Pua and Moana in front of crashing waves.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="custom" data-name="Mech-themed custom cake" data-price="">
+          <img src="images/cakes/custom-mech.webp" alt="Square cyan cake with a white and blue mech in front of blocks" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Mech-themed custom cake</h2>
+            <p>Square, blocky cake in cyan with a white finish and a white-and-blue mech in front of a cluster of blocks.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="card cake-card" data-category="custom" data-name="Star Wars-themed three-tier custom cake" data-price="">
+          <img src="images/cakes/custom-star-wars.webp" alt="Three-tier blue cake with a Star Wars desert scene and spaceships" width="800" height="600" loading="lazy">
+          <div class="card-body">
+            <h2>Star Wars-themed three-tier custom cake</h2>
+            <p>Round 3-tier cake in sky blue to aquamarine, with Tatooine's twin suns, the Millennium Falcon over TIE fighters, young Luke and a tiny desert homestead.</p>
+            <p class="price">Price on inquiry</p>
+            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
+          </div>
+        </article>
+      </div>
+
+      <p class="filter-empty" hidden>No cakes in this category yet.</p>
     </section>
   </main>
 
@@ -51,6 +185,6 @@
 
   <script src="js/cart-store.js" defer></script>
   <script src="js/nav.js" defer></script>
-  <!-- page-specific JS here, also with defer -->
+  <script src="js/filter.js" defer></script>
 </body>
 </html>
