@@ -19,6 +19,34 @@ Only covers my tasks from `tasks/stacey.md`.
 
 ## Change log
 
+**2026-11-23: Real cake photos (`images/cakes/`, `cakes.html` alt text)**
+- Replaced the 11 placeholder drawings with the photos I saved from the studio's Facebook posts (`01` to `11`, numbered like the table in `docs/offerings.md`). The file names are the same, so no paths changed.
+- **Fitting the photos to the 4:3 card:** most cakes are tall, so a 4:3 crop would cut off flowers, tiers or the base. Ten photos are shown **whole**, centered over a blurred copy of the same photo that fills the rest of the frame. Only photo 01 (the wide rectangular cake) is cropped to 4:3, with nothing important cut. The card CSS didn't change.
+- All 11 files are 800 x 600 `.webp`, 16 to 50 KB (limit 200 KB).
+- **`cakes.html`:** only the 11 `alt` texts changed. "Placeholder image: ..." is gone, and each `alt` now describes what the photo actually shows.
+- `images/custom-cake.webp` (the cart picture for builder designs when Shanti's `toImage` isn't there) is still a labeled drawing, because it isn't a photo of a real cake.
+- **Photo permission:** the team has permission to use the cake photos (confirmed by Stacey, 2026-11-23). `docs/owner-info.md` and `docs/credits.md` still need that recorded (Danielle and Kate own those files).
+- **Credits for Kate (`docs/credits.md` is hers):** each photo's source is the Facebook post in `docs/offerings.md` (photo 1 to 11, same order). The posts are by Crazy Cake Lady: https://www.facebook.com/crazycakeladyiloilo
+
+**2026-11-22: Placeholder cake pictures (`images/cakes/`, `images/custom-cake.webp`, `cakes.html` alt text)**
+- **Problem:** `cakes.html` points to 11 pictures in `images/cakes/`, but the folder didn't exist, so every card showed a broken image. `images/custom-cake.webp` (the cart picture used by `addDesign()` when Shanti's `toImage` isn't there yet) was also missing. The real photos come from the owner's Facebook posts, and she hasn't given photo permission yet (A3), so I can't use them.
+- **Fix (A2 rule 3, labeled placeholder photos):** drew 11 simple cake pictures with the exact file names the page already uses, in the project colors, each with a "SAMPLE PHOTO" label and its category. Added `images/custom-cake.webp` (400 x 300) the same way. Every file is 800 x 600 `.webp` (the cart picture is 400 x 300), under 8 KB.
+- **`cakes.html`:** only the 11 `alt` texts changed, from the description of the real cake to "Placeholder image: ...", because a screen reader would otherwise describe a photo that isn't there. Nothing else in the page changed.
+- **To swap in a real photo later:** save it with the same file name, then delete "Placeholder image: " from that card's `alt`.
+- These pictures are code-drawn illustrations made with AI help, not the bakery's cakes. They are disclosed in the AI log below, and the bakery's cakes are not shown.
+
+**2026-11-22: Cart keyboard focus fix (`js/cart.js` only), requested after the merge**
+- **Problem:** pressing +, − or Remove with the keyboard made focus jump to the top of the page, because `render()` deletes every row and draws them again, so the focused button no longer existed.
+- **Fix:**
+  - Every row control gets a `data-key` made of its kind and row position (`minus-0`, `plus-1`, `remove-2`, `qty-0`).
+  - `render()` reads the `data-key` of the focused element before it redraws, and the new function `putFocusBack(key)` focuses the control with the same key afterwards.
+  - Because the key uses the row position, Remove lands on the Remove button of the next row (which moved up into the same position).
+  - If the last row was removed, focus goes to the new last row's Remove button. If the cart is now empty, focus goes to the "Browse cakes" link.
+  - If focus was not on a cart control (for example, while typing in the inquiry form), nothing is moved.
+- **Two related fixes in the same file:** Clear cart now moves focus to the "Browse cakes" link (the Clear button is hidden once the cart is empty), and typing a quantity then pressing Tab no longer drops focus (the quantity update waits one tick with `setTimeout(..., 0)` so Tab can finish moving focus first).
+- **Not changed:** `cart.html`, `cart-store.js` and all CSS. No other member's files were touched.
+- Tested with the keyboard in a browser (Enter and Space on + and −, Remove on the first, middle, last and only row, typed quantities, Clear cart, and typing in the form while the cart changes), plus the full cart test from Phase 6. No JavaScript errors.
+
 **2026-11-21: Phase 7: QA and `docs/stacey.md`**
 - Only this file changed. I did not edit Home, About or Gallery (they are Kate's). Problems go to her as GitHub Issues (below).
 - Screenshots were **not** made: the task needs the live Vercel URL at 375 and 1200 px for all 8 pages, and the AI can't open it. The steps are in "Screenshots to take".
@@ -56,14 +84,14 @@ Only covers my tasks from `tasks/stacey.md`.
 - It then calls `addItem` with `type: "custom"`, name "Custom cake design", quantity 1. Custom items are never merged, so two designs stay two items, even identical ones.
 - The save is inside `try/catch`. If the browser storage is full, it shows an `alert` with a friendly message and returns `false` (it returns `true` when saved), so Jehna can choose to show her own message.
 - Tested with a fake browser and a real one: the exact example line, two designs as two items with their own thumbnails, `toImage` called with `(state, 160, "image/jpeg")`, totals and header count, and a really full localStorage (alert shown, cart unchanged). The 15 earlier cart checks still pass.
-- Still to do together with Jehna: her "Add to cart" button must call `CartStore.addDesign(Builder.getState(), Builder.getPrice())`. Her page must load `builder-data.js` before it. And `images/custom-cake.webp` doesn't exist yet.
+- Still to do together with Jehna: her "Add to cart" button must call `CartStore.addDesign(Builder.getState(), Builder.getPrice())`. Her page must load `builder-data.js` before it. `images/custom-cake.webp` now exists as a labeled placeholder (2026-11-22).
 
 **2026-11-21: Phase 3: `cakes.html` + `js/filter.js`**
 - `cakes.html`: h1, intro, filter group (All, Birthday, Wedding, Christening, Custom), `aria-live` status, and 11 cards from `docs/offerings.md`, plus the hidden "No cakes in this category yet." message. Every card has `data-price=""` and the text "Price on inquiry". Added the `filter.js` script tag.
 - `js/filter.js` (one IIFE, about 44 lines of code): filter buttons set `aria-pressed` and hide cards with `card.hidden`; the status says "Showing N cakes"; the empty message shows at 0; `?category=wedding` works on page load; "Add to cart" calls `CartStore.addItem` and says "Added … to your cart" in the status.
 - `css/components.css` (my section): added `.filter-buttons` (a wrapping row, the pressed button is filled orange) and a blush background on `.card img` so a missing photo still looks tidy.
 - Small deviations from the task's markup: the filter buttons also have `class="btn btn-secondary"` so they reuse my button styles, and an unknown `?category=` shows all cakes instead of an empty page.
-- Image paths are planned (`images/cakes/birthday-blueberry-rectangular.webp`, etc.). The folder doesn't exist yet because we have no photo permission, so cards show the blush box and alt text for now.
+- Image paths are `images/cakes/birthday-blueberry-rectangular.webp`, etc. They hold the real cake photos from the studio's Facebook posts (added 2026-11-23, see the change log). The team has permission to use these cake photos (confirmed by Stacey, 2026-11-23). Each file is 800 x 600 and under 200 KB.
 - Tested at 375, 768 and 1200 px with a local server: all five filters, `?category=wedding` (also capital letters and nonsense), the empty message, keyboard Enter on a filter button, adding the same cake twice (one row, quantity 2), and the header count on the Cakes, Freebies and Contact pages and after a reload. No horizontal scrolling and no JavaScript errors.
 
 **2026-11-21: Phase 1: `docs/offerings.md` (new file)**
@@ -148,19 +176,28 @@ Checked in a browser at 375 and 1200 px.
 **Issues to report to Kate (GitHub Issues):**
 1. **Prices on About aren't labeled.** About shows cake starting prices (₱6,000 to ₱60,000), delivery prices and a ₱600 sketch fee, with no "Sample price" or "Price on inquiry" label. These aren't in the verified facts (A3), and the owner hasn't replied yet (`docs/owner-info.md` says "waiting for reply"). If they come from the studio's October 2025 price guide, add the source link to `docs/credits.md` and label them. Also, the Cakes page says "Price on inquiry" for every cake, so the two pages disagree.
 2. **Other business facts have no source on file.** The About page says Sofia and Paul, "Since 2019", pickup from 1:00 PM to 5:00 PM and the cake flavors. Its HTML comment says "sources are in docs/credits.md", but `docs/credits.md` only lists the freebie icons. Please add the Facebook post links.
-3. **Photo permission isn't confirmed.** The comments in `index.html` and `gallery.html` say "photos used with permission, see docs/credits.md", but `docs/credits.md` has no photo entry and the owner hasn't answered the photo question yet. Please confirm permission, or label the photos "Sample photo" and credit the studio until she does.
+3. **Photo permission isn't recorded.** The permission for the **cake** photos is now confirmed (2026-11-23). The Home and Gallery photos still need checking. The comments in `index.html` and `gallery.html` say "photos used with permission, see docs/credits.md", but `docs/credits.md` has no photo entry and the owner hasn't answered the photo question yet. Please confirm permission, or label the photos "Sample photo" and credit the studio until she does.
 
 ## Problems and solutions
 
+- *Focus jumped to the top after +, − or Remove:* the page redraws every row, which removes the focused button. `putFocusBack()` in `cart.js` focuses the same position again (see the 2026-11-22 entry).
 - *The date check could be a day off:* `toISOString()` gives the UTC date, which is wrong for the Philippines in the morning. `cart.js` builds today's date from `getFullYear()`, `getMonth()` and `getDate()` instead.
 - *An old message could list items that were removed:* `render()` hides the message box on every cart change, so the person has to make it again.
 - *Copying can fail* (no clipboard permission, or the page opened from a file): the text is selected and the page says "Press Ctrl+C to copy".
 - *A wrong `?category=` in the link (like `?category=cake`)* would have hidden every cake. `filter.js` checks that a button with that filter exists and shows all cakes if not.
-- *Missing photos:* the planned `images/cakes/` files aren't there yet, so I gave `.card img` a blush background. The cards still look tidy and the alt text is readable until the photos are added.
+- *Missing photos:* the `images/cakes/` folder didn't exist (no photo permission), so the cards showed broken images. I gave `.card img` a blush background, added labeled placeholder drawings with the exact file names (2026-11-22), and then replaced them with the real photos (2026-11-23), so no HTML paths had to change.
+- *Tall cakes didn't fit the 4:3 card:* a plain crop cut off the tops and bases of most cakes, so they are shown whole on a blurred copy of the photo (see the 2026-11-23 entry).
 - *Badge looked too heavy inside the price:* `.badge` is placed inside `.price`, so it inherited the bold heading font. I set the badge's own font so it stays small and readable.
 - *Quantity typed as empty or 0 in the number box:* `updateQty` turns it into 1 (and never above 20), so the cart can't show a broken number.
 
 ## AI assistance
+
+(Nov 23, 2026)
+- I saved the 11 photos from the Facebook posts and asked AI to convert them to 800 x 600 `.webp` under 200 KB, fit the tall cakes without cutting them off, and write the alt texts. I checked the result on the Cakes page myself.
+
+(Nov 22, 2026)
+- AI drew the placeholder cake pictures (`images/cakes/*.webp` and `images/custom-cake.webp`) with a small Python script. They are generic labeled illustrations, not photos of the bakery's cakes, and they stay until the owner permits the real photos.
+- A teammate reported that keyboard focus jumps to the top of the cart page after +, − or Remove. Asked AI to fix it in `cart.js` only. Kept it, and checked it myself with the Tab key.
 
 (Nov 21, 2026)
 - Asked AI to do Phase 7: check Home, About and Gallery in a browser and update this file. Kept all of it. AI could not open the live site, so the screenshots, and checking that the About facts match the Facebook posts, are still mine to do.
