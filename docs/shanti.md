@@ -98,7 +98,8 @@ Tested in Chrome on desktop and with phone emulation. A real-phone test is on Da
 
 | Date | What I asked | What I kept or changed |
 |---|---|---|
-| Nov 5–14 | *(Shanti: fill in the dates and what you asked for the foundation, decorations and README, PRs #1–#6, and what you kept)* | |
+| Nov 5–7 | Foundation from my task file: `base.css`, `layout.css`, the 8 page shells, `nav.js`, the shared decorations and the README (PRs #1–#6). I wrote some parts myself and used Claude Code for others. | Kept what worked and merged each step as its own PR (#1–#6) |
+| Nov 14 | Asked Claude Code what tasks were left in the project, and tried UI ideas from reference images | Used the task list to plan the next steps |
 | Nov 21 | "Check my tasks and the codebase and tell me what to do next" | Used its status summary to plan reviews |
 | Nov 21 | Review Kate's and Danielle's work against the checklist, and write a group chat message | Merged Kate's PR after a browser check. Sent the message after removing the owner-reply line (the team decided not to wait). |
 | Nov 21 | Create the `builder-tools.js` listener stub and push it | Kept (PR #8) |
