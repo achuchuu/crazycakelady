@@ -2,7 +2,7 @@
 
 **Role:** team lead, shared foundation, navigation, reviews and merges, QA, deployment.
 **Live site:** https://crazycakelady.vercel.app/
-**Files I own:** `css/base.css`, `css/layout.css`, `js/nav.js`, `js/builder-tools.js`, `README.md`, the shared header and footer on all 8 pages, `images/favicon.svg`, `.vercelignore`.
+**Files I own:** `css/base.css`, `css/layout.css`, `js/nav.js`, `js/builder-tools.js`, `README.md`, the shared header and footer on all 8 pages, `images/favicon.svg`, `.vercelignore`. I also created `css/cart.css` for Stacey's Cart page.
 
 ## Task progress
 
@@ -40,6 +40,7 @@
 - **Contact and Freebies buttons (PR #11):** added `btn-primary` and `btn-secondary`, plus a temporary shared button style until Stacey's `.btn` styles were merged.
 - **Contact inquiry form redesign (PR #12):** two columns with a "How it works" card, section titles, pill-style options and a photo drop zone. This also fixed a bug where `display: grid` beat the `hidden` attribute, so the form stayed visible after a valid submit.
 - **Cart receipt (PRs #19, #20):** a receipt-style "Your sweet list" beside the cart, labeled "Inquiry summary · not an order", with a "sweet moment" line that fills in from the event date and time.
+- **Cart page redesign (PR #22):** compact cart cards (serif names, the price in accent, a small joined − 2 + stepper, Remove as a quiet text action), numbered steps ("1 Your cakes", "2 Inquiry message"), the inquiry form in a card with date and time side by side, and a friendlier empty state. I moved the cart-only styles out of the shared `components.css` into a new `css/cart.css` that only the Cart page loads (like `contact.css` and `freebies.css`), so the redesign cannot affect other pages. `cart.js` only gained class names; the stored data, pricing, focus handling and message generation are unchanged.
 - **Builder integration (PR #13):** Jehna's branch also contained edited copies of Stacey's files. I rebuilt it on top of Stacey's branch so Stacey's Cakes page and photos were kept, kept only the cart changes the builder needs, and added `.vercelignore` so 4.3 MB of raw 3D model files are not deployed.
 
 ## Team lead work
@@ -87,6 +88,9 @@ Tested in Chrome on desktop and with phone emulation. A real-phone test is on Da
 | The inquiry form stayed visible after a valid submit | `display: grid` overrides the `hidden` attribute | `#inquiry-form[hidden] { display: none; }` |
 | The cart receipt was not sticky, just pushed down 97 px | A later `position: relative` rule overrode `sticky` | Moved the desktop rule after the base rule |
 | The receipt's torn edge pointed up | The zigzag mask was anchored at the top | Anchored it at the bottom (PR #20) |
+| The receipt showed "Estimate ₱0" when every cake was priced on inquiry | `total()` skips inquiry items, so it was 0 | Show "On inquiry" when the total is 0 and some items are on inquiry (PR #20) |
+| New cart form styles would have hidden the red error border, and the fields stayed white | The shared form rules are more specific than plain class selectors | Scoped the cart field rules to `#inquiry-form` and re-applied the error border there (PR #22) |
+| Cart styles in the shared `components.css` could leak into other pages | Page-only styles lived in a shared file | Moved them to `css/cart.css`, loaded only by `cart.html` (PR #22) |
 
 ## AI assistance
 
@@ -106,6 +110,7 @@ Tested in Chrome on desktop and with phone emulation. A real-phone test is on Da
 | Nov 22 | Sticky footer, navbar redesign | Kept (PRs #17, #18) |
 | Nov 23 | Full QA of the live site, and a QA message for Danielle | Used the results table here and in Danielle's checklist |
 | Nov 23 | A receipt UI beside the cart (from a reference screenshot), then fix its upside-down edge | Kept our own design rather than copying the reference shop's look (PRs #19, #20) |
-| Nov 23 | Draft this file | Reviewed and edited before merging |
+| Nov 23 | Redesign the existing cart page without breaking any features | Kept (PR #22). Checked desktop, tablet and phone, and every cart action, before merging. |
+| Nov 23 | Draft this file, then update it with the cart redesign | Reviewed and edited before merging |
 
 **How I used it:** the AI wrote code and PRs on branches, and tested them in a browser. I chose what to build, read the PRs, decided what to merge, and checked the live site. Everything it changed is visible in the PR history.
