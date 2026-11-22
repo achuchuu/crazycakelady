@@ -33,7 +33,7 @@ Full spec: `PRD.md` in the repo. If this file and the PRD disagree, the PRD wins
 - Messenger link: https://m.me/crazycakeladyiloilo
 - Operating hours: 9:00 AM to 5:00 PM
 - Phone: +639613292717
-- **Unknown until the owner replies:** email, real prices, real menu, freebie rules, photo permission. Leave these out, or show "To be confirmed".
+- **Update 2026-11-22: we no longer wait for the owner's reply.** Use the prices and photos posted on the Crazy Cake Lady Facebook page, and credit them in `docs/credits.md`. Still don't invent facts that aren't posted anywhere (phone, email, opening hours): leave those out.
 
 ### A4. Folder and file structure (use these exact names, all lowercase)
 ```
