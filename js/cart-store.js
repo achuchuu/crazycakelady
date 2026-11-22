@@ -9,7 +9,14 @@
   function read() {
     try {
       const items = JSON.parse(localStorage.getItem(KEY));
-      return Array.isArray(items) ? items : [];
+      return Array.isArray(items) ? items.filter(item => item && typeof item.id === "string"
+        && typeof item.name === "string" && ["catalog", "custom", "freebie"].includes(item.type))
+        .map(item => ({ ...item,
+          qty: item.type === "freebie" ? 1 : Math.min(MAX_QTY, Math.max(1, Math.round(Number(item.qty)) || 1)),
+          price: typeof item.price === "number" && Number.isFinite(item.price) && item.price >= 0 ? item.price : null,
+          image: typeof item.image === "string" ? item.image : "",
+          details: typeof item.details === "string" ? item.details : ""
+        })) : [];
     } catch {
       return [];
     }
@@ -60,7 +67,7 @@
 
   // Add a design from Jehna's builder. Returns true if saved, false if the browser storage is full.
   // It uses the lists from builder-data.js to write a readable one-line summary.
-  function addDesign(state, price) {
+  function addDesign(state, price, preview = {}) {
     const color = COLORS.find(function (c) {
       return c.hex.toLowerCase() === state.color.toLowerCase();
     });
@@ -81,17 +88,25 @@
       parts.push("Notes: " + state.notes);
     }
 
-    // A small picture of the cake. Without BuilderTools, use the plain placeholder photo.
-    const image = window.BuilderTools
+    // A small live thumbnail, or a labeled static reference if graphics are unavailable.
+    // Jehna's optional live WebGL thumbnail; old two-argument callers still work.
+    const hasPreview = typeof preview.image === "string" && preview.image.length <= 150000
+      && (/^data:image\/(png|jpeg);base64,/.test(preview.image)
+        || /^images\/cake-bases\/preview-(round|square)-([1-5]|tall)\.png$/.test(preview.image));
+    const image = hasPreview ? preview.image : typeof window.BuilderTools?.toImage === "function"
       ? window.BuilderTools.toImage(state, 160, "image/jpeg")
-      : "images/custom-cake.webp";
+      : "images/cake-bases/preview-" + (state.shape === "square" ? "square" : "round")
+        + "-" + (state.heightProfile === "tall" ? "tall" : Math.min(5, Math.max(1, Math.round(state.tiers) || 1))) + ".png";
+    const details = typeof preview.details === "string"
+      ? preview.details.slice(0, 3000) : parts.join(" · ");
 
     try {
       // type "custom" is never merged, so two designs stay two items
-      addItem({ type: "custom", name: "Custom cake design", price: price, qty: 1, image: image, details: parts.join(" · ") });
+      addItem({ type: "custom", name: "Custom cake design", price: price, qty: 1, image: image, details: details,
+        priceKind: ["starting", "sample", "inquiry"].includes(preview.pricing?.kind) ? preview.pricing.kind : "sample" });
       return true;
     } catch {
-      alert("Sorry, your cart is full, so this design could not be saved. Please remove an item and try again.");
+      if (!preview.silent) alert("Sorry, your cart is full, so this design could not be saved. Please remove an item and try again.");
       return false;
     }
   }

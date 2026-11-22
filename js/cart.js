@@ -48,7 +48,7 @@
     if (item.type === "freebie") {
       priceText = "FREE";
     } else if (item.price !== null) {
-      priceText = money.format(item.price * item.qty);
+      priceText = (item.priceKind === "starting" ? "Starting price " : "Sample price ") + money.format(item.price * item.qty);
     }
 
     const info = document.createElement("div");
@@ -89,7 +89,8 @@
       CartStore.removeItem(item.id);
     }));
 
-    row.append(picture, info, actions);
+    if (item.image) row.append(picture);
+    row.append(info, actions);
     return row;
   }
 
@@ -173,7 +174,7 @@
     CartStore.getItems().forEach(function (item) {
       let line = "- " + item.qty + " × " + item.name;
       if (item.type !== "freebie") {
-        const price = item.price === null ? "Price on inquiry" : "Sample price " + money.format(item.price);
+        const price = item.price === null ? "Price on inquiry" : (item.priceKind === "starting" ? "Starting price " : "Sample price ") + money.format(item.price);
         line += " (" + item.details + ") – " + price;
       }
       lines.push(line);
