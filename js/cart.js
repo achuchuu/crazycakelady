@@ -160,7 +160,8 @@
       });
       receiptLines.appendChild(line);
     });
-    receiptTotal.textContent = money.format(CartStore.total());
+    // Only "on inquiry" items: say so instead of showing ₱0
+    receiptTotal.textContent = CartStore.total() === 0 && inquiryCount > 0 ? "On inquiry" : money.format(CartStore.total());
     receiptInquiry.textContent = inquiryCount > 0
       ? "+ " + inquiryCount + (inquiryCount === 1 ? " item" : " items") + " priced on inquiry"
       : "";
