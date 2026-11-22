@@ -59,43 +59,48 @@
     <section class="section container" aria-labelledby="inquiry-heading">
       <h2 id="inquiry-heading">Inquiry Form</h2>
       <p><strong>Demo only:</strong> this form does not send or store anything. To actually reach the bakery, use Messenger or the order form above.</p>
-      <p class="hint">All fields are required unless marked optional.</p>
-
+      <div class="inquiry-layout">
+      <div class="inquiry-main">
       <form id="inquiry-form" novalidate>
         <div class="error-summary" tabindex="-1" hidden></div>
+        <p class="hint form-required">All fields are required unless marked optional.</p>
 
-        <div class="form-field">
+        <h3 class="form-group-title">About you</h3>
+
+        <div class="form-field half">
           <label for="first-name">First name</label>
           <input id="first-name" name="first-name" type="text" autocomplete="given-name" aria-required="true" aria-describedby="first-name-error">
           <p class="field-error" id="first-name-error" hidden></p>
         </div>
 
-        <div class="form-field">
+        <div class="form-field half">
           <label for="last-name">Last name</label>
           <input id="last-name" name="last-name" type="text" autocomplete="family-name" aria-required="true" aria-describedby="last-name-error">
           <p class="field-error" id="last-name-error" hidden></p>
         </div>
 
-        <div class="form-field">
+        <div class="form-field half">
           <label for="email">Email</label>
           <input id="email" name="email" type="email" autocomplete="email" aria-required="true" aria-describedby="email-error">
           <p class="field-error" id="email-error" hidden></p>
         </div>
 
-        <div class="form-field">
+        <div class="form-field half">
           <label for="phone">Phone</label>
-          <p class="hint" id="phone-hint">e.g. 0917 123 4567</p>
           <input id="phone" name="phone" type="tel" autocomplete="tel" aria-required="true" aria-describedby="phone-hint phone-error">
+          <p class="hint" id="phone-hint">e.g. 0917 123 4567</p>
           <p class="field-error" id="phone-error" hidden></p>
         </div>
 
-        <div class="form-field">
+        <h3 class="form-group-title">Your event</h3>
+
+        <div class="form-field half">
           <label for="date">Preferred date</label>
           <input id="date" name="date" type="date" aria-required="true" aria-describedby="date-error">
           <p class="field-error" id="date-error" hidden></p>
         </div>
 
-        <div class="form-field">
+        <div class="form-field half">
           <label for="time">Preferred time</label>
           <input id="time" name="time" type="time" aria-required="true" aria-describedby="time-error">
           <p class="field-error" id="time-error" hidden></p>
@@ -111,6 +116,8 @@
           <label class="form-option"><input type="radio" id="occasion-other" name="occasion" value="Other"> Other</label>
           <p class="field-error" id="occasion-error" hidden></p>
         </fieldset>
+
+        <h3 class="form-group-title">Your cake</h3>
 
         <div class="form-field">
           <label for="cake-type">Cake type</label>
@@ -146,7 +153,7 @@
           <p class="field-error" id="photo-error" hidden></p>
         </div>
 
-        <button class="btn" type="submit">Check my details</button>
+        <button class="btn btn-primary" type="submit">Check my details</button>
       </form>
 
       <!-- Shown by validation.js after a valid submit. Wording must never say "sent", "submitted" or "received". -->
@@ -159,12 +166,25 @@
         </div>
         <p class="copy-status" role="status"></p>
         <div class="form-actions">
-          <button class="btn" type="button" id="copy-summary">Copy summary</button>
-          <a class="btn" href="https://m.me/crazycakeladyiloilo" target="_blank" rel="noopener">Open Messenger</a>
-          <a class="btn" href="https://forms.gle/98WqpED2pMQmi15fA" target="_blank" rel="noopener">Open order form</a>
-          <button class="btn" type="button" id="start-over">Start over</button>
+          <button class="btn btn-primary" type="button" id="copy-summary">Copy summary</button>
+          <a class="btn btn-secondary" href="https://m.me/crazycakeladyiloilo" target="_blank" rel="noopener">Open Messenger</a>
+          <a class="btn btn-secondary" href="https://forms.gle/98WqpED2pMQmi15fA" target="_blank" rel="noopener">Open order form</a>
+          <button class="btn btn-secondary" type="button" id="start-over">Start over</button>
         </div>
       </section>
+      </div>
+
+      <!-- Side card: explains the demo flow, so nobody thinks the form sends anything -->
+      <aside class="inquiry-aside" aria-labelledby="how-heading">
+        <h3 id="how-heading">How it works</h3>
+        <ol class="inquiry-steps">
+          <li><strong>Fill in your details</strong> Tell us about your event and the cake you have in mind.</li>
+          <li><strong>Check and copy</strong> We check everything is complete and turn it into a short summary.</li>
+          <li><strong>Send it yourself</strong> Paste the summary into Messenger or the official order form.</li>
+        </ol>
+        <p class="hint">This page never sends or stores your details.</p>
+      </aside>
+      </div>
     </section>
   </main>
 

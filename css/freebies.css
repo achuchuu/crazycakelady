@@ -233,16 +233,10 @@
   font-weight: 600;
 }
 
+/* Looks come from .btn .btn-secondary; this only places it on the right */
 .box-remove {
-  min-height: 44px;
   margin-left: auto;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-muted);
-  border-radius: var(--radius-sm);
-  background: var(--color-white);
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
+  padding-inline: var(--space-3);
 }
 
 /* "Drop into box" animation: freebies.js adds .drop-in to a newly added item */

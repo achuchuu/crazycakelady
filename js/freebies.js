@@ -71,7 +71,7 @@
       name.textContent = pastry.name;
 
       const remove = document.createElement("button");
-      remove.className = "box-remove";
+      remove.className = "btn btn-secondary box-remove";
       remove.type = "button";
       remove.dataset.id = id;
       remove.textContent = "Remove";

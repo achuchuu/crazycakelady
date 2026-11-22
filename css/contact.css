@@ -66,24 +66,209 @@ address {
   background: var(--color-blush);
 }
 
-/* The form sits on a white card */
+/* ---------- Inquiry layout: form + "How it works" card ---------- */
+.inquiry-layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* The form sits on a white card with an orange top edge */
 #inquiry-form {
-  max-width: 640px;
   padding: var(--space-4);
   border: 1px solid var(--color-blush);
+  border-top: 6px solid var(--color-accent);
   border-radius: var(--radius);
   background: var(--color-white);
   box-shadow: var(--shadow);
 }
 
-#inquiry-form > .btn {
-  width: 100%;                        /* full-width, easy to tap on a phone */
-  margin-top: var(--space-2);
+.form-required {
+  margin-bottom: var(--space-3);
 }
 
-/* The "Thank you" box */
+/* "About you" / "Your event" / "Your cake", with a thin line after the text */
+.form-group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
+  font-size: 1.5rem;
+}
+
+.form-group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-blush);
+}
+
+/* Text fields, select and textarea: cream fill, white when you type in them.
+   The border stays --color-muted so the box edge keeps 3:1 contrast. */
+#inquiry-form .form-field :is(input:not([type="file"]), select, textarea) {
+  border-radius: var(--radius-sm);
+  background: var(--color-cream);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+#inquiry-form .form-field :is(input:not([type="file"]), select, textarea):hover {
+  border-color: var(--color-accent-strong);
+}
+
+#inquiry-form .form-field :is(input:not([type="file"]), select, textarea):focus {
+  border-color: var(--color-accent-strong);
+  background: var(--color-white);
+}
+
+/* Keep the red error border from components.css (this selector is stronger) */
+#inquiry-form .form-field :is(input:not([type="file"]), select, textarea)[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+/* Occasion and add-ons: each option is a tappable pill */
+#inquiry-form fieldset {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  border: none;
+}
+
+#inquiry-form legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+#inquiry-form .form-option {
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-muted);
+  border-radius: 999px;
+  background: var(--color-white);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+#inquiry-form .form-option:hover {
+  border-color: var(--color-accent-strong);
+}
+
+/* Picked: blush fill, orange edge, bold text (the radio/checkbox still shows it too) */
+#inquiry-form .form-option:has(input:checked) {
+  border: 2px solid var(--color-accent-strong);
+  background: var(--color-blush);
+  font-weight: 600;
+}
+
+/* The focus ring goes around the whole pill instead of the tiny input */
+#inquiry-form .form-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+#inquiry-form .form-option input:focus-visible {
+  outline: none;
+}
+
+#inquiry-form .form-option:has([aria-invalid="true"]) {
+  border-color: var(--color-error);
+}
+
+#inquiry-form .form-option input[aria-invalid="true"] {
+  border: none;
+}
+
+/* The error line under the pills takes its own row */
+#inquiry-form fieldset .field-error {
+  flex-basis: 100%;
+}
+
+/* Reference photo: a dashed drop zone */
+#inquiry-form #photo {
+  padding: var(--space-3);
+  border: 2px dashed var(--color-accent-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-cream);
+  cursor: pointer;
+}
+
+#inquiry-form #photo:hover {
+  background: var(--color-blush);
+}
+
+/* "Choose file" button inside the photo field, styled like .btn-secondary */
+#photo::file-selector-button {
+  margin-right: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--color-accent-strong);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#inquiry-form > .btn {
+  width: 100%;                        /* full-width, easy to tap on a phone */
+  margin-top: var(--space-3);
+}
+
+/* ---------- "How it works" card ---------- */
+.inquiry-aside {
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: var(--color-cream);
+  box-shadow: var(--shadow);
+}
+
+.inquiry-aside h3 {
+  margin-top: 0;
+  color: var(--color-cream);
+  font-size: 1.75rem;
+}
+
+/* Numbered circles come from a CSS counter */
+.inquiry-steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.inquiry-steps li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  column-gap: var(--space-3);
+  counter-increment: step;
+}
+
+.inquiry-steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.inquiry-steps strong {
+  display: block;
+  color: var(--color-white);
+}
+
+/* --color-muted is too dark on chocolate, so the note uses blush */
+.inquiry-aside .hint {
+  color: var(--color-blush);
+}
+
+/* ---------- The "Thank you" box ---------- */
 .form-success {
-  max-width: 640px;
   padding: var(--space-4);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -114,18 +299,15 @@ address {
   gap: var(--space-2);
 }
 
-/* Tablet and up */
+/* ---------- Tablet and up ---------- */
 @media (min-width: 768px) {
   /* Four link cards in two columns */
   .contact-links {
     grid-template-columns: 1fr 1fr;
   }
 
-  /* Form in two columns. The fields come in pairs:
-     first | last, email | phone, date | time.
-     Everything from the 9th child on (cake type, add-ons, message, photo,
-     button), the fieldsets and the error summary span both columns.
-     If you add or move fields, check this still looks right. */
+  /* Form in two columns. Everything is full width,
+     except fields with class "half" (first | last, email | phone, date | time). */
   #inquiry-form {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -133,14 +315,18 @@ address {
     padding: var(--space-5);
   }
 
+  /* display: grid above would beat the hidden attribute after a valid submit */
+  #inquiry-form[hidden] {
+    display: none;
+  }
+
   #inquiry-form > * {
+    grid-column: 1 / -1;
     min-width: 0;                      /* stops date inputs from overflowing the grid */
   }
 
-  #inquiry-form > .error-summary,
-  #inquiry-form > fieldset,
-  #inquiry-form > :nth-child(n + 9) {
-    grid-column: 1 / -1;
+  #inquiry-form > .half {
+    grid-column: auto;
   }
 
   #inquiry-form > .btn {
@@ -151,5 +337,19 @@ address {
   .form-actions {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+}
+
+/* ---------- Desktop: "How it works" sits next to the form ---------- */
+@media (min-width: 1024px) {
+  .inquiry-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    align-items: start;
+  }
+
+  /* Stays in view while you scroll the long form (below the sticky header) */
+  .inquiry-aside {
+    position: sticky;
+    top: 96px;
   }
 }
