@@ -49,7 +49,7 @@
 
     // A click anywhere outside the header closes the open menu.
     document.addEventListener("click", function (event) {
-      if (isMenuOpen() && !header.contains(event.target)) {
+      if (isMenuOpen() && header && !header.contains(event.target)) {
         setMenuOpen(false);
       }
     });
@@ -102,14 +102,15 @@
 
   const current = location.pathname.split("/").pop() || "index.html";
 
-  // Search the whole header, so the cart link (outside the nav) is marked too.
-  if (header) {
-    header.querySelectorAll("nav a, .nav-cart").forEach(function (link) {
-      if (pageName(link.getAttribute("href")) === pageName(current)) {
-        link.setAttribute("aria-current", "page");
-      }
-    });
-  }
+  // The menu links, plus the cart link (it sits outside the nav).
+  const pageLinks = nav ? Array.from(nav.querySelectorAll("a")) : [];
+  if (cartLink) pageLinks.push(cartLink);
+
+  pageLinks.forEach(function (link) {
+    if (pageName(link.getAttribute("href")) === pageName(current)) {
+      link.setAttribute("aria-current", "page");
+    }
+  });
 
   /* ---------- Back to top ---------- */
   if (backToTop) {
