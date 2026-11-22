@@ -31,7 +31,7 @@ Full spec: `PRD.md` in the repo. If this file and the PRD disagree, the PRD wins
 - Facebook: https://www.facebook.com/crazycakeladyiloilo (about 5.1K followers as of Nov 2026)
 - Order form (Google Form): https://forms.gle/98WqpED2pMQmi15fA
 - Messenger link: https://m.me/crazycakeladyiloilo
-- **Unknown until the owner replies:** phone, email, opening hours, real prices, real menu, freebie rules, photo permission. Leave these out, or show "To be confirmed".
+- **Update 2026-11-22: we no longer wait for the owner's reply.** Use the prices and photos posted on the Crazy Cake Lady Facebook page, and credit them in `docs/credits.md`. Still don't invent facts that aren't posted anywhere (phone, email, opening hours): leave those out.
 
 ### A4. Folder and file structure (use these exact names, all lowercase)
 ```
