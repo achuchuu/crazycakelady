@@ -25,9 +25,10 @@
     return element;
   }
 
-  function makeButton(text, label, onClick) {
+  function makeButton(text, label, key, onClick) {
     const button = makeElement("button", text);
     button.type = "button";
+    button.dataset.key = key; // used by putFocusBack() after the page is drawn again
     button.className = "btn btn-secondary";
     button.setAttribute("aria-label", label);
     button.addEventListener("click", onClick);
@@ -35,7 +36,7 @@
   }
 
   // Build one cart row for one item
-  function makeRow(item) {
+  function makeRow(item, index) {
     const row = document.createElement("li");
     row.className = "cart-item";
 
@@ -65,22 +66,26 @@
       quantity.max = 20;
       quantity.value = item.qty;
       quantity.setAttribute("aria-label", "Quantity for " + item.name);
+      quantity.dataset.key = "qty-" + index;
       quantity.addEventListener("change", function () {
-        CartStore.updateQty(item.id, quantity.value);
+        // Wait a moment so the Tab key can finish moving focus first. Then putFocusBack() keeps it there.
+        setTimeout(function () {
+          CartStore.updateQty(item.id, quantity.value);
+        }, 0);
       });
 
       actions.append(
-        makeButton("−", "Decrease quantity of " + item.name, function () {
+        makeButton("−", "Decrease quantity of " + item.name, "minus-" + index, function () {
           CartStore.updateQty(item.id, item.qty - 1);
         }),
         quantity,
-        makeButton("+", "Increase quantity of " + item.name, function () {
+        makeButton("+", "Increase quantity of " + item.name, "plus-" + index, function () {
           CartStore.updateQty(item.id, item.qty + 1);
         })
       );
     }
 
-    actions.append(makeButton("Remove", "Remove " + item.name + " from the cart", function () {
+    actions.append(makeButton("Remove", "Remove " + item.name + " from the cart", "remove-" + index, function () {
       CartStore.removeItem(item.id);
     }));
 
@@ -89,17 +94,31 @@
     return row;
   }
 
+  // After a redraw the old buttons are gone, so keyboard focus would jump to the top of the page.
+  // This focuses the control in the same row position again. If that row is gone (the last row
+  // was removed) it uses the last row, and if the cart is empty it uses the "Browse cakes" link.
+  function putFocusBack(key) {
+    if (key === undefined) {
+      return; // focus was not on a cart control, so leave it alone
+    }
+    const target = list.querySelector("[data-key='" + key + "']") ||
+      list.querySelector("li:last-child [data-key^='remove-']") ||
+      emptyBox.querySelector("a");
+    target.focus();
+  }
+
   // Draw the whole page again from the saved cart
   function render() {
     const items = CartStore.getItems();
+    const focusedKey = document.activeElement.dataset.key; // undefined when focus is somewhere else
 
     emptyBox.hidden = items.length > 0;
     fullBox.hidden = items.length === 0;
     result.hidden = true; // an old message would not match the new cart
 
     list.textContent = "";
-    items.forEach(function (item) {
-      list.appendChild(makeRow(item));
+    items.forEach(function (item, index) {
+      list.appendChild(makeRow(item, index));
     });
 
     let text = "Total: " + money.format(CartStore.total());
@@ -110,6 +129,7 @@
       text += " + " + inquiryCount + (inquiryCount === 1 ? " item" : " items") + " priced on inquiry";
     }
     totalText.textContent = text;
+    putFocusBack(focusedKey);
   }
 
   // Show or clear the error under one field. Returns true when the field is fine.
@@ -199,6 +219,7 @@
   document.querySelector(".clear-cart").addEventListener("click", function () {
     if (confirm("Remove everything from your cart?")) {
       CartStore.clear();
+      emptyBox.querySelector("a").focus();
     }
   });
 
