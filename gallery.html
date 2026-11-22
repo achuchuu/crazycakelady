@@ -18,20 +18,42 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <a class="logo" href="index.html">Crazy Cake Lady</a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav id="site-nav" class="site-nav" aria-label="Main">
-      <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="cakes.html">Cakes</a></li>
-        <li><a href="builder.html" class="nav-cta">Design a Cake</a></li>
-        <li><a href="freebies.html">Freebies</a></li>
-        <li><a href="gallery.html">Gallery</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="cart.html">Cart (<span class="cart-count">0</span>)</a></li>
-      </ul>
-    </nav>
+    <div class="site-header__inner">
+      <a class="logo" href="index.html">
+        <img class="logo__mark" src="images/favicon.svg" alt="" width="32" height="32">
+        <span class="logo__text">
+          <span class="logo__name">Crazy Cake Lady</span>
+          <span class="logo__tag">Fine art cake studio</span>
+        </span>
+      </a>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="cakes.html">Cakes</a></li>
+          <li><a href="freebies.html">Freebies</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li class="site-nav__cta-item"><a href="builder.html" class="nav-cta">Design a Cake</a></li>
+        </ul>
+      </nav>
+
+      <!-- Cart stays visible on every screen size; cart-store.js fills in .cart-count -->
+      <a class="nav-cart" href="cart.html">
+        <svg class="nav-cart__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="nav-cart__label">Cart</span>
+        <span class="nav-cart__count"><span class="cart-count">0</span><span class="visually-hidden"> items</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+    </div>
   </header>
 
   <main id="main">
