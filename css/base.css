@@ -9,7 +9,7 @@
   --color-cream: #FFF8F0;          /* page background */
   --color-blush: #F6E1DC;          /* soft section background */
   --color-accent: #E8833A;         /* brand orange: decoration, borders, icons */
-  --color-accent-strong: #B85A17;  /* orange for buttons and links with text (passes contrast) */
+  --color-accent-strong: #A24F14;  /* orange for buttons and links with text: 5.4:1 on cream, 4.6:1 on blush, 5.7:1 under white text */
   --color-text: #3B2418;           /* dark chocolate body text */
   --color-muted: #7A6458;          /* secondary text */
   --color-white: #FFFFFF;
