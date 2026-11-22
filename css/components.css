@@ -439,7 +439,9 @@ legend {
   cursor: pointer;
 }
 
-:where(.btn-primary) {
+/* a:where() matches base.css "a { color }" in strength, so links get white text too */
+:where(.btn-primary),
+a:where(.btn-primary) {
   background: var(--color-accent-strong);
   color: var(--color-white);
 }
