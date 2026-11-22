@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <!-- page-specific CSS here -->
+  <link rel="stylesheet" href="css/cart.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,32 +57,38 @@
   </header>
 
   <main id="main">
-    <section class="section container">
+    <section class="section container cart-page">
       <h1>Your Cart</h1>
+      <p class="cart-lead">Review your cakes, then write an inquiry to send to the studio yourself.</p>
 
       <!-- Shown instead of everything below when the cart has no items -->
       <div class="cart-empty" hidden>
-        <p>Your cart is empty.</p>
-        <p>
+        <img src="images/favicon.svg" alt="" width="56" height="56">
+        <p class="cart-empty__title">Your cart is empty.</p>
+        <p>Pick a cake from the studio, or design your own.</p>
+        <p class="cart-empty__actions">
           <a class="btn btn-primary" href="cakes.html">Browse cakes</a>
           <a class="btn btn-secondary" href="builder.html">Design a cake</a>
         </p>
       </div>
 
       <div class="cart-full">
-        <div class="cart-items">
-        <!-- js/cart.js fills this list with one row per cart item -->
-        <ul class="cart-list"></ul>
+        <section class="cart-items" aria-labelledby="cart-items-heading">
+          <h2 class="cart-section-title" id="cart-items-heading"><span class="cart-step" aria-hidden="true">1</span> Your cakes</h2>
+          <!-- js/cart.js fills this list with one row per cart item -->
+          <ul class="cart-list"></ul>
 
-        <p class="cart-total"></p>
-        <p class="hint">All prices are samples until confirmed by Crazy Cake Lady.</p>
-        <button class="btn btn-secondary clear-cart" type="button">Clear cart</button>
-        </div>
+          <div class="cart-list-footer">
+            <p class="cart-total"></p>
+            <button class="clear-cart" type="button">Clear cart</button>
+            <p class="hint">All prices are samples until confirmed by Crazy Cake Lady.</p>
+          </div>
+        </section>
 
         <!-- Receipt-style summary. js/cart.js fills the lines, total and "sweet moment". -->
         <aside class="receipt" aria-labelledby="receipt-title">
           <div class="receipt__head">
-            <img src="images/favicon.svg" alt="" width="40" height="40">
+            <img src="images/favicon.svg" alt="" width="36" height="36">
             <p class="receipt__shop">Crazy Cake Lady</p>
             <p class="receipt__sub">Fine art cake studio · Iloilo</p>
           </div>
@@ -99,51 +105,60 @@
           <p class="receipt__note">The studio confirms the final price. Nothing is sent or paid on this website.</p>
         </aside>
 
-        <div class="cart-inquiry">
-        <h2 id="inquiry-heading">Inquiry message</h2>
-        <p>Fill this in to make a message you can paste into Messenger or the order form.</p>
+        <section class="cart-inquiry" aria-labelledby="inquiry-heading">
+          <h2 class="cart-section-title" id="inquiry-heading"><span class="cart-step" aria-hidden="true">2</span> Inquiry message</h2>
+          <p class="cart-lead">Fill this in to make a message you can paste into Messenger or the order form.</p>
 
-        <form id="inquiry-form" novalidate>
-          <div class="form-field">
-            <label for="inquiry-name">Your name</label>
-            <input id="inquiry-name" type="text" autocomplete="name" aria-describedby="inquiry-name-error">
-            <p class="field-error" id="inquiry-name-error" hidden></p>
+          <div class="cart-inquiry-card">
+            <form id="inquiry-form" novalidate>
+              <div class="form-field">
+                <label for="inquiry-name">Your name</label>
+                <input id="inquiry-name" type="text" autocomplete="name" aria-describedby="inquiry-name-error">
+                <p class="field-error" id="inquiry-name-error" hidden></p>
+              </div>
+
+              <div class="cart-form-row">
+                <div class="form-field">
+                  <label for="inquiry-date">Event date</label>
+                  <input id="inquiry-date" type="date" aria-describedby="inquiry-date-error">
+                  <p class="field-error" id="inquiry-date-error" hidden></p>
+                </div>
+
+                <div class="form-field">
+                  <label for="inquiry-time">Event time</label>
+                  <input id="inquiry-time" type="time" aria-describedby="inquiry-time-error">
+                  <p class="field-error" id="inquiry-time-error" hidden></p>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="inquiry-notes">Notes (optional)</label>
+                <textarea id="inquiry-notes"></textarea>
+              </div>
+
+              <div class="cart-inquiry-submit">
+                <button class="btn btn-primary" type="submit">Create inquiry message</button>
+                <p class="hint">Nothing is sent from this website.</p>
+              </div>
+            </form>
+
+            <!-- Hidden until the form is valid -->
+            <div class="inquiry-result" hidden>
+              <h3>Your message</h3>
+              <p><strong>Nothing is sent from this website. Paste this message in Messenger or the order form to send it yourself.</strong></p>
+              <div class="form-field">
+                <label for="inquiry-text">Message to copy</label>
+                <textarea id="inquiry-text" readonly></textarea>
+              </div>
+              <div class="inquiry-result__actions">
+                <button class="btn btn-primary copy-message" type="button">Copy message</button>
+                <a class="btn btn-secondary" href="https://m.me/crazycakeladyiloilo" target="_blank" rel="noopener">Open Messenger</a>
+                <a class="btn btn-secondary" href="https://forms.gle/98WqpED2pMQmi15fA" target="_blank" rel="noopener">Open order form</a>
+              </div>
+              <p class="copy-status" aria-live="polite"></p>
+            </div>
           </div>
-
-          <div class="form-field">
-            <label for="inquiry-date">Event date</label>
-            <input id="inquiry-date" type="date" aria-describedby="inquiry-date-error">
-            <p class="field-error" id="inquiry-date-error" hidden></p>
-          </div>
-
-          <div class="form-field">
-            <label for="inquiry-time">Event time</label>
-            <input id="inquiry-time" type="time" aria-describedby="inquiry-time-error">
-            <p class="field-error" id="inquiry-time-error" hidden></p>
-          </div>
-
-          <div class="form-field">
-            <label for="inquiry-notes">Notes (optional)</label>
-            <textarea id="inquiry-notes"></textarea>
-          </div>
-
-          <button class="btn btn-primary" type="submit">Create inquiry message</button>
-        </form>
-
-        <!-- Hidden until the form is valid -->
-        <div class="inquiry-result" hidden>
-          <h3>Your message</h3>
-          <p><strong>Nothing is sent from this website. Paste this message in Messenger or the order form to send it yourself.</strong></p>
-          <div class="form-field">
-            <label for="inquiry-text">Message to copy</label>
-            <textarea id="inquiry-text" readonly></textarea>
-          </div>
-          <button class="btn btn-primary copy-message" type="button">Copy message</button>
-          <a class="btn btn-secondary" href="https://m.me/crazycakeladyiloilo" target="_blank" rel="noopener">Open Messenger</a>
-          <a class="btn btn-secondary" href="https://forms.gle/98WqpED2pMQmi15fA" target="_blank" rel="noopener">Open order form</a>
-          <p class="copy-status" aria-live="polite"></p>
-        </div>
-        </div>
+        </section>
       </div>
     </section>
   </main>
