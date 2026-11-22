@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builder checks | Crazy Cake Lady</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <style>
+    main { max-width: 960px; margin: auto; padding: var(--space-4); }
+    canvas { display: block; width: 100%; height: 440px; touch-action: none; background: var(--color-cream); }
+    button { font: inherit; padding: var(--space-2) var(--space-3); min-height: 44px; cursor: pointer; }
+    .pass { color: var(--color-success); } .fail { color: var(--color-error); }
+    #pose { font-variant-numeric: tabular-nums; } li { margin-bottom: var(--space-2); }
+    @media (max-width: 500px) { canvas { height: 340px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Builder checks</h1>
+  <p>This development page checks the actual WebGL output and an isolated view of the Builder.
+    It does not add items to your cart or write saved designs. Numerical tests use separate in-memory storage.</p>
+  <p><a href="../builder.html">Open the Builder</a></p>
+  <button type="button" id="run">Run browser checks</button>
+  <p id="status" role="status" aria-live="polite">Ready. Browser checks have not run.</p>
+  <ol id="results"></ol>
+  <canvas id="canvas" tabindex="0" aria-label="Test cake preview. Drag to turn; swipe up for the bottom and down for the top. Arrow keys rotate. Pinch or plus/minus zooms."></canvas>
+  <p id="pose"></p>
+  <button type="button" id="fit">Fit view</button>
+  <button type="button" id="reset">Reset view</button>
+  <h2>Desktop and physical-device checklist</h2>
+  <p>Passing the checks above does not establish the following visual and physical-input checks.</p>
+  <ul>
+    <li>At 320, 375, 768, 960 and 1200px widths, and 200% text zoom, read every step, dropdown, price and caption. Check focus indicators, 44px targets, long names and the shared navigation/footer.</li>
+    <li>On a phone, keep the compact preview below the header. Open the mobile menu and keyboard, use a short landscape window, then move through all six steps. No focused field or heading should be obscured.</li>
+    <li>Inspect round and square cakes at one through five tiers, and both tall one-tier bases. Try all three illustrative weights. Original lower tiers stay in place; the board stays attached; shape/profile changes keep the view. Fit view is manual; Reset restores the default pose.</li>
+    <li>Drag horizontally with slight vertical jitter, then vertically with slight horizontal jitter. Each drag uses one axis. Swipe up for the bottom, down for the top, and complete full circles on both axes. Release outside the preview: rotation stops immediately.</li>
+    <li>Use touchscreen and trackpad pinch. Put down or lift a second finger during a drag: no jumps. Ordinary scrolling moves the page and does not zoom the cake. Zoom buttons and keyboard controls remain available.</li>
+    <li>Try rapid structure/weight changes, reduced motion, a hidden tab and an offscreen preview. There must be no warped geometry, stuck drag, continuous idle rendering or automatic camera follow.</li>
+    <li>Check all six finish appearances and five tier colors. Inspect each of the eight team decoration types, the layered flower/foliage and both message placements close up. Move pieces using every direction after rotating the cake. Fixed lower-tier pieces sit on exposed rims; hidden handles disappear behind the cake while the piece list remains usable.</li>
+    <li>Check the filling/flavor slice, itemized starting/sample/inquiry estimates, long messages and notes, all-edible inquiry combinations, both photo references and the collection palette. A photograph is inspiration, not a promise of an exact model.</li>
+    <li>Test Undo, Duplicate and named save/load across reloads and another tab. Native text undo still works in inputs. Test denied/full storage. Shared links exclude notes; local saves and downloaded sheets include them.</li>
+    <li>Download a design sheet and inspect the actual PNG at full size, including fonts, all tier colors, long notes and itemized prices. Add a design to the real cart, adjust quantities, remove it and prepare/copy an inquiry. Check slow/failing cart requests never show false success or duplicate additions.</li>
+    <li>Open builder.html directly from disk as well as over HTTP. All 12 configurations work without model fetches. Simulate unavailable/lost WebGL: a matching plain blush sample appears and the form, estimate and specification-to-cart remain usable.</li>
+    <li>Check the Cakes category filters, original studio-post links, supported-base links, custom-design inquiry links, Gallery/lightbox, Contact and Freebies. Missing catalog photographs must not be replaced with unrelated cakes.</li>
+  </ul>
+</main>
+<script src="../js/builder-data.js"></script>
+<script src="../js/builder-catalog.js"></script>
+<script src="../js/cake-models.js"></script>
+<script src="../js/cake-details.js"></script>
+<script src="../js/builder-design-sheet.js?v=20261122-portrait"></script>
+<script src="../js/cake-renderer.js"></script>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('canvas');
+  const status = document.getElementById('status');
+  const results = document.getElementById('results');
+  const runButton = document.getElementById('run');
+  let renderer = null;
+  let passed = 0;
+  function check(name, condition) {
+    const row = document.createElement('li');
+    row.className = condition ? 'pass' : 'fail';
+    row.textContent = (condition ? 'PASS: ' : 'FAIL: ') + name;
+    results.appendChild(row);
+    if (!condition) throw Error(name);
+    passed++;
+  }
+  function showPose() {
+    if (!renderer) return;
+    const view = renderer.getView();
+    document.getElementById('pose').textContent = `Turn ${(view.yaw * 180 / Math.PI).toFixed(1)}° · Tilt ${(view.pitch * 180 / Math.PI).toFixed(1)}° · Zoom ${view.zoom.toFixed(2)}`;
+  }
+  function image(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(Error('Image did not decode.')); img.src = url;
+    });
+  }
+  async function integratedChecks() {
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:375px;height:800px;border:0';
+    frame.title = 'Integrated Builder checks'; frame.tabIndex = -1; frame.src = '../builder.html';
+    try {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(Error('Integrated Builder did not load.')), 20000);
+        frame.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
+        document.body.appendChild(frame);
+      });
+      const win = frame.contentWindow, doc = frame.contentDocument, api = win.Builder;
+      const choose = (id, value) => {
+        const control = doc.getElementById(id); control.value = value;
+        control.dispatchEvent(new win.Event('change', { bubbles: true }));
+      };
+      check('Builder exposes compatible state, price and event interfaces', !!api && ['getState','setState','getPrice','getPriceBreakdown','getPriceInfo'].every(key => typeof api[key] === 'function'));
+      const menus = ['cake-shape-options','cake-tier-options','cake-weight-options','cake-filling-options','cake-color-options'];
+      check('Core choices retain labeled native dropdowns', menus.every(id => { const el = doc.getElementById(id); return el instanceof win.HTMLSelectElement && el.labels.length; }));
+      choose('cake-tier-options','5');
+      choose('cake-edibility','bottom-only');
+      choose('cake-filling-options','vanilla');
+      check('Five-tier guide price uses one base and the shared pricebook', api.getState().tiers === 5 && api.getPrice() === PRICES.formats.find(item => item.tiers === 5).amount && api.getPriceInfo().kind === 'starting');
+      choose('cake-edibility','all-edible');
+      check('Unpriced all-edible stack remains available with inquiry pricing', api.getPrice() === null && api.getPriceInfo().kind === 'inquiry');
+      const before = JSON.stringify(api.getState());
+      doc.getElementById('cake-step-button-filling').click();
+      check('Step change focuses the heading and preserves the design', !doc.getElementById('cake-step-filling').hidden && doc.activeElement.id === 'cake-step-filling-heading' && JSON.stringify(api.getState()) === before);
+      api.setState({...api.getState(), tierColors:['#FFF','#ABC',null,null,'#123456'], frosting:'marble', message:'Hello', notes:'private note'});
+      const shared = win.BuilderCustomization.decode(win.BuilderCustomization.encode(api.getState()));
+      check('Versioned sharing retains five tiers, colors and message but excludes notes', shared.tiers === 5 && shared.tierColors[4] === '#123456' && shared.message === 'Hello' && shared.notes === '');
+      doc.querySelector('[data-builder-step="5"]').click();
+      const review = doc.getElementById('cake-design-review');
+      check('Review is semantic and separates specifications from private notes', review.tagName === 'DL' && review.querySelectorAll('dt').length === 6 && review.textContent.includes('Marble-inspired') && !review.textContent.includes('private note'));
+      check('Team tools and real cart are connected', !doc.getElementById('undo-btn').disabled && typeof win.CartStore?.addDesign === 'function' && !doc.getElementById('cake-add-cart').disabled);
+      const controls = doc.getElementById('cake-view-controls'); controls.open = true;
+      controls.querySelector('button').dispatchEvent(new win.KeyboardEvent('keydown',{ key:'Escape', bubbles:true, cancelable:true }));
+      check('Escape returns focus from view controls without changing design selections', !controls.open && doc.activeElement === controls.querySelector('summary'));
+      check('Review provides the itemized estimate and separate sheet/share/cart actions', doc.getElementById('cake-price-breakdown').children.length > 2 && !doc.getElementById('cake-cart-action').hidden && doc.getElementById('cake-step-next').hidden);
+    } finally { frame.remove(); }
+  }
+  async function run() {
+    runButton.disabled = true; passed = 0; results.replaceChildren(); status.textContent = 'Running browser checks…';
+    renderer?.dispose(); renderer = null;
+    try {
+      renderer = new CakeRenderer(canvas, { frostings:BuilderCatalog.appearances,
+        decorations:DECORATIONS.map(item => ({...item,kind:BuilderCatalog.decorationKinds[item.type]})) });
+      await renderer.ready;
+      const gl = renderer.gl;
+      for (const shape of ['round','square']) for (const profile of ['standard','tall'])
+        for (let tiers = 1; tiers <= (profile === 'tall' ? 1 : 5); tiers++) for (const weight of ['1kg','2kg','3kg']) {
+          await renderer.update({shape,tiers,heightProfile:profile,weight,color:'#F6E1DC',decorations:[],message:''});
+          renderer.fitView(); renderer._draw(performance.now()+250,true);
+          const pixels = new Uint8Array(canvas.width*canvas.height*4);
+          gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+          const visible = pixels.some((value,i) => i%4 === 3 && value > 0);
+          check(`${shape}, ${tiers} tier(s), ${profile}, ${weight}: visible GPU output`, visible && gl.getError() === gl.NO_ERROR && renderer.current.length === tiers+1);
+        }
+      for (const appearance of BuilderCatalog.appearances) {
+        await renderer.update({shape:'round',tiers:5,heightProfile:'standard',weight:'2kg',frosting:appearance.id,color:'#FFF',tierColors:['#FFF','#ABC','#9AAA87','#FFF','#ABC'],
+          decorations:DECORATIONS.map((item,i) => ({id:'test-'+i,type:item.type,x:25+(i%3)*25,y:25+Math.floor(i/3)*25})), message:'Happy Birthday',messageStyle:'topper'});
+        renderer.fitView(); renderer._draw(performance.now()+250,true);
+        check(`${appearance.name}: tier materials, all team pieces and text render`, gl.getError() === gl.NO_ERROR && renderer.details.meshes.length > DECORATIONS.length && !!renderer.details.text);
+      }
+      const initial = JSON.stringify(renderer.getView());
+      const wheel = new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true}); canvas.dispatchEvent(wheel);
+      check('Ordinary scrolling does not zoom or prevent the page scroll', JSON.stringify(renderer.getView()) === initial && !wheel.defaultPrevented);
+      const pinch = new WheelEvent('wheel',{deltaY:-120,ctrlKey:true,bubbles:true,cancelable:true}); canvas.dispatchEvent(pinch);
+      check('Trackpad pinch changes zoom and consumes the gesture', JSON.stringify(renderer.getView()) !== initial && pinch.defaultPrevented);
+      renderer.resetView();
+      for (let i=0;i<40;i++) { renderer.rotateYaw(.2); renderer.rotatePitch(.2); }
+      check('Both inspection axes pass through full circles without a pitch clamp', Math.abs(renderer.getView().yaw) > 1 && Math.abs(renderer.getView().pitch) > 1);
+      renderer.resetView(); renderer.fitView(); renderer._draw(performance.now()+250,true);
+      const view = JSON.stringify(renderer.getView()), width = canvas.width, height = canvas.height;
+      const thumbnail = await image(renderer.snapshot(240));
+      const large = await image(renderer.snapshot(1200,{highResolution:true}));
+      check('Cart and large exports use distinct source resolutions and restore the preview', Math.max(thumbnail.width,thumbnail.height) === 240 && Math.max(large.width,large.height) === 1200 && canvas.width === width && canvas.height === height && JSON.stringify(renderer.getView()) === view);
+      const sheet = await image(await CakeDesignSheet.create(large.src,{state:{notes:'Browser check only'},specifications:[['Cake',['Round · 5 tiers']]],prices:[{label:'Base',quantity:1,amount:60000}],total:60000,pricing:{kind:'starting',guideDate:'October 2025'}}));
+      sheet.alt = 'Browser-check design sheet'; sheet.style.maxWidth = '100%';
+      document.getElementById('results').after(sheet);
+      check(`Portrait design sheet is a real decodable high-resolution PNG (${sheet.naturalWidth} × ${sheet.naturalHeight})`, sheet.naturalWidth === 1600 && sheet.naturalHeight > sheet.naturalWidth);
+      await integratedChecks();
+      status.textContent = `${passed} browser checks passed. Complete the physical-device and visual checklist below.`;
+      status.dataset.result = 'passed'; showPose();
+    } catch (error) {
+      status.textContent = 'Checks stopped: ' + error.message; status.dataset.result = 'failed';
+    } finally { runButton.disabled = false; }
+  }
+  runButton.addEventListener('click',run);
+  document.getElementById('fit').addEventListener('click',()=>{renderer?.fitView();showPose();});
+  document.getElementById('reset').addEventListener('click',()=>{renderer?.resetView();showPose();});
+  canvas.addEventListener('pointermove',showPose); canvas.addEventListener('keydown',showPose);
+  window.addEventListener('pagehide',()=>renderer?.dispose());
+})();
+</script>
+</body>
+</html>
