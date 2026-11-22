@@ -26,7 +26,7 @@ Owner: Stacey. This list is the source for the cards on `cakes.html`.
 
 - Cake 10's link has no `/p/` like the others. Open it once to check it goes to the right post.
 - Cakes 9 to 11 show characters owned by other companies (Moana, Star Wars). We are only describing the bakery's posted cakes, but the owner should confirm that she's fine with us showing them.
-- Photos for the cards (`images/cakes/`) can only be added after the owner gives permission to use them.
+- Photos: cakes 6, 7 and 10 reuse Kate's photos in `images/gallery/`. The other 8 still need their photo saved from the Facebook post into `images/cakes/` (file names are in `cakes.html`).
 
 ## Questions for the owner (give to Danielle)
 
