@@ -1882,7 +1882,10 @@ test('extended real cart page keeps starting/inquiry labels, quantity actions an
   const ids=new Map(['inquiry-form','inquiry-name','inquiry-date','inquiry-time','inquiry-notes','inquiry-text','inquiry-name-error','inquiry-date-error','inquiry-time-error'].map(key=>[key,new Element()]));
   for(const [id,element] of ids)element.id=id;
   const document=new Element();document.querySelector=key=>selectors.get(key);document.getElementById=key=>ids.get(key);document.querySelectorAll=()=>[];
-  document.createElement=tag=>Object.assign(new Element(),{tagName:tag.toUpperCase()});
+  // Stacey's cart.js reads document.activeElement.dataset to put focus back after a redraw
+  document.activeElement=Object.assign(new Element(),{dataset:{}});
+  selectors.get(".cart-empty").querySelector=()=>new Element(); // the "Browse cakes" link
+  document.createElement=tag=>Object.assign(new Element(),{tagName:tag.toUpperCase(),dataset:{}});
   document.dispatchEvent=event=>document.emit(event.type,event);
   h.context.document=document;h.context.CartStore=h.window.CartStore;h.context.navigator={};h.context.confirm=()=>true;
   vm.runInContext(fs.readFileSync(path.join(root,'js/cart.js'),'utf8'),h.context);
