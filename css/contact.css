@@ -153,3 +153,15 @@ address {
     flex-wrap: wrap;
   }
 }
+/* "Choose file" button inside the photo field, styled like .btn-secondary */
+#photo::file-selector-button {
+  margin-right: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--color-accent-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -421,3 +421,42 @@ legend {
     padding: var(--space-4);
   }
 }
+/* === Temporary buttons (Shanti) ===
+   Stacey's .btn styles (top of this file) are still on her branch.
+   This copies her design so every page has buttons now. :where() has zero
+   specificity, so her rules win once merged. Delete this block after that. */
+:where(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;                 /* finger-sized tap target */
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* a:where() matches base.css "a { color }" in strength, so links get white text too */
+:where(.btn-primary),
+a:where(.btn-primary) {
+  background: var(--color-accent-strong);
+  color: var(--color-white);
+}
+
+:where(.btn-secondary) {
+  background: transparent;
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
+:where(.btn-primary:hover) {
+  filter: brightness(0.92);
+}
+
+:where(.btn:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
