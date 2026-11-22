@@ -70,14 +70,37 @@
       </div>
 
       <div class="cart-full">
+        <div class="cart-items">
         <!-- js/cart.js fills this list with one row per cart item -->
         <ul class="cart-list"></ul>
 
         <p class="cart-total"></p>
         <p class="hint">All prices are samples until confirmed by Crazy Cake Lady.</p>
         <button class="btn btn-secondary clear-cart" type="button">Clear cart</button>
+        </div>
 
-        <h2>Inquiry message</h2>
+        <!-- Receipt-style summary. js/cart.js fills the lines, total and "sweet moment". -->
+        <aside class="receipt" aria-labelledby="receipt-title">
+          <div class="receipt__head">
+            <img src="images/favicon.svg" alt="" width="40" height="40">
+            <p class="receipt__shop">Crazy Cake Lady</p>
+            <p class="receipt__sub">Fine art cake studio · Iloilo</p>
+          </div>
+          <h2 id="receipt-title" class="receipt__title">Your sweet list</h2>
+          <p class="receipt__kind">Inquiry summary · not an order</p>
+          <ul class="receipt__lines"></ul>
+          <p class="receipt__total"><span>Estimate</span> <span class="receipt__total-value"></span></p>
+          <p class="receipt__inquiry hint"></p>
+          <div class="receipt__moment">
+            <p class="receipt__moment-label">Your sweet moment</p>
+            <p class="receipt__moment-value"></p>
+          </div>
+          <a class="btn btn-primary receipt__cta" href="#inquiry-heading">Write my inquiry</a>
+          <p class="receipt__note">The studio confirms the final price. Nothing is sent or paid on this website.</p>
+        </aside>
+
+        <div class="cart-inquiry">
+        <h2 id="inquiry-heading">Inquiry message</h2>
         <p>Fill this in to make a message you can paste into Messenger or the order form.</p>
 
         <form id="inquiry-form" novalidate>
@@ -119,6 +142,7 @@
           <a class="btn btn-secondary" href="https://m.me/crazycakeladyiloilo" target="_blank" rel="noopener">Open Messenger</a>
           <a class="btn btn-secondary" href="https://forms.gle/98WqpED2pMQmi15fA" target="_blank" rel="noopener">Open order form</a>
           <p class="copy-status" aria-live="polite"></p>
+        </div>
         </div>
       </div>
     </section>

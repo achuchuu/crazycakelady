@@ -129,7 +129,59 @@
       text += " + " + inquiryCount + (inquiryCount === 1 ? " item" : " items") + " priced on inquiry";
     }
     totalText.textContent = text;
+    renderReceipt(items, inquiryCount);
     putFocusBack(focusedKey);
+  }
+
+  /* ---------- Receipt summary (the paper slip beside the cart) ---------- */
+  const receiptLines = document.querySelector(".receipt__lines");
+  const receiptTotal = document.querySelector(".receipt__total-value");
+  const receiptInquiry = document.querySelector(".receipt__inquiry");
+  const momentValue = document.querySelector(".receipt__moment-value");
+
+  // One line per item: "2×  Floral cake ........ ₱1,200"
+  function renderReceipt(items, inquiryCount) {
+    if (!receiptLines) return; // page without the receipt
+    receiptLines.textContent = "";
+    items.forEach(function (item) {
+      let price = "On inquiry";
+      if (item.type === "freebie") {
+        price = "Free";
+      } else if (item.price !== null) {
+        price = money.format(item.price * item.qty);
+      }
+      const line = document.createElement("li");
+      line.className = "receipt__line";
+      const parts = [["receipt__qty", item.qty + "×"], ["receipt__name", item.name], ["receipt__price", price]];
+      parts.forEach(function (part) {
+        const span = makeElement("span", part[1]);
+        span.className = part[0];
+        line.appendChild(span);
+      });
+      receiptLines.appendChild(line);
+    });
+    receiptTotal.textContent = money.format(CartStore.total());
+    receiptInquiry.textContent = inquiryCount > 0
+      ? "+ " + inquiryCount + (inquiryCount === 1 ? " item" : " items") + " priced on inquiry"
+      : "";
+  }
+
+  // "Your sweet moment": the event date and time from the form, as they are typed
+  function renderMoment() {
+    if (!momentValue) return;
+    if (dateInput.value === "") {
+      momentValue.textContent = "Pick your event date below";
+      return;
+    }
+    const day = new Date(dateInput.value + "T00:00").toLocaleDateString("en-PH",
+      { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    momentValue.textContent = day + (timeInput.value ? " · " + formatTime(timeInput.value) : "");
+  }
+
+  if (momentValue) {
+    dateInput.addEventListener("input", renderMoment);
+    timeInput.addEventListener("input", renderMoment);
+    renderMoment();
   }
 
   // Show or clear the error under one field. Returns true when the field is fine.
