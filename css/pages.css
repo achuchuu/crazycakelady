@@ -5,38 +5,6 @@
    colors only from the tokens in base.css
    ========================================================= */
 
-/* ---------- temporary buttons ---------- */
-/* stacey's .btn styles are not in the repo yet.
-   :where() has zero specificity, so hers will win once added.
-   delete this block after her styles are merged. */
-:where(.btn) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid var(--color-accent-strong);
-  border-radius: 999px;
-}
-
-a:where(.btn-primary) {
-  background: var(--color-accent-strong);
-  color: var(--color-white);
-}
-
-a:where(.btn-secondary) {
-  background: var(--color-white);
-  color: var(--color-accent-strong);
-}
-
-a:where(.btn-primary:hover, .btn-secondary:hover) {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-white);
-}
-
 /* =========================================================
    shared
    ========================================================= */
