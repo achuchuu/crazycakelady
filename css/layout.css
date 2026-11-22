@@ -12,117 +12,355 @@
 }
 
 /* ---------- Header ---------- */
-/* Sticky keeps the menu reachable while scrolling. flex-wrap lets the mobile
-   menu drop onto its own full-width row under the logo and Menu button. */
+/* Sticky bar. Same height before and after scrolling, so nothing jumps:
+   nav.js only adds .is-scrolled, which changes the shadow and background. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
   background: var(--color-cream);
+  border-bottom: 1px solid var(--color-blush);
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.site-header.is-scrolled {
   box-shadow: var(--shadow);
 }
 
+/* Frosted glass after scrolling, only where the browser supports it */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .site-header.is-scrolled {
+    background: rgba(255, 248, 240, 0.86);   /* --color-cream at 86% */
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
+/* Logo | (menu) | cart | hamburger, lined up with the page content */
+.site-header__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: var(--container);
+  min-height: 64px;
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* ---------- Logo ---------- */
 .logo {
-  font-family: var(--font-heading);
-  font-size: 1.5rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: auto;               /* pushes everything else to the right */
   color: var(--color-text);
   text-decoration: none;
 }
 
-/* 44px minimum so it is easy to tap on a phone. */
-.nav-toggle {
-  min-width: 44px;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
-  font-weight: 600;
-  color: var(--color-text);
-  background: var(--color-white);
-  border: 2px solid var(--color-accent);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+.logo__mark {
+  flex: none;
+  transition: transform 0.3s ease;
 }
 
-/* ---------- Navigation (mobile) ---------- */
-/* Hidden until nav.js adds .is-open, then shown as a vertical list. */
-.site-nav {
+.logo:hover .logo__mark {
+  transform: rotate(-8deg);
+}
+
+.logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.logo__name {
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Small caps line under the name, like a boutique shop sign */
+.logo__tag {
+  margin-top: 3px;
+  color: var(--color-muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ---------- Cart (always visible) ---------- */
+.nav-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-cart:hover,
+.nav-cart[aria-current="page"] {
+  background: var(--color-blush);
+  color: var(--color-accent-strong);
+}
+
+/* The word "Cart" only from 480px up; phones show the bag and the number */
+.nav-cart__label {
   display: none;
-  width: 100%;
+}
+
+/* Number badge on the bag. nav.js sets data-empty="true" when it is 0. */
+.nav-cart__count {
+  position: absolute;
+  top: 2px;
+  left: 26px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-accent-strong);
+  color: var(--color-white);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.nav-cart[data-empty="true"] .nav-cart__count {
+  background: var(--color-white);
+  color: var(--color-muted);
+  box-shadow: inset 0 0 0 1px var(--color-muted);
+}
+
+/* Short pop when the number changes (nav.js adds .is-bumped) */
+.nav-cart.is-bumped .nav-cart__count {
+  animation: cart-bump 0.4s ease;
+}
+
+@keyframes cart-bump {
+  50% { transform: scale(1.35); }
+}
+
+/* ---------- Hamburger ---------- */
+/* Three bars: the span plus its ::before and ::after. They turn into an X when open. */
+.nav-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--color-blush);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.nav-toggle:hover {
+  border-color: var(--color-accent-strong);
+}
+
+.nav-toggle__bars,
+.nav-toggle__bars::before,
+.nav-toggle__bars::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.nav-toggle__bars {
+  position: relative;
+}
+
+.nav-toggle__bars::before,
+.nav-toggle__bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.nav-toggle__bars::before { transform: translateY(-6px); }
+.nav-toggle__bars::after  { transform: translateY(6px); }
+
+.nav-toggle[aria-expanded="true"] .nav-toggle__bars { background: transparent; }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bars::before { transform: rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bars::after  { transform: rotate(-45deg); }
+
+/* ---------- Navigation (mobile): a panel that drops down over the page ---------- */
+/* visibility: hidden also takes the closed links out of the Tab order. */
+.site-nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3) var(--space-4);
+  background: var(--color-cream);
+  border-bottom: 1px solid var(--color-blush);
+  box-shadow: 0 12px 24px rgba(59, 36, 24, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
 }
 
 .site-nav.is-open {
-  display: block;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
 }
 
 .site-nav ul {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-2) 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .site-nav a {
-  display: block;
-  padding: var(--space-2) var(--space-3);
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 48px;                /* big, easy tap targets */
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--color-blush);
   color: var(--color-text);
+  font-weight: 500;
   text-decoration: none;
-  border-radius: var(--radius-sm);
+  transition: color 0.2s ease;
 }
 
 .site-nav a:hover {
-  background: var(--color-blush);
+  color: var(--color-accent-strong);
 }
 
-/* Current page: nav.js sets aria-current="page" on the matching link. */
+/* Current page: nav.js sets aria-current="page" */
 .site-nav a[aria-current="page"] {
   color: var(--color-accent-strong);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
-/* "Design a Cake" stands out as a pill button. */
+/* "Design a Cake": the main call to action, a pill button */
+.site-nav__cta-item {
+  margin-top: var(--space-3);
+}
+
 .site-nav .nav-cta {
+  justify-content: center;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: 999px;
   background: var(--color-accent-strong);
   color: var(--color-white);
   font-weight: 600;
-  border-radius: 999px;
-  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .site-nav .nav-cta:hover {
-  background: var(--color-text);
+  color: var(--color-white);
+  filter: brightness(0.92);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(162, 79, 20, 0.28);   /* --color-accent-strong, soft */
 }
 
+/* On the builder page itself, a cream ring marks it as the current page */
 .site-nav .nav-cta[aria-current="page"] {
   color: var(--color-white);
+  box-shadow: inset 0 0 0 2px var(--color-cream);
+}
+
+/* ---------- 480px and up: room for the word "Cart" ---------- */
+@media (min-width: 480px) {
+  .nav-cart__label {
+    display: inline;
+  }
+
+  .nav-cart {
+    padding: 0 var(--space-3) 0 var(--space-2);
+  }
+
+  /* The badge sits after the word instead of on the bag */
+  .nav-cart__count {
+    position: static;
+    margin-left: 2px;
+  }
 }
 
 /* ---------- Navigation (desktop) ---------- */
-/* 8 links need the room, so the menu stays collapsed until 1200px. */
+/* 6 links + the CTA + the cart need the room, so the panel stays until 1200px. */
 @media (min-width: 1200px) {
+  .site-header__inner {
+    gap: var(--space-3);
+    min-height: 72px;
+  }
+
   .nav-toggle {
     display: none;
   }
 
+  /* The panel becomes a plain row inside the bar */
   .site-nav {
-    display: block;
-    width: auto;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
   }
 
   .site-nav ul {
     flex-direction: row;
     align-items: center;
-    padding: 0;
+    gap: var(--space-1);
+  }
+
+  .site-nav a {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border-bottom: none;
+  }
+
+  /* Underline that grows from the center on hover, and stays on the current page */
+  .site-nav a:not(.nav-cta)::after {
+    content: "";
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: 8px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-accent-strong);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+  }
+
+  .site-nav a:not(.nav-cta):hover::after,
+  .site-nav a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  .site-nav__cta-item {
+    margin: 0 0 0 var(--space-3);
   }
 }
 
