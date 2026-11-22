@@ -1,0 +1,609 @@
+/* =========================================================
+   cart.css - Cart page only (cart.html)
+   Cart items, the receipt summary and the inquiry form.
+   Mobile-first, tokens from base.css. Loaded after components.css.
+   ========================================================= */
+
+/* ---------- Page heading ---------- */
+.cart-page h1 {
+  margin-bottom: var(--space-1);
+}
+
+.cart-lead {
+  margin: 0 0 var(--space-5);
+  color: var(--color-muted);
+}
+
+/* Small numbered titles: "1 Your cakes", "2 Inquiry message" */
+.cart-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: 1.6rem;
+}
+
+.cart-step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-blush);
+  color: var(--color-accent-strong);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- Layout: items | receipt, then the inquiry form ---------- */
+/* Phones and tablets: items, receipt, form. Desktop: the receipt is a sticky
+   right-hand column next to both. */
+.cart-full:not([hidden]) {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.cart-items,
+.cart-inquiry {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .cart-full:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  .cart-items   { grid-column: 1; grid-row: 1; }
+  .cart-inquiry { grid-column: 1; grid-row: 2; }
+}
+
+/* ---------- Empty cart ---------- */
+.cart-empty:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  max-width: 480px;
+  margin: var(--space-4) auto;
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-white);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.cart-empty p {
+  margin: 0;
+}
+
+.cart-empty__title {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.cart-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2) !important;
+}
+
+/* ---------- Cart items ---------- */
+.cart-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Photo | name, details and price | controls. Rows without a photo skip the first column. */
+.cart-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-blush);
+  border-radius: var(--radius);
+  background: var(--color-white);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cart-item:hover {
+  border-color: #EBCFC7;                 /* a touch deeper than blush */
+  box-shadow: var(--shadow);
+}
+
+.cart-item:not(:has(> img)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cart-item > img {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  background: var(--color-blush);      /* a missing photo still looks tidy */
+  object-fit: cover;
+}
+
+.cart-info strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.cart-info p {
+  margin: var(--space-1) 0 0;
+}
+
+/* Category or design summary: quiet, and long builder summaries stay readable */
+.cart-details {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.cart-item[data-type="catalog"] .cart-details {
+  text-transform: capitalize;
+}
+
+.cart-price {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+/* Controls span the whole row on phones: stepper on the left, Remove on the right */
+.cart-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--color-blush);
+}
+
+/* Quantity stepper: − [ 2 ] + joined into one small pill */
+.qty-btn,
+.qty-input {
+  height: 36px;
+  border: 1px solid var(--color-muted);
+  background: var(--color-white);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.qty-btn {
+  width: 36px;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.qty-btn:hover {
+  background: var(--color-blush);
+  color: var(--color-accent-strong);
+}
+
+.qty-btn[data-key^="minus"] {
+  border-radius: 999px 0 0 999px;
+}
+
+.qty-btn[data-key^="plus"] {
+  border-radius: 0 999px 999px 0;
+}
+
+.qty-input {
+  width: 44px;
+  border-inline: none;
+  font-weight: 600;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.qty-btn:focus-visible,
+.qty-input:focus-visible {
+  position: relative;                  /* keeps the focus ring above its neighbours */
+  z-index: 1;
+}
+
+/* Remove: a quiet text action, not a big button */
+.cart-remove {
+  min-height: 36px;
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cart-remove:hover {
+  background: var(--color-blush);
+  color: var(--color-error);
+}
+
+/* Freebies: "FREE" as a small pill */
+.cart-item[data-type="freebie"] .cart-price {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-blush);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+/* Tablet and up: controls sit in their own column on the right */
+@media (min-width: 600px) {
+  .cart-item {
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  }
+
+  .cart-item:not(:has(> img)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cart-item > img {
+    width: 88px;
+    height: 88px;
+  }
+
+  /* Stepper on one line, Remove under it, both aligned right */
+  .cart-actions {
+    grid-column: auto;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: end;
+    row-gap: var(--space-1);
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .cart-remove {
+    grid-column: 1 / -1;
+    justify-self: end;
+    margin-left: 0;
+  }
+}
+
+/* Under the list: the total on the left, Clear cart on the right */
+.cart-list-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-1);
+}
+
+.cart-total {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cart-list-footer .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.clear-cart {
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.clear-cart:hover {
+  background: var(--color-blush);
+  color: var(--color-error);
+}
+
+/* ---------- Receipt: a paper slip with a striped top and a torn bottom ---------- */
+.receipt {
+  position: relative;
+  margin-bottom: var(--space-4);       /* room for the torn edge */
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  background: var(--color-white);
+  font-variant-numeric: tabular-nums;  /* prices line up */
+  filter: drop-shadow(0 6px 14px rgba(59, 36, 24, 0.10));   /* the shadow follows the torn edge too */
+}
+
+/* Thin striped top, like the awning on the home page */
+.receipt::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: repeating-linear-gradient(90deg,
+    var(--color-accent-strong) 0 12px, var(--color-blush) 12px 24px);
+}
+
+/* Torn zigzag bottom edge (teeth point down) */
+.receipt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  background: var(--color-white);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+}
+
+/* Soft dashed rule between the receipt's parts */
+.receipt__head,
+.receipt__lines {
+  border-bottom: 1px dashed rgba(122, 100, 88, 0.45);   /* --color-muted, softened */
+}
+
+.receipt__head {
+  padding-bottom: var(--space-3);
+  text-align: center;
+}
+
+.receipt__head img {
+  margin: 0 auto var(--space-1);
+}
+
+.receipt__shop {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.receipt__sub,
+.receipt__kind,
+.receipt__moment-label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.receipt__title {
+  margin: var(--space-3) 0 0;
+  font-size: 1.75rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.receipt__kind {
+  margin-bottom: var(--space-2);
+  text-align: center;
+}
+
+.receipt__lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0 var(--space-3);
+  list-style: none;
+}
+
+/* qty | name ......... price */
+.receipt__line {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.receipt__qty {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+/* Dotted leader between the name and the price */
+.receipt__name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.receipt__name::after {
+  content: "";
+  flex: 1;
+  min-width: var(--space-3);
+  border-bottom: 2px dotted var(--color-blush);
+}
+
+.receipt__price {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.receipt__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.receipt__inquiry {
+  min-height: 1.2em;
+  margin: 0 0 var(--space-3);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+/* "Your sweet moment": a small ticket with the event date and time */
+.receipt__moment {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed #E3B9AD;          /* a deeper blush, for the ticket edge */
+  border-radius: var(--radius-sm);
+  background: #FCF1EE;                 /* blush, lightened */
+  text-align: center;
+}
+
+.receipt__moment-label {
+  color: var(--color-accent-strong);
+}
+
+.receipt__moment-value {
+  margin: 2px 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.receipt__cta {
+  width: 100%;
+}
+
+.receipt__note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* Desktop: right-hand column that stays in view. After the base .receipt rule
+   on purpose, so "sticky" wins over its "position: relative". */
+@media (min-width: 1024px) {
+  .receipt {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(73px + var(--space-4));  /* below the sticky header */
+  }
+}
+
+/* ---------- Inquiry form ---------- */
+.cart-inquiry .cart-lead {
+  margin-bottom: var(--space-3);
+}
+
+.cart-inquiry-card {
+  padding: var(--space-4);
+  border: 1px solid var(--color-blush);
+  border-top: 4px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-white);
+}
+
+/* Event date and time side by side from 600px */
+.cart-form-row {
+  display: grid;
+  gap: 0 var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .cart-form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cart-inquiry .form-field label {
+  font-size: 0.9rem;
+}
+
+#inquiry-form .form-field :is(input, textarea) {
+  border-radius: var(--radius-sm);
+  background: var(--color-cream);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#inquiry-form .form-field :is(input, textarea):hover {
+  border-color: var(--color-accent-strong);
+}
+
+#inquiry-form .form-field :is(input, textarea):focus {
+  border-color: var(--color-accent-strong);
+  background: var(--color-white);
+}
+
+/* Keep the red error border (the rules above are stronger than the shared one) */
+#inquiry-form .form-field :is(input, textarea)[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+#inquiry-form .form-field textarea {
+  min-height: 96px;
+}
+
+.cart-inquiry-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.cart-inquiry-submit .hint {
+  margin: 0;
+}
+
+/* The generated message */
+.inquiry-result:not([hidden]) {
+  display: block;
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius);
+  background: var(--color-white);
+}
+
+.inquiry-result h3 {
+  margin-top: 0;
+  color: var(--color-success);
+}
+
+.inquiry-result textarea[readonly] {
+  min-height: 180px;
+  background: var(--color-cream);
+}
+
+.inquiry-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.copy-status {
+  min-height: 1.4em;
+  margin: var(--space-2) 0 0;
+  color: var(--color-success);
+  font-weight: 600;
+}

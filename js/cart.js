@@ -25,11 +25,11 @@
     return element;
   }
 
-  function makeButton(text, label, key, onClick) {
+  function makeButton(text, label, key, onClick, className) {
     const button = makeElement("button", text);
     button.type = "button";
     button.dataset.key = key; // used by putFocusBack() after the page is drawn again
-    button.className = "btn btn-secondary";
+    button.className = className || "btn btn-secondary";
     button.setAttribute("aria-label", label);
     button.addEventListener("click", onClick);
     return button;
@@ -39,6 +39,7 @@
   function makeRow(item, index) {
     const row = document.createElement("li");
     row.className = "cart-item";
+    row.dataset.type = item.type; // cart.css styles catalog, custom and freebie rows a little differently
 
     const picture = document.createElement("img");
     picture.src = item.image;
@@ -53,7 +54,11 @@
 
     const info = document.createElement("div");
     info.className = "cart-info";
-    info.append(makeElement("strong", item.name), makeElement("p", item.details), makeElement("p", priceText));
+    const details = makeElement("p", item.details);
+    details.className = "cart-details";
+    const price = makeElement("p", priceText);
+    price.className = "cart-price";
+    info.append(makeElement("strong", item.name), details, price);
 
     const actions = document.createElement("div");
     actions.className = "cart-actions";
@@ -65,6 +70,7 @@
       quantity.min = 1;
       quantity.max = 20;
       quantity.value = item.qty;
+      quantity.className = "qty-input";
       quantity.setAttribute("aria-label", "Quantity for " + item.name);
       quantity.dataset.key = "qty-" + index;
       quantity.addEventListener("change", function () {
@@ -77,17 +83,17 @@
       actions.append(
         makeButton("−", "Decrease quantity of " + item.name, "minus-" + index, function () {
           CartStore.updateQty(item.id, item.qty - 1);
-        }),
+        }, "qty-btn"),
         quantity,
         makeButton("+", "Increase quantity of " + item.name, "plus-" + index, function () {
           CartStore.updateQty(item.id, item.qty + 1);
-        })
+        }, "qty-btn")
       );
     }
 
     actions.append(makeButton("Remove", "Remove " + item.name + " from the cart", "remove-" + index, function () {
       CartStore.removeItem(item.id);
-    }));
+    }, "cart-remove"));
 
     if (item.image) row.append(picture);
     row.append(info, actions);
