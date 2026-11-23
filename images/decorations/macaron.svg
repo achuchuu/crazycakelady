@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- macaron: original drawing for the cake builder. base at the bottom center -->
+  <path d="M14 98c0-12 16-20 36-20s36 8 36 20z" fill="#E8833A" stroke="#3B2418" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="16" y="64" width="68" height="14" rx="7" fill="#FFF8F0" stroke="#3B2418" stroke-width="2.5"/>
+  <path d="M14 64c0-20 16-30 36-30s36 10 36 30z" fill="#E8833A" stroke="#3B2418" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M28 50c4-6 12-9 20-9" fill="none" stroke="#FFF8F0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <path d="M18 64h64M18 78h64" stroke="#A24F14" stroke-width="2" stroke-dasharray="2 3"/>
+</svg>
