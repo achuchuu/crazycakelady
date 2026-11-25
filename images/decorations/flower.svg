@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- flower: original drawing for the cake builder. base at the bottom center -->
+  <path d="M50 98V54" stroke="#2E7D32" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 84c-8-12-22-12-28-6 8 8 20 10 28 6z" fill="#2E7D32" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M50 76c8-12 22-12 28-6-8 8-20 10-28 6z" fill="#2E7D32" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#F6E1DC" stroke="#3B2418" stroke-width="2.5">
+    <ellipse cx="50" cy="18" rx="11" ry="15"/>
+    <ellipse cx="50" cy="18" rx="11" ry="15" transform="rotate(72 50 34)"/>
+    <ellipse cx="50" cy="18" rx="11" ry="15" transform="rotate(144 50 34)"/>
+    <ellipse cx="50" cy="18" rx="11" ry="15" transform="rotate(216 50 34)"/>
+    <ellipse cx="50" cy="18" rx="11" ry="15" transform="rotate(288 50 34)"/>
+  </g>
+  <circle cx="50" cy="34" r="9" fill="#E8833A" stroke="#3B2418" stroke-width="2.5"/>
+  <g fill="#A24F14">
+    <circle cx="47" cy="31" r="1.5"/>
+    <circle cx="53" cy="32" r="1.5"/>
+    <circle cx="49" cy="37" r="1.5"/>
+  </g>
+</svg>
