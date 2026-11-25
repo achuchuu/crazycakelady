@@ -56,7 +56,7 @@ The darker orange was initially `#B85A17`, which produced a contrast ratio of 4.
 ## Image Specifications
 
 - **Photographs:** Large images are 1000 px wide for the lightbox and hero areas. Thumbnails are 400 × 500 px for cards and the gallery. Each file is kept under 200 KB, and images below the first screen are lazy-loaded.
-- **Builder decorations:** The Builder uses eight original SVG decorations stored in `images/decorations/`. Each SVG uses `viewBox="0 0 100 100"`, is oriented upright with its base at the bottom center, follows the project palette and shared dark outline, and is kept under 2 KB.
+- **Decoration artwork:** Eight original SVG decorations were created for the Builder and are stored in `images/decorations/`. The 3D Builder currently draws its decorations as 3D geometry in `js/cake-details.js`, so these SVGs are kept as design assets. Each SVG uses `viewBox="0 0 100 100"`, is oriented upright with its base at the bottom center, follows the project palette and shared dark outline, and is kept under 2 KB.
 - **Alternative text:** Each photograph has alternative text describing its visible content. Decorative duplicate images use empty alternative text (`alt=""`) so they are not unnecessarily announced by screen readers.
 
 ## Accessibility and Usability Considerations
