@@ -9,7 +9,7 @@ They were saved from the studio's Facebook page (https://www.facebook.com/crazyc
 on 2026-11-20, then resized and compressed by Kate. Each photo has two files: a large version
 (1000px wide, for the lightbox and hero) and a `-thumb` version (400x500, cropped).
 
-Proof of permission: `docs/evidence/photo-permission-2026-11.png` (TODO Kate: add the screenshot).
+Proof of permission: screenshot pending; it will be saved in `docs/evidence/` once Kate adds it.
 
 All 37 photos below appear on the Gallery page. Some also appear on Home or About.
 
@@ -108,7 +108,7 @@ decoration step. Our own work, in the site's colors.
 
 | File | What it is | Source |
 |---|---|---|
-| `images/favicon.svg` | small two-tier cake icon | drawn by Shanti |
+| `images/favicon.svg` | small two-tier cake icon | drawn by Shanti with AI help (Claude) |
 | `images/cake-bases/` | 3D cake models for the builder | made by Jehna (Blender exports plus generated tiers, see `docs/jehna.md`) |
 
 ## Freebies illustrations

@@ -41,7 +41,7 @@ The principal project objectives are to:
 1. Develop a centralized website presenting the studio's profile, products, gallery, contact information, and ordering guidance.
 2. Implement an interactive cake-customization interface that allows users to configure and preview design options.
 3. Provide a cart-based workflow for organizing selected products or cake configurations before generating an inquiry.
-4. implement responsive page layouts and interaction patterns for desktop and mobile viewport sizes.
+4. Implement responsive page layouts and interaction patterns for desktop and mobile viewport sizes.
 5. Apply usability and accessibility considerations to navigation, forms, interactive controls, and visual presentation.
 
 ## 3. Intended Users and Requirements
@@ -124,7 +124,7 @@ The website uses JavaScript to implement navigation behavior, product filtering,
 | Navigation | `js/nav.js` | Shanti | Implements the mobile navigation menu, current-page indication, and back-to-top control. The menu supports dismissal through the Escape key, an outside click, or selection of a navigation link. |
 | Cake filtering | `js/filter.js` | Stacey | Implements category-based filtering, `?category=` query-parameter links, result-count status updates, and add-to-cart behavior. |
 | Cart data management | `js/cart-store.js` | Stacey | Uses browser `localStorage` to persist cart data, update the header cart count, and accommodate designs added from the Cake Builder. |
-| Cart interface | `js/cart.js` | Stacey | Implements quantity updates, item removal, cart clearing, total calculation, and inquiry-message generation. The interface does not directly submit an order. |
+| Cart interface | `js/cart.js` | Stacey | Implements quantity updates, item removal, cart clearing, total calculation, a receipt-style order summary beside the item list, and inquiry-message generation. The interface does not directly submit an order. |
 | Contact form validation | `js/validation.js` | Danielle | Validates form fields, including date inputs, presents validation feedback, and displays a demonstration confirmation that clarifies that no message has been sent. |
 | Freebies interaction | `js/freebies.js` | Danielle | Implements pastry selection with a selection limit, drag-and-drop interaction, a claim dialog, and add-to-cart functionality. |
 | 3D Cake Builder | `js/builder.js` and related files | Jehna | Implements a native WebGL-based cake configurator with tier, flavor, finish, color, decoration, and message options. Additional functions include live price updates, undo, save/load, design-sheet generation, and add-to-cart behavior. |
@@ -214,7 +214,7 @@ The project uses business information, photographs, typefaces, illustrations, an
 - **Business information and photographic materials:** Crazy Cake Lady's Facebook page, Instagram account, pre-order form, October 2025 price guides, delivery-rate image, and the owner's Facebook post dated October 14, 2025. The project records state that permission was obtained for photograph use; however, the permission screenshot was still listed as pending in the project checklist.
 - **Typography:** Cormorant Garamond and Inter, obtained through Google Fonts and distributed under the SIL Open Font License.
 - **Freebies illustrations:** Pastry icons from SVG Repo and AllSVGIcons. Individual source links are listed in `docs/credits.md`.
-- **Original project assets:** Builder decorations, favicon, and placeholder drawings are credited in `docs/credits.md`.
+- **Original project assets:** Decoration SVGs created for the Builder (not currently displayed by the 3D Builder, which draws its own decorations), the favicon, and placeholder drawings are credited in `docs/credits.md`.
 - **Design references:** Tafa Lab's builder, CakeNote, and a pastry-shop design video were consulted as sources of inspiration. They are documented as references rather than project assets copied as finished designs.
 - **Complete source and asset attribution:** `docs/credits.md`.
 
@@ -230,7 +230,7 @@ Team members used AI-assisted tools for selected development and documentation a
 
 ## 11. Project Evidence and Screenshots
 
-The project checklist identified screenshots of all eight pages in desktop and mobile layouts as pending. These screenshots should be captured from the deployed website and saved in `docs/screenshots/` before submission, if required by the instructor.
+The project checklist identified screenshots of all eight pages in desktop and mobile layouts as pending. These screenshots should be captured from the deployed website and saved in `docs/screenshots/` before submission so they can be included in the PDF version of this document.
 
 ---
 
@@ -241,6 +241,6 @@ The project checklist identified screenshots of all eight pages in desktop and m
 - [ ] **Kate:** Add the owner's photo-permission screenshot to `docs/evidence/` and complete the assigned Cake Builder QA.
 - [ ] **Team:** Verify that the contribution descriptions in this document are consistent with each member's individual report.
 - [ ] **Shanti:** Complete the final deployment and create the `v1.0` tag.
-- [ ] **Team:** Export this document to PDF if required by the instructor.
+- [ ] **Team:** Export this document to PDF and commit it to `docs/` (required by the instructor; deadline December 11, 2026).
 
 *This document consolidates the project information and team records available at the time of compilation. Outstanding items should be completed or updated, and factual details should be rechecked before final submission.*
