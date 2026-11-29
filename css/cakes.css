@@ -21,14 +21,19 @@ main {
   filter: drop-shadow(0 4px 12px rgba(59, 36, 24, 0.12)); /* shadows the scallops too */
 }
 
-/* Scalloped doily edge: a grid of white circles behind the card;
-   only the outer ring peeks out. "round" fits whole circles on each side. */
+/* Scalloped doily edge: a row of white half-circles on each side, bulging
+   outward. "round" fits whole bumps on each side. */
 .cakes-menu::before {
   content: "";
   position: absolute;
-  inset: -12px;
+  inset: -10px;
   z-index: -1;
-  background: radial-gradient(circle, var(--color-white) 9px, transparent 9.5px) center / 20px 20px round;
+  --bump: var(--color-white) 9.5px, transparent 10px;
+  background:
+    radial-gradient(circle at 50% 100%, var(--bump)) top    / 20px 10px round no-repeat,
+    radial-gradient(circle at 50% 0,    var(--bump)) bottom / 20px 10px round no-repeat,
+    radial-gradient(circle at 100% 50%, var(--bump)) left   / 10px 20px no-repeat round,
+    radial-gradient(circle at 0 50%,    var(--bump)) right  / 10px 20px no-repeat round;
 }
 
 .cakes-bow {
