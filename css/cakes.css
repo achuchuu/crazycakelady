@@ -1,0 +1,113 @@
+/* Cakes page only (Shanti): candy-stripe background, a lace "menu card"
+   header and doily-framed cake cards. Loaded only by cakes.html. */
+
+/* Candy stripes behind the page content (header and footer stay plain) */
+main {
+  background: repeating-linear-gradient(90deg,
+    var(--color-cream) 0 28px,
+    #F1D3CB 28px 56px);  /* a little deeper than blush so the white lace stands out */
+}
+
+/* ---------- Lace menu card ---------- */
+.cakes-menu {
+  position: relative;
+  max-width: 760px;
+  margin: var(--space-4) auto var(--space-6);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  background: var(--color-white);
+  text-align: center;
+  outline: 2px dotted var(--color-accent);   /* perforated lace line */
+  outline-offset: -12px;
+  filter: drop-shadow(0 4px 12px rgba(59, 36, 24, 0.12)); /* shadows the scallops too */
+}
+
+/* Scalloped doily edge: a grid of white circles behind the card;
+   only the outer ring peeks out. "round" fits whole circles on each side. */
+.cakes-menu::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  background: radial-gradient(circle, var(--color-white) 9px, transparent 9.5px) center / 20px 20px round;
+}
+
+.cakes-bow {
+  display: block;
+  width: 96px;
+  margin: calc(-1 * var(--space-3)) auto var(--space-2);
+  color: var(--color-accent-strong);
+}
+
+.cakes-kicker {
+  margin: 0 0 var(--space-1);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.cakes-menu h1 {
+  margin-bottom: var(--space-1);
+  color: var(--color-accent-strong);
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+}
+
+/* "—— ♥ ——" divider under the title */
+.cakes-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0 auto var(--space-3);
+  max-width: 260px;
+  color: var(--color-accent-strong);
+}
+
+.cakes-divider::before,
+.cakes-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid currentColor;
+}
+
+.cakes-menu p {
+  max-width: 56ch;
+  margin-inline: auto;
+}
+
+.cakes-menu .filter-buttons {
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+
+.cakes-menu .filter-status {
+  margin-bottom: 0;
+  color: var(--color-muted);
+}
+
+/* ---------- Doily cake cards ---------- */
+.cakes-page .grid {
+  gap: var(--space-6);
+  padding-inline: var(--space-2);  /* room for the frame on phones */
+}
+
+.cakes-page .cake-card {
+  box-shadow: 0 0 0 10px var(--color-white), var(--shadow);  /* white lace border */
+  outline: 2px dotted var(--color-accent);                   /* perforation holes */
+  outline-offset: 4px;
+}
+
+.cakes-page .cake-card h2 {
+  color: var(--color-accent-strong);
+}
+
+@media (max-width: 599px) {
+  .cakes-menu {
+    margin-inline: var(--space-2);  /* keep the scallops off the screen edge */
+    padding: var(--space-6) var(--space-4) var(--space-4);
+  }
+
+  .cakes-kicker {
+    letter-spacing: 0.1em;
+  }
+}
