@@ -77,6 +77,7 @@ The pages follow a mobile-first layout approach. The team recorded viewport chec
 
 - **Home page:** Uses bakery-inspired CSS illustrations and decorative components, including an awning, menu board, hanging price tag, and illustrated process steps.
 - **About page:** Presents the studio's background and service information through a shop-window shelf, timeline, design brief, cake cross-section, cake-size presentation, and delivery-area illustrations.
+- **Cakes page:** Presented as a vintage pâtisserie menu: a candy-stripe background, a scalloped lace "menu card" header with a ribbon bow, and doily-framed cake cards.
 - **Gallery page:** Uses an exhibition-style image layout with descriptive labels accompanying the cake photographs.
 - **Cake Builder:** Uses a comparatively neutral interface background to maintain visual emphasis on the cake preview and customization controls.
 
@@ -230,17 +231,28 @@ Team members used AI-assisted tools for selected development and documentation a
 
 ## 11. Project Evidence and Screenshots
 
-The project checklist identified screenshots of all eight pages in desktop and mobile layouts as pending. These screenshots should be captured from the deployed website and saved in `docs/screenshots/` before submission so they can be included in the PDF version of this document.
+The following screenshots were captured from the deployed website on December 1, 2026, at a desktop viewport of 1280 × 800 px and a mobile viewport of 375 × 812 px. Each shows the first screen of the page. The image files are stored in `docs/screenshots/`.
+
+| Page | Desktop | Mobile |
+|---|---|---|
+| Home | <img src="screenshots/home-desktop.webp" alt="Home page on desktop" width="480"> | <img src="screenshots/home-mobile.webp" alt="Home page on mobile" width="160"> |
+| About | <img src="screenshots/about-desktop.webp" alt="About page on desktop" width="480"> | <img src="screenshots/about-mobile.webp" alt="About page on mobile" width="160"> |
+| Cakes | <img src="screenshots/cakes-desktop.webp" alt="Cakes page on desktop" width="480"> | <img src="screenshots/cakes-mobile.webp" alt="Cakes page on mobile" width="160"> |
+| Design a Cake | <img src="screenshots/builder-desktop.webp" alt="Design a Cake page on desktop" width="480"> | <img src="screenshots/builder-mobile.webp" alt="Design a Cake page on mobile" width="160"> |
+| Freebies | <img src="screenshots/freebies-desktop.webp" alt="Freebies page on desktop" width="480"> | <img src="screenshots/freebies-mobile.webp" alt="Freebies page on mobile" width="160"> |
+| Gallery | <img src="screenshots/gallery-desktop.webp" alt="Gallery page on desktop" width="480"> | <img src="screenshots/gallery-mobile.webp" alt="Gallery page on mobile" width="160"> |
+| Cart (with two cakes added) | <img src="screenshots/cart-desktop.webp" alt="Cart page on desktop" width="480"> | <img src="screenshots/cart-mobile.webp" alt="Cart page on mobile" width="160"> |
+| Contact | <img src="screenshots/contact-desktop.webp" alt="Contact page on desktop" width="480"> | <img src="screenshots/contact-mobile.webp" alt="Contact page on mobile" width="160"> |
 
 ---
 
 ## 12. Pre-Submission Checklist
 
-- [ ] **Stacey:** Capture desktop and mobile screenshots of all eight pages and save them in `docs/screenshots/`.
+- [x] **Screenshots:** Desktop and mobile screenshots of all eight pages saved in `docs/screenshots/` (captured by Shanti from the live site on December 1, 2026; originally assigned to Stacey).
 - [ ] **Danielle:** Complete the QA checklist, conduct a physical-device test, and confirm the source of the phone number and general opening hours displayed on the Contact page.
 - [ ] **Kate:** Add the owner's photo-permission screenshot to `docs/evidence/` and complete the assigned Cake Builder QA.
 - [ ] **Team:** Verify that the contribution descriptions in this document are consistent with each member's individual report.
 - [ ] **Shanti:** Complete the final deployment and create the `v1.0` tag.
-- [ ] **Team:** Export this document to PDF and commit it to `docs/` (required by the instructor; deadline December 11, 2026).
+- [ ] **Team:** Export this document to PDF and commit it to `docs/` (required by the instructor; deadline December 11, 2026). A draft PDF is in `docs/`; it will be exported again after the remaining items are complete.
 
 *This document consolidates the project information and team records available at the time of compilation. Outstanding items should be completed or updated, and factual details should be rechecked before final submission.*
