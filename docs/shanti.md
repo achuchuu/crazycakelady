@@ -14,7 +14,7 @@
 | 4 | Builder contract with Jehna, `builder-tools.js` listener | Done (PR #8) |
 | 5 | Undo, duplicate, save/load, PNG export | Built by Jehna in `builder-workspace.js` and `builder-design-sheet.js`. I reviewed and integrated them (PR #13). My `builder-tools.js` stays a listener stub. |
 | 6 | Lighthouse on every page, zero console errors, support teammates | Done: all 8 pages score 100 (PRs #16, #17) |
-| 7 | Final deploy, QA of Cart and Freebies, `docs/shanti.md` | QA done; tag `v1.0` once the last teammate work is merged |
+| 7 | Final deploy, QA of Cart and Freebies, `docs/shanti.md` | QA done, README refreshed, PDF drafted, screenshots added; tag `v1.0` once the last teammate work is merged |
 
 ## What I built
 
@@ -41,6 +41,7 @@
 - **Contact inquiry form redesign (PR #12):** two columns with a "How it works" card, section titles, pill-style options and a photo drop zone. This also fixed a bug where `display: grid` beat the `hidden` attribute, so the form stayed visible after a valid submit.
 - **Cart receipt (PRs #19, #20):** a receipt-style "Your sweet list" beside the cart, labeled "Inquiry summary · not an order", with a "sweet moment" line that fills in from the event date and time.
 - **Cart page redesign (PR #22):** compact cart cards (serif names, the price in accent, a small joined − 2 + stepper, Remove as a quiet text action), numbered steps ("1 Your cakes", "2 Inquiry message"), the inquiry form in a card with date and time side by side, and a friendlier empty state. I moved the cart-only styles out of the shared `components.css` into a new `css/cart.css` that only the Cart page loads (like `contact.css` and `freebies.css`), so the redesign cannot affect other pages. `cart.js` only gained class names; the stored data, pricing, focus handling and message generation are unchanged.
+- **Cakes page lace look (PR #28):** a vintage pâtisserie-menu style: cream and pink candy stripes, a white lace "menu card" header with a scalloped doily edge, a dotted lace line, a ribbon bow and a heart divider, and doily-framed cake cards. The styles are in `css/cakes.css`, loaded only by `cakes.html`, and the filter and cart selectors are unchanged.
 - **Builder integration (PR #13):** Jehna's branch also contained edited copies of Stacey's files. I rebuilt it on top of Stacey's branch so Stacey's Cakes page and photos were kept, kept only the cart changes the builder needs, and added `.vercelignore` so 4.3 MB of raw 3D model files are not deployed.
 
 ## Team lead work
@@ -48,6 +49,13 @@
 - **Tested in a real browser before merging:** filters, lightbox, the cart flow, the inquiry form, the builder.
 - **Kept the task files current:** when the team decided not to wait for the owner's reply, I updated the rule in all 5 task files (PR #10).
 - **Cleaned up branches** after merging, and kept `main` deployable.
+
+## Final submission work (Nov 25 – Dec 1)
+- **Reviewed Kate's documentation branch** and fixed what the review found on a branch of my own (PR #24): the decoration SVGs are design assets, not used by the 3D builder; the PDF became a required task; a missing evidence link; the favicon credit. Then merged her work into `main` (PR #25).
+- **README (PR #26):** rewrote it for the instructor's requirement: features, team roles, page owners, documentation links, the test command and an updated folder structure. It also corrected an old line that credited me with the builder tools, which Jehna built.
+- **Lighthouse again (Nov 29):** after the navbar and cart redesigns, all 8 live pages still score 100 for Accessibility, Best Practices and SEO on mobile.
+- **Documentation PDF (PR #27):** rendered `docs/final-documentation.md` to `docs/final-documentation.pdf` in the site's fonts and colors.
+- **Screenshots (Dec 1):** desktop (1280 × 800) and mobile (375 × 812) screenshots of all 8 live pages in `docs/screenshots/`, added to section 11 of the final documentation. This was Stacey's checklist item; I took it over so the PDF would not be blocked.
 
 ## Deployment (Vercel)
 1. On vercel.com: **Add New → Project → Import** the GitHub repo `crazycakelady`.
@@ -91,6 +99,7 @@ Tested in Chrome on desktop and with phone emulation. A real-phone test is on Da
 | The receipt showed "Estimate ₱0" when every cake was priced on inquiry | `total()` skips inquiry items, so it was 0 | Show "On inquiry" when the total is 0 and some items are on inquiry (PR #20) |
 | New cart form styles would have hidden the red error border, and the fields stayed white | The shared form rules are more specific than plain class selectors | Scoped the cart field rules to `#inquiry-form` and re-applied the error border there (PR #22) |
 | Cart styles in the shared `components.css` could leak into other pages | Page-only styles lived in a shared file | Moved them to `css/cart.css`, loaded only by `cart.html` (PR #22) |
+| The Cakes menu card's lace edge curved inward | A grid of circles behind the card left gaps that read as scoops | Drew one row of half-circles on each side so the bumps point outward (PR #28) |
 
 ## AI assistance
 
@@ -113,5 +122,10 @@ Tested in Chrome on desktop and with phone emulation. A real-phone test is on Da
 | Nov 23 | A receipt UI beside the cart (from a reference screenshot), then fix its upside-down edge | Kept our own design rather than copying the reference shop's look (PRs #19, #20) |
 | Nov 23 | Redesign the existing cart page without breaking any features | Kept (PR #22). Checked desktop, tablet and phone, and every cart action, before merging. |
 | Nov 23 | Draft this file, then update it with the cart redesign | Reviewed and edited before merging |
+| Nov 25 | Review Kate's branch, then make the fixes and open the PRs | Kept (PRs #24, #25). I asked for the fixes to be done on our side instead of waiting. |
+| Nov 25 | Update the README | Kept (PR #26) |
+| Nov 29 | Rerun Lighthouse and make a draft PDF | Kept (PR #27). All 8 pages still 100. |
+| Nov 29 | A lace and candy-stripe look for the Cakes page, from reference images | Kept (PR #28). I spotted that the scallops curved the wrong way and had it fixed before merging. |
+| Dec 1 | Take the page screenshots and record them in the docs | Kept (PR #29) |
 
 **How I used it:** the AI wrote code and PRs on branches, and tested them in a browser. I chose what to build, read the PRs, decided what to merge, and checked the live site. Everything it changed is visible in the PR history.
