@@ -53,9 +53,50 @@ address {
   outline-offset: 2px;
 }
 
-/* "Phone: To be confirmed" and "Opening hours: To be confirmed" */
-.contact-links ~ p {
+/* ---------- Top of the page (Shanti) ---------- */
+/* Less empty space between the title, Find Us and the form */
+.contact-hero {
+  padding-bottom: 0;
+}
+
+/* Find Us: a white card with address, phone and hours, next to the link cards */
+.contact-find {
+  display: grid;
+  gap: var(--space-3);
+  align-items: start;
+  padding-block: var(--space-5) 0;
+}
+
+.contact-find > * {
+  min-width: 0;
+}
+
+.contact-find__info {
+  padding: var(--space-4);
+  border-top: 4px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-white);
+  box-shadow: var(--shadow);
+}
+
+/* Phone and opening hours */
+.contact-find__info p {
   margin: 0 0 var(--space-1);
+}
+
+.contact-find .contact-links {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .contact-find {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* The links stack in their own column here */
+  .contact-find .contact-links {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* The "Demo only" note under the form heading becomes a callout */

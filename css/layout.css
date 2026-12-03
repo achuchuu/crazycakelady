@@ -30,7 +30,7 @@
 /* Frosted glass after scrolling, only where the browser supports it */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .site-header.is-scrolled {
-    background: rgba(255, 248, 240, 0.86);   /* --color-cream at 86% */
+    background: rgba(255, 248, 240, 0.94);   /* --color-cream at 94%: the muted tagline keeps 4.7:1 even over the chocolate footer */
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
@@ -402,14 +402,109 @@ main {
   flex: 1 0 auto;
 }
 
+/* Chocolate footer with a scalloped top edge, like icing piped along a cake */
 .site-footer {
-  padding: var(--space-5) var(--space-3);
-  background: var(--color-blush);
-  text-align: center;
+  position: relative;
+  margin-top: 12px;                 /* room for the scallops */
+  padding: var(--space-6) var(--space-3) var(--space-4);
+  background: var(--color-text);
+  color: var(--color-cream);
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: -12px 0 auto;
+  height: 12px;
+  background: radial-gradient(circle at 50% 100%, var(--color-text) 11.5px, transparent 12px) 0 0 / 24px 12px repeat-x;
+}
+
+/* Phones: brand on top, the two link lists side by side below it */
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5) var(--space-3);
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+.site-footer__brand {
+  grid-column: 1 / -1;
 }
 
 .site-footer p {
-  margin-bottom: var(--space-2);
+  margin: 0 0 var(--space-2);
+  color: rgba(255, 248, 240, 0.8);  /* cream, still over 9:1 on chocolate */
+}
+
+.site-footer .site-footer__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-cream);
+}
+
+.site-footer__brand p:last-child {
+  max-width: 34ch;
+}
+
+.site-footer__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-accent);       /* 5.1:1 on chocolate */
+}
+
+.site-footer ul {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer li + li {
+  margin-top: var(--space-2);
+}
+
+/* List links need no underline until hover; they are clearly links by place */
+.site-footer a {
+  color: var(--color-cream);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.site-footer a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* The site's orange focus ring is too dark on chocolate */
+.site-footer :focus-visible {
+  outline-color: var(--color-cream);
+}
+
+.site-footer .site-footer__note {
+  max-width: var(--container);
+  margin: var(--space-5) auto 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(255, 248, 240, 0.15);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .site-footer__inner {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+
+  .site-footer__brand {
+    grid-column: auto;
+  }
 }
 
 /* ---------- Back to top ---------- */
