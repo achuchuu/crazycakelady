@@ -77,8 +77,8 @@ The pages follow a mobile-first layout approach. The team recorded viewport chec
 
 - **Home page:** Uses bakery-inspired CSS illustrations and decorative components, including an awning, menu board, hanging price tag, and illustrated process steps.
 - **About page:** Presents the studio's background and service information through a shop-window shelf, timeline, design brief, cake cross-section, cake-size presentation, and delivery-area illustrations.
-- **Cakes page:** Presented as a vintage pâtisserie menu: a candy-stripe background, a scalloped lace "menu card" header with a ribbon bow, and doily-framed cake cards.
-- **Gallery page:** Uses an exhibition-style image layout with descriptive labels accompanying the cake photographs.
+- **Cakes page (labelled "Gallery" in the navigation):** Presented as a vintage pâtisserie menu: a candy-stripe background, a scalloped lace "menu card" header with a ribbon bow, and doily-framed cake cards.
+- **Gallery:** The separate Gallery page was retired late in the project; the Cakes catalog now appears in the navigation as "Gallery".
 - **Cake Builder:** Uses a comparatively neutral interface background to maintain visual emphasis on the cake preview and customization controls.
 
 ### 4.5 Accessibility Considerations
@@ -93,21 +93,19 @@ The website is organized into eight pages. The page structure combines informati
 |---|---|---|
 | Home | `index.html` | Kate |
 | About | `about.html` | Kate |
-| Cakes | `cakes.html` | Stacey |
+| Gallery (Cakes catalog) | `cakes.html` | Stacey |
 | Contact | `contact.html` | Danielle |
 | Design a Cake (3D Builder) | `builder.html` | Jehna |
 | Freebies | `freebies.html` | Danielle |
-| Gallery | `gallery.html` | Kate |
 | Cart | `cart.html` | Stacey |
 
 ### 5.1 Navigation Structure
 
 ```text
 Home
-├── Cakes
+├── Gallery (Cakes catalog)
 ├── Design a Cake
 ├── Freebies
-├── Gallery
 ├── About
 ├── Contact
 └── Cart
@@ -118,7 +116,7 @@ The pages share common header and footer elements. The header contains the site 
 
 ## 6. Implemented Interactive Functionality
 
-The website uses JavaScript to implement navigation behavior, product filtering, cart management, form validation, cake customization, and gallery interactions. The following table summarizes the principal functions recorded in the team's individual reports.
+The website uses JavaScript to implement navigation behavior, product filtering, cart management, form validation, and cake customization. The following table summarizes the principal functions recorded in the team's individual reports.
 
 | Feature | Implementation file(s) | Assigned member | Technical description |
 |---|---|---|---|
@@ -130,8 +128,6 @@ The website uses JavaScript to implement navigation behavior, product filtering,
 | Freebies interaction | `js/freebies.js` | Danielle | Implements pastry selection with a selection limit, drag-and-drop interaction, a claim dialog, and add-to-cart functionality. |
 | 3D Cake Builder | `js/builder.js` and related files | Jehna | Implements a native WebGL-based cake configurator with tier, flavor, finish, color, decoration, and message options. Additional functions include live price updates, undo, save/load, design-sheet generation, and add-to-cart behavior. |
 | Home page interactions | `js/home.js` | Kate | Implements the Birthday, Wedding, and Christening occasion selector and the “Look closer” photo-zoom interaction. |
-| Gallery filtering | `js/gallery.js` | Kate | Implements filtering across Floral, Painted & Textured, Sculpted, and Kids & Christening categories, including category counts. |
-| Gallery lightbox | `js/lightbox.js` | Kate | Uses the native HTML `<dialog>` element to display an enlarged image. Supports previous/next navigation, keyboard arrow controls, Escape-to-close behavior, wrap-around navigation, and focus return to the selected image. |
 
 The project implements more than the four JavaScript interactions specified in the project brief. Individual task ownership and contribution details are documented in:
 
@@ -240,7 +236,6 @@ The following screenshots were captured from the deployed website on December 1,
 | Cakes | <img src="screenshots/cakes-desktop.webp" alt="Cakes page on desktop" width="480"> | <img src="screenshots/cakes-mobile.webp" alt="Cakes page on mobile" width="160"> |
 | Design a Cake | <img src="screenshots/builder-desktop.webp" alt="Design a Cake page on desktop" width="480"> | <img src="screenshots/builder-mobile.webp" alt="Design a Cake page on mobile" width="160"> |
 | Freebies | <img src="screenshots/freebies-desktop.webp" alt="Freebies page on desktop" width="480"> | <img src="screenshots/freebies-mobile.webp" alt="Freebies page on mobile" width="160"> |
-| Gallery | <img src="screenshots/gallery-desktop.webp" alt="Gallery page on desktop" width="480"> | <img src="screenshots/gallery-mobile.webp" alt="Gallery page on mobile" width="160"> |
 | Cart (with two cakes added) | <img src="screenshots/cart-desktop.webp" alt="Cart page on desktop" width="480"> | <img src="screenshots/cart-mobile.webp" alt="Cart page on mobile" width="160"> |
 | Contact | <img src="screenshots/contact-desktop.webp" alt="Contact page on desktop" width="480"> | <img src="screenshots/contact-mobile.webp" alt="Contact page on mobile" width="160"> |
 
