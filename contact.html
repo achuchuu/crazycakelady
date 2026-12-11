@@ -30,9 +30,8 @@
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="cakes.html">Cakes</a></li>
+          <li><a href="cakes.html">Gallery</a></li>
           <li><a href="freebies.html">Freebies</a></li>
-          <li><a href="gallery.html">Gallery</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="contact.html">Contact</a></li>
           <li class="site-nav__cta-item"><a href="builder.html" class="nav-cta">Design a Cake</a></li>
@@ -57,25 +56,27 @@
   </header>
 
     <main id="main">
-    <section class="section container">
+    <section class="section container contact-hero">
       <h1>Contact &amp; Inquiries</h1>
       <p>Reach Crazy Cake Lady through the links below, or fill in the practice inquiry form further down.</p>
     </section>
 
     <!-- Contact info: only facts from A3-->
-    <section class="section container" aria-labelledby="contact-info-heading">
+    <section class="section container contact-find" aria-labelledby="contact-info-heading">
+      <div class="contact-find__info">
       <h2 id="contact-info-heading">Find Us</h2>
       <address>
         Alta Tierra Village, Jaro, Iloilo City 5000
       </address>
+      <p><strong>Phone:</strong> +639613292717 </p>
+      <p><strong>Opening hours:</strong> 9:00 AM - 5:00 PM</p>
+      </div>
       <ul class="contact-links">
         <li><a href="https://www.facebook.com/crazycakeladyiloilo" target="_blank" rel="noopener">Facebook page</a></li>
         <li><a href="https://m.me/crazycakeladyiloilo" target="_blank" rel="noopener">Message us on Messenger</a></li>
         <li><a href="https://forms.gle/98WqpED2pMQmi15fA" target="_blank" rel="noopener">Official order form (Google Form)</a></li>
         <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Alta+Tierra+Village+Jaro+Iloilo+City" target="_blank" rel="noopener">View on Google Maps</a></li>
       </ul>
-      <p><strong>Phone:</strong> +639613292717 </p>
-      <p><strong>Opening hours:</strong> 9:00 AM - 5:00 PM</p>
     </section>
 
     <!-- Inquiry form: validated by js/validation.js. novalidate turns off the browser's own popups so our messages show instead. -->
@@ -212,9 +213,32 @@
   </main>
 
   <footer class="site-footer">
-    <p>Crazy Cake Lady, Alta Tierra Village, Jaro, Iloilo City</p>
-    <p><a href="https://www.facebook.com/crazycakeladyiloilo">Facebook</a> · <a href="https://forms.gle/98WqpED2pMQmi15fA">Order form</a></p>
-    <p>Student project for Web Design and Development. Prices marked "Sample" are not final.</p>
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <p class="site-footer__name"><img src="images/favicon.svg" alt="" width="28" height="28"> Crazy Cake Lady</p>
+        <p>A fine art cake studio in Iloilo City. Thoughtfully designed, delicately made, inspired by you.</p>
+      </div>
+      <nav class="site-footer__col" aria-label="Footer">
+        <h2 class="site-footer__title">Explore</h2>
+        <ul>
+          <li><a href="cakes.html">Gallery</a></li>
+          <li><a href="builder.html">Design a Cake</a></li>
+          <li><a href="freebies.html">Freebies</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </nav>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title">Order &amp; visit</h2>
+        <ul>
+          <li><a href="https://forms.gle/98WqpED2pMQmi15fA">Order form</a></li>
+          <li><a href="https://m.me/crazycakeladyiloilo">Messenger</a></li>
+          <li><a href="https://www.facebook.com/crazycakeladyiloilo">Facebook</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <p>Alta Tierra Village, Jaro, Iloilo City</p>
+      </div>
+    </div>
+    <p class="site-footer__note">Student project for Web Design and Development. Prices marked "Sample" are not final.</p>
   </footer>
 
   <button class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>

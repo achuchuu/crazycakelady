@@ -1079,7 +1079,7 @@ test('weight selection recalculates sample pricing only when valid team price da
 
 test('the unchanged shared navigation supports active links, mobile toggle, Escape and back-to-top', async () => {
   const h=await mountBuilder(),toggle=new Element(),nav=new Element(),back=new Element();
-  const links=['index','cakes','builder','freebies','gallery','about','contact','cart'].map(name=>{
+  const links=['index','cakes','builder','freebies','about','contact','cart'].map(name=>{
     const link=new Element();link.setAttribute('href',name+'.html');return link;
   });
   nav.querySelectorAll=()=>links;

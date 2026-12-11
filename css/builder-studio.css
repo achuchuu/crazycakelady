@@ -25,19 +25,6 @@
     padding-inline: 8px;
   }
 }
-.builder-page .site-footer {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  padding: 16px var(--studio-gutter);
-  background: var(--studio-paper);
-  border-top: 1px solid var(--studio-rule);
-  color: var(--color-muted);
-  font-size: .75rem;
-}
-.builder-page .site-footer p { margin: 0; }
-
 .cake-studio { padding: 0; background: var(--studio-paper); }
 .cake-studio .cake-builder__workspace { gap: 0; }
 .cake-studio .cake-builder__preview {

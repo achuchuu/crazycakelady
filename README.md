@@ -11,20 +11,19 @@ Final project for **Web Design and Development**, built with plain HTML5, CSS3 a
 ## Features
 
 - **3D Cake Builder:** choose tiers, flavor, finish, colors, decorations and a message, and see the cake in live 3D (native WebGL). It has a live price, undo, save and load, a downloadable design sheet, and add to cart.
-- **Cakes catalog:** filter by category, share filtered links (`cakes.html?category=...`) and add cakes to the cart.
+- **Cakes catalog ("Gallery" in the menu):** filter by category, share filtered links (`cakes.html?category=...`) and add cakes to the cart.
 - **Cart with a receipt summary:** change quantities, remove items, see a receipt-style estimate, and generate an inquiry message for the studio. The cart is saved in the browser.
 - **Freebies:** pick pastries from a pastry case by clicking or by drag and drop, up to a set limit, then claim them.
-- **Gallery:** photos of the studio's work, with category filters and a lightbox that works with the keyboard.
 - **Home:** an occasion picker (Birthday, Wedding, Christening) and a "Look closer" photo zoom.
 - **Contact:** a validated contact form, plus the studio's location and contact details.
-- **Accessible and responsive:** works from 375px phones to desktop and can be used with a keyboard only. In our November 2026 Lighthouse mobile audit, all 8 pages scored 100 for Accessibility, Best Practices and SEO.
+- **Accessible and responsive:** works from 375px phones to desktop and can be used with a keyboard only. In our November 2026 Lighthouse mobile audit, all 8 pages (including the Gallery page that has since been merged into Cakes) scored 100 for Accessibility, Best Practices and SEO.
 
 ## Team
 
 | Member | Role and work |
 |---|---|
 | **Shanti** | Team lead. GitHub repo and Vercel deployment, shared styles (`css/base.css`, `css/layout.css`), the header, navigation and footer (`js/nav.js`), the cart page redesign and receipt (`css/cart.css`), reviews and merges, QA and Lighthouse checks, and this README |
-| **Kate** | Home, About and Gallery pages (`js/home.js`, `js/gallery.js`, `js/lightbox.js`), photos, the business profile, design decisions, credits, decoration SVGs and the final documentation |
+| **Kate** | Home and About pages (`js/home.js`), the original Gallery page (since merged into Cakes), photos, the business profile, design decisions, credits, decoration SVGs and the final documentation |
 | **Stacey** | Cakes and Cart pages (`js/filter.js`, `js/cart-store.js`, `js/cart.js`) and the builder's menu and price data (`js/builder-data.js`) |
 | **Danielle** | Contact and Freebies pages (`js/validation.js`, `js/freebies.js`, `css/contact.css`, `css/freebies.css`) |
 | **Jehna** | The 3D Cake Builder (`builder.html`, `css/builder.css`, `js/builder*.js`, `js/cake-*.js`), the 3D cake models and the test suite |
@@ -37,10 +36,9 @@ Each member's tasks are in [tasks/](tasks/), and their own write-up is in [docs/
 |---|---|---|
 | Home | `index.html` | Kate |
 | About | `about.html` | Kate |
-| Cakes | `cakes.html` | Stacey |
+| Gallery (Cakes catalog) | `cakes.html` | Stacey |
 | Design a Cake | `builder.html` | Jehna |
 | Freebies | `freebies.html` | Danielle |
-| Gallery | `gallery.html` | Kate |
 | Cart | `cart.html` | Stacey (page redesign by Shanti) |
 | Contact | `contact.html` | Danielle |
 
@@ -69,7 +67,7 @@ node --test tests/cake-renderer.test.cjs
 
 ```
 index.html  about.html  cakes.html  builder.html
-freebies.html  gallery.html  cart.html  contact.html
+freebies.html  cart.html  contact.html
 css/
   base.css          design tokens (colors, fonts, spacing), reset, typography
   layout.css        header, navigation, footer, grid
@@ -81,8 +79,6 @@ js/
   cart.js           Cart page and receipt
   filter.js         Cakes filter
   home.js           occasion picker and photo zoom
-  gallery.js        Gallery filter
-  lightbox.js       Gallery lightbox
   validation.js     Contact form
   freebies.js       Freebies pastry case
   builder*.js       Cake Builder: data, controls, workspace, design sheet
