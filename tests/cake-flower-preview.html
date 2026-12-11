@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Flower integration checks | Crazy Cake Lady</title>
+  <style>
+    body { margin: 20px; background: #fcf6ef; color: #382416; font: 16px system-ui, sans-serif; }
+    button { padding: 9px 14px; font: inherit; }
+    #gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    figure { margin: 0; background: #fff; border: 1px solid #e6d8cd; border-radius: 10px; padding: 8px; }
+    figure img { width: 49%; vertical-align: middle; }
+    figcaption { text-align: center; font-weight: 600; }
+    iframe, #stress { position: fixed; left: -2000px; top: 0; border: 0; }
+    iframe { width: 1100px; height: 850px; }
+    #mobile.ready iframe { position: static; display: block; }
+    #stress { width: 520px; height: 420px; }
+  </style>
+</head>
+<body>
+  <h1>Flower integration checks</h1>
+  <p>Captures from the live Builder at two angles. Save and cart checks use isolated memory storage.</p>
+  <button id="run" type="button">Run flower checks</button>
+  <p id="status" role="status">Ready.</p>
+  <ol id="results"></ol>
+  <div id="gallery"></div>
+  <section id="mobile"><h2 hidden>375 px Builder</h2></section>
+  <canvas id="stress" aria-hidden="true"></canvas>
+  <script src="js/builder-catalog.js"></script>
+  <script src="js/cake-models.js"></script>
+  <script src="js/decoration-catalog.js"></script>
+  <script src="js/cake-decoration-assets.js"></script>
+  <script src="js/cake-details.js"></script>
+  <script src="js/cake-renderer.js"></script>
+  <script>
+  'use strict';
+  const check = (text, condition) => {
+    const result = document.createElement('li');
+    result.textContent = (condition ? 'PASS ' : 'FAIL ') + text;
+    document.getElementById('results').append(result);
+    if (!condition) throw Error(text);
+  };
+  const image = async src => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return img;
+  };
+  const figure = async (name, images) => {
+    const frame = document.createElement('figure');
+    for (const [index, src] of images.entries()) {
+      const img = await image(src);
+      img.alt = name + ', view ' + (index + 1);
+      frame.append(img);
+    }
+    const caption = document.createElement('figcaption');
+    caption.textContent = name;
+    frame.append(caption);
+    document.getElementById('gallery').append(frame);
+  };
+  async function integrated() {
+    const iframe = document.createElement('iframe');
+    iframe.title = 'Isolated live Builder';
+    // The actual Builder scripts run with in-memory storage for these tests.
+    const seed = '<base href="' + document.baseURI + '"><script>const records = new Map();'
+      + 'Object.defineProperty(window,"localStorage",{value:{get length(){return records.size},key:i=>[...records.keys()][i]??null,getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)}});<\/script>';
+    const response = await fetch('builder.html');
+    if (!response.ok) throw Error('Builder did not load.');
+    iframe.srcdoc = (await response.text()).replace('<head>', '<head>' + seed);
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(Error('Builder did not finish loading.')), 20000);
+      iframe.addEventListener('load', () => { clearTimeout(timeout); resolve(); }, { once: true });
+      document.getElementById('mobile').append(iframe);
+    });
+    const win = iframe.contentWindow, doc = iframe.contentDocument, api = win.Builder;
+    const get = id => doc.getElementById(id);
+    const change = (id, value) => {
+      get(id).value = value;
+      get(id).dispatchEvent(new win.Event('change', { bubbles: true }));
+    };
+    const current = () => api.getState().decorations;
+    const canonical = win.CCLDesignJSON?.stringify || JSON.stringify;
+    const snapshotPair = async () => {
+      get('cake-reset-view').click();
+      const first = await api.snapshot(350);
+      for (const control of ['cake-rotate-left', 'cake-tilt-down', 'cake-tilt-down', 'cake-tilt-down'])
+        get(control).click();
+      const next = await api.snapshot(350);
+      get('cake-reset-view').click();
+      return [first, next];
+    };
+    try {
+      const base = api.getState();
+      doc.querySelector('[data-builder-step="3"]').click();
+      const cards = [...get('cake-decoration-palette').children].filter(card => !card.hidden);
+      check('Flowers is the default category and exactly 15 model choices are visible', cards.length === 15
+        && get('cake-decoration-categories').querySelector('[aria-pressed=true]')?.textContent === 'Flowers');
+      check('All supplied thumbnails decode', (await Promise.all(cards.map(card => image(card.querySelector('img').src)))).every(img => img.naturalWidth > 0));
+      const flowers = win.DecorationCatalog.entries.filter(definition => definition.category === 'flowers');
+      const metadataAndGlbs = flowers.flatMap(definition => {
+        const variant = win.DecorationCatalog.variant(definition);
+        return [variant.metadata, variant.glb];
+      });
+      check('All retained metadata and optimized GLB URLs resolve',
+        (await Promise.all(metadataAndGlbs.map(path => fetch(path, { method: 'HEAD' })))).every(response => response.ok));
+      const empty = await api.snapshot(350);
+      for (const [i, flower] of flowers.entries()) {
+        api.setState({ ...base, decorations: [] });
+        cards[i].click();
+        check(flower.name + ' adds with stable identity and inquiry pricing', current().length === 1
+          && current()[0].type === flower.id && api.getPriceInfo().kind === 'inquiry');
+        const pair = await snapshotPair();
+        await figure(flower.name, pair);
+        check(flower.name + ' changes the bare cake (' + pair[0].length + ' vs ' + empty.length + ' bytes)', pair[0] !== empty);
+        check(flower.name + ' renders from a second angle (' + pair[1].length + ' bytes)', pair[0] !== pair[1]);
+      }
+      check('The optimized mesh for each flower was requested exactly once', win.performance.getEntriesByType('resource')
+        .filter(entry => /_web\.json$/.test(entry.name)).length === 15);
+      const category = name => [...get('cake-decoration-categories').children].find(button => button.textContent === name);
+      category('Candles & toppers').click();
+      check('Candles and toppers remain in their own group', [...get('cake-decoration-palette').children].filter(card => !card.hidden).length === 9);
+      category('Fruit').click();
+      check('Fruit variants are grouped under their 15 families', [...get('cake-decoration-palette').children].filter(card => !card.hidden).length === 15);
+      const legacy = { id: 'old', type: 'flower', x: 28, y: 50, scale: 1.15, rotation: 45, tilt: 8 };
+      const another = { id: 'other', type: 'rose', x: 72, y: 50, tint: '#6833AA' };
+      api.setState({ ...base, shape: 'square', decorations: [legacy, another], selectedId: 'old' });
+      check('Legacy generic flower becomes a Rose with its existing instance ID and placement', current()[0].type === 'rose'
+        && current()[0].id === 'old' && current()[0].x === 28 && current()[0].rotation === 45 && current()[0].scale === 1.15);
+      change('cake-flower-tint', '#428ace');
+      change('cake-flower-rotation', '135');
+      change('cake-flower-tilt', '12');
+      change('cake-flower-scale', '0.8');
+      change('cake-flower-surface', 'side');
+      get('cake-decoration-right').click();
+      const instances = api.getState().decorations;
+      check('Editing one Rose preserves the other, with independent side position, tint, size and angles', instances[0].tint === '#428ACE'
+        && instances[0].surface === 'side' && instances[0].u > .25 && instances[0].tilt === 12
+        && instances[0].rotation === 135 && instances[0].scale === .8 && instances[1].tint === '#6833AA' && instances[1].rotation === 0);
+      await figure('Square · two independently tinted Roses', await snapshotPair());
+      get('duplicate-btn').click();
+      check('Duplicate creates a new ID and independent side position', current().length === 3
+        && new Set(current().map(piece => piece.id)).size === 3 && (current()[2].u !== current()[0].u || current()[2].v !== current()[0].v));
+      get('cake-decoration-remove').click();
+      check('Removing one instance leaves both originals', canonical(current()) === canonical(instances));
+      get('undo-btn').click();
+      check('Undo restores the removed flower', current().length === 3);
+      get('undo-btn').click();
+      get('design-name').value = 'Flower test';
+      get('save-design-btn').click();
+      api.setState({ ...base, decorations: [] });
+      get('saved-list').querySelector('[aria-label="Load Flower test"]').click();
+      check('Saving and restoring preserves all selected flower properties', canonical(current()) === canonical(instances));
+      const design = api.getState();
+      const shared = win.BuilderCustomization.decode(win.BuilderCustomization.encode(design));
+      check('Sharing preserves structured flower state', canonical(shared.decorations) === canonical(instances));
+      doc.querySelector('[data-builder-step="5"]').click();
+      get('cake-add-cart').click();
+      const deadline = performance.now() + 4500;
+      while (!win.CartStore.getItems().length && performance.now() < deadline)
+        await new Promise(resolve => setTimeout(resolve, 25));
+      const item = win.CartStore.getItems()[0];
+      check('Cart retains the quote, a live preview and readable flower selections', item?.price === null && item.priceKind === 'inquiry'
+        && item.image.startsWith('data:image/png') && item.details.includes('Rose') && item.details.includes('#428ACE'));
+      const sheet = await win.CakeDesignSheet.create(await api.snapshot(450), {
+        state: design, specifications: [['Decorations', ['Two Roses']]], prices: api.getPriceBreakdown(), total: api.getPrice(), pricing: api.getPriceInfo()
+      });
+      check('Design sheet composes with the real flower snapshot', sheet.startsWith('data:image/png'));
+      get('cake-reference-starts').querySelector('button').click();
+      check('Existing studio starter resolves its flowers using the migration', current().length === 4 && current().every(piece => piece.type === 'rose'));
+      api.setState({ ...base, heightProfile: 'tall', decorations: [
+        { id: 'tall-top', type: 'tulip', x: 45, y: 50, tint: '#8A41A7' },
+        { id: 'tall-side', type: 'orchid', surface: 'side', u: .25 }
+      ] });
+      await figure('Tall round · Tulip V2 and side Orchid', await snapshotPair());
+      api.setState({ ...base, shape: 'square', tiers: 3, decorations: [
+        { id: 'stack-ledge', type: 'anemone', tier: 2, x: 50, y: 98 },
+        { id: 'stack-top', type: 'peony', x: 55, y: 65 },
+        { id: 'stack-side', type: 'sunflower', tier: 1, surface: 'side', u: .25 }
+      ] });
+      await figure('Square three tiers · top, ledge and side', await snapshotPair());
+      check('Changing configurations retains the assigned tier, side and top positions', current()[0].tier === 2
+        && current()[1].surface === 'top' && current()[2].tier === 1 && current()[2].surface === 'side');
+      doc.querySelector('[data-builder-step="3"]').click();
+      get('cake-decoration-categories').children[0].click();
+      const paint = () => new Promise(resolve => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve)));
+      await paint();
+      const grid = get('cake-decoration-palette');
+      const columns = () => win.getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const footer = doc.querySelector('.cake-builder__step-footer');
+      const panel = doc.querySelector('.cake-studio__options');
+      check('Desktop uses three columns and keeps the price outside the scrolling options',
+        columns() === 3 && !panel.contains(footer) && win.getComputedStyle(panel).overflowY === 'auto');
+      iframe.style.height = '710px';
+      await paint();
+      check('Short desktop keeps options and footer in document flow',
+        win.getComputedStyle(panel).overflowY === 'visible'
+        && win.getComputedStyle(footer).position === 'static' && footer.getClientRects().length > 0);
+      iframe.style.width = '375px';
+      iframe.style.height = '800px';
+      await paint();
+      check('Narrow Builder uses two columns with an in-flow footer and no horizontal overflow',
+        columns() === 2 && doc.documentElement.scrollWidth === 375
+        && win.getComputedStyle(footer).position === 'static' && footer.getClientRects().length > 0);
+      const mobile = document.getElementById('mobile');
+      mobile.classList.add('ready');
+      mobile.querySelector('h2').hidden = false;
+      await paint();
+      get('cake-step-decorations-heading').scrollIntoView({ block: 'start' });
+    } finally {
+      if (!document.getElementById('mobile').classList.contains('ready')) iframe.remove();
+    }
+  }
+  async function performanceChecks() {
+    const viewer = new CakeRenderer(document.getElementById('stress'), {
+      autoFitStructure: true, observeVisibility: false, shape: 'round', tiers: 3
+    });
+    try {
+      await viewer.ready;
+      const state = { shape: 'round', tiers: 3, weight: '1kg', color: '#F6E1DC' };
+      const stack = CakeGeometry.getStack('round');
+      for (const count of [1, 10, 25, 50]) {
+        const definitions = DecorationCatalog.entries;
+        const decorations = Array.from({ length: count }, (_, i) => {
+          const def = definitions[i % definitions.length], tier = i % 3 + 1;
+          return CakeDecorationAssets.normalize({ id: 'stress-' + i, surface: 'side', u: i / count },
+            def, tier, stack[tier], null);
+        });
+        await viewer.update({ ...state, decorations });
+        await viewer.waitForDecorationAssets(decorations);
+        viewer._draw(performance.now(), true);
+        const instances = viewer.details.instances;
+        const unique = new Set(instances.map(item => item.mesh));
+        check(count + ' rendered flower instances share ' + unique.size + ' mesh buffer pairs',
+          instances.length === count && [...unique].every(Boolean) && unique.size === Math.min(count, definitions.length));
+        const times = [];
+        for (let frame = 0; frame < 12; frame++) {
+          viewer.rotateYaw(.13);
+          const start = performance.now();
+          viewer._draw(start, true);
+          viewer.gl.finish();
+          times.push(performance.now() - start);
+        }
+        times.sort((a, b) => a - b);
+        check(count + ' flowers · median synchronous draw ' + times[6].toFixed(1) + ' ms · buffers reused',
+          viewer.gl.getError() === viewer.gl.NO_ERROR && instances === viewer.details.instances);
+      }
+    } finally { viewer.dispose(); }
+  }
+  document.getElementById('run').addEventListener('click', async event => {
+    event.currentTarget.disabled = true;
+    const status = document.getElementById('status');
+    document.getElementById('gallery').replaceChildren();
+    document.getElementById('mobile').querySelector('iframe')?.remove();
+    document.getElementById('mobile').classList.remove('ready');
+    document.querySelector('#mobile h2').hidden = true;
+    document.getElementById('results').replaceChildren();
+    status.textContent = 'Running…';
+    try {
+      await integrated();
+      await performanceChecks();
+      status.textContent = document.getElementById('results').children.length + ' browser checks passed.';
+    } catch (error) {
+      status.textContent = 'Failed. ' + error.message;
+    } finally { document.getElementById('run').disabled = false; }
+  });
+  </script>
+</body>
+</html>

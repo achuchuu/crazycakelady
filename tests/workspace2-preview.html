@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Workspace 2 geometry checks | Crazy Cake Lady</title>
+  <style>
+    body { margin: 24px auto; padding: 0 20px; max-width: 1120px; background: #fff8f0; color: #31271f; font: 16px/1.5 system-ui, sans-serif; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    label { display: grid; gap: 4px; } input, select, button { font: inherit; padding: 8px; }
+    button { margin: 12px 8px 12px 0; } canvas { display: block; width: 100%; height: 540px; background: #eee6dd; border: 1px solid #847465; touch-action: none; }
+    pre { padding: 16px; background: white; overflow: auto; } #status { min-height: 3em; } .notice { border-left: 4px solid #8c531f; padding-left: 16px; }
+    @media (max-width: 600px) { body { padding: 0 12px; } canvas { height: 420px; } }
+  </style>
+</head>
+<body>
+  <h1>Workspace 2 geometry checks</h1>
+  <p class="notice">Manual native WebGL inspection harness, not a passed visual test. This page does not save designs, submit quotes or modify storage. All decoration placements use the existing Phase 1 validator. Movable-message Builder integration remains a separate owner proposal.</p>
+  <div class="controls">
+    <label>Registered variant <select id="variant"></select></label>
+    <label>Cake shape <select id="shape"><option value="round">Round</option><option value="square">Square</option></select></label>
+    <label>Attachment surface <select id="surface"><option value="top">Top (one tier)</option><option value="tier_ledge">Exposed ledge (two tiers)</option><option value="side">Side (one tier)</option></select></label>
+    <label>Pose <select id="pose"><option value="authored">Authored</option><option value="lean-left">Allowed left lean</option><option value="lean-right">Allowed right lean</option></select></label>
+    <label>Requested scale <input id="scale" type="number" step="0.05" value="1"></label>
+    <label>Yaw in degrees <input id="yaw" type="number" step="1" min="0" max="359" value="37"></label>
+    <label>Cake pigment <input id="color" type="color" value="#777777"></label>
+    <label>Legacy centered message <input id="message" maxlength="30" value=""></label>
+    <label>Message style <select id="style"><option value="plaque">Ivory plaque</option><option value="piped">Piped lettering</option><option value="topper">Standing transparent lettering</option></select></label>
+  </div>
+  <button id="render" type="button" disabled>Validate and render</button><button id="next" type="button" disabled>Next variant</button><button id="turn" type="button" disabled>Inspect other side</button><button id="reset" type="button" disabled>Reset view</button>
+  <p id="status" role="status">Loading the existing renderer...</p>
+  <canvas id="preview" aria-label="Interactive native WebGL decoration inspection"></canvas>
+  <h2>Actual accepted state and metadata</h2><pre id="report">No accepted placement yet.</pre>
+  <p>Inspect contact gaps, tilt, petal/fruit silhouettes, rear mounting, clipping and readable text from above and the opposite side. A rejected ledge placement is a valid outcome: the harness never shrinks an object to force it to fit. The three proposed rear-mount piping corrections are not applied.</p>
+  <script src="js/builder-catalog.js"></script>
+  <script src="js/cake-models.js"></script>
+  <script src="js/decoration-pack-data.js"></script>
+  <script src="js/decoration-catalog.js"></script>
+  <script src="js/cake-decoration-assets.js"></script>
+  <script src="js/decoration-contact-data.js"></script>
+  <script src="js/decoration-placement.js"></script>
+  <script src="js/cake-details.js"></script>
+  <script src="js/cake-renderer.js"></script>
+  <script src="tests/workspace2-preview.js"></script>
+</body>
+</html>

@@ -5,17 +5,17 @@
   'use strict';
   global.BuilderCatalog = Object.freeze({
     maxTiers: 5,
-    lettering: [{id:'serif',name:'Classic serif'}, {id:'simple',name:'Simple lettering'}],
-    messageColors: [{id:'auto',name:'Automatic contrast'}, {id:'chocolate',name:'Chocolate'}, {id:'ivory',name:'Ivory'}],
+    lettering: [{id:'serif',name:'Classic serif'}, {id:'simple',name:'Simple sans serif'}],
+    messageColors: [{id:'auto',name:'Auto'}, {id:'chocolate',name:'Chocolate'}, {id:'ivory',name:'Ivory'}],
     decorationGroups: [
       {name:'Floral',types:['flower']},
       {name:'Candles and toppers',types:['candle','star-topper','heart-topper','happy-birthday-topper']},
       {name:'Small edible accents',types:['strawberry','macaron','sprinkles']}
     ],
-    profiles: [{ id: 'standard', name: 'Standard' }, { id: 'tall', name: 'Tall one tier' }],
+    profiles: [{ id: 'standard', name: 'Standard' }, { id: 'tall', name: 'Tall' }],
     edibility: [
       { id: 'all-edible', name: 'All tiers edible' },
-      { id: 'bottom-only', name: 'Bottom tier edible; upper tiers for display' }
+      { id: 'bottom-only', name: 'Bottom tier only' }
     ],
     flavors: [
       { id: 'vanilla', name: 'Vanilla', sliceColor: '#E8C99E' },
@@ -42,11 +42,11 @@
       macaron: 'macaron', 'happy-birthday-topper': 'birthday'
     }),
     references: [
-      { id:'peach-flowers',name:'Peach florals',caption:'Four-tier round start · inspired by No. 01',
+      { id:'peach-flowers',name:'Peach florals',caption:'Four-tier round',
         image:'images/gallery/peach-flower-tall-cake-thumb.jpg',
         state:{shape:'round',tiers:4,heightProfile:'standard',color:'#FFFFFF',frosting:'smooth',
           decorations:[1,2,3,4].map(tier=>({id:'peach-'+tier,type:'flower',tier,surface:'top',x:tier===4?50:87,y:tier===4?50:72}))}},
-      { id:'bark-peony',name:'Bark and peony',caption:'Tall round start · inspired by No. 16',
+      { id:'bark-peony',name:'Bark and peony',caption:'Tall round',
         image:'images/gallery/bark-peony-cake-thumb.jpg',
         state:{shape:'round',tiers:1,heightProfile:'tall',color:'#FFFFFF',frosting:'bark',
           decorations:[{id:'peony',type:'flower',x:58,y:45}]}}

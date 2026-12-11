@@ -34,7 +34,7 @@
     <li>On a phone, keep the compact preview below the header. Open the mobile menu and keyboard, use a short landscape window, then move through all six steps. No focused field or heading should be obscured.</li>
     <li>Inspect round and square cakes at one through five tiers, and both tall one-tier bases. Try all three illustrative weights. Original lower tiers stay in place; the board stays attached; shape/profile changes keep the view. Fit view is manual; Reset restores the default pose.</li>
     <li>Drag horizontally with slight vertical jitter, then vertically with slight horizontal jitter. Each drag uses one axis. Swipe up for the bottom, down for the top, and complete full circles on both axes. Release outside the preview: rotation stops immediately.</li>
-    <li>Use touchscreen and trackpad pinch. Put down or lift a second finger during a drag: no jumps. Ordinary scrolling moves the page and does not zoom the cake. Zoom buttons and keyboard controls remain available.</li>
+    <li>Use touchscreen pinch and check that trackpad wheel-like gestures remain browser-owned. Put down or lift a second finger during a drag: no jumps. Ordinary scrolling moves the page and does not zoom the cake. Zoom buttons and keyboard controls remain available.</li>
     <li>Try rapid structure/weight changes, reduced motion, a hidden tab and an offscreen preview. There must be no warped geometry, stuck drag, continuous idle rendering or automatic camera follow.</li>
     <li>Check all six finish appearances and five tier colors. Inspect each of the eight team decoration types, the layered flower/foliage and both message placements close up. Move pieces using every direction after rotating the cake. Fixed lower-tier pieces sit on exposed rims; hidden handles disappear behind the cake while the piece list remains usable.</li>
     <li>Check the filling/flavor slice, itemized starting/sample/inquiry estimates, long messages and notes, all-edible inquiry combinations, both photo references and the collection palette. A photograph is inspiration, not a promise of an exact model.</li>
@@ -121,7 +121,7 @@
     runButton.disabled = true; passed = 0; results.replaceChildren(); status.textContent = 'Running browser checks…';
     renderer?.dispose(); renderer = null;
     try {
-      renderer = new CakeRenderer(canvas, { frostings:BuilderCatalog.appearances,
+      renderer = new CakeRenderer(canvas, { autoFitStructure: true, frostings:BuilderCatalog.appearances,
         decorations:DECORATIONS.map(item => ({...item,kind:BuilderCatalog.decorationKinds[item.type]})) });
       await renderer.ready;
       const gl = renderer.gl;
@@ -144,7 +144,7 @@
       const wheel = new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true}); canvas.dispatchEvent(wheel);
       check('Ordinary scrolling does not zoom or prevent the page scroll', JSON.stringify(renderer.getView()) === initial && !wheel.defaultPrevented);
       const pinch = new WheelEvent('wheel',{deltaY:-120,ctrlKey:true,bubbles:true,cancelable:true}); canvas.dispatchEvent(pinch);
-      check('Trackpad pinch changes zoom and consumes the gesture', JSON.stringify(renderer.getView()) !== initial && pinch.defaultPrevented);
+      check('Ambiguous Control+wheel remains browser-owned', JSON.stringify(renderer.getView()) === initial && !pinch.defaultPrevented);
       renderer.resetView();
       for (let i=0;i<40;i++) { renderer.rotateYaw(.2); renderer.rotatePitch(.2); }
       check('Both inspection axes pass through full circles without a pitch clamp', Math.abs(renderer.getView().yaw) > 1 && Math.abs(renderer.getView().pitch) > 1);

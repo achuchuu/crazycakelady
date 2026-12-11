@@ -8,45 +8,66 @@
   const byId = id => document.getElementById(id);
   if (!api || !root || !byId('undo-btn')) return;
 
+  const persistence = global.BuilderPersistence;
   const KEY = 'ccl-saved-designs';
-  const MAX_HISTORY = 50;
   const MAX_SAVED = 10;
-  const history = [JSON.stringify(api.getState())];
   let serial = 0;
   const say = message => { byId('tools-status').textContent = message; };
+  const sayPlacement = message => {
+    const status = byId('cake-decoration-placement-status');
+    if (status) status.textContent = message;
+    else say(message);
+  };
 
-  function updateButtons() {
-    const state = api.getState();
-    byId('undo-btn').disabled = history.length < 2;
-    byId('duplicate-btn').disabled = state.decorations.length >= 20
+  function updateButtons(state = api.getState()) {
+    const history = api.getHistoryStatus();
+    byId('undo-btn').disabled = !history.canUndo;
+    if (byId('redo-btn')) byId('redo-btn').disabled = !history.canRedo;
+    byId('duplicate-btn').disabled = state.decorations.length >= api.getLimits().decorations
       || !state.decorations.some(piece => piece.id === state.selectedId);
   }
 
   function undo() {
-    if (history.length < 2) return false;
-    history.pop();
-    api.setState(JSON.parse(history[history.length - 1]), { fromHistory: true });
+    const cancelling = Boolean(api.getInteraction());
+    if (!api.undo()) return false;
     updateButtons();
-    say('Last design change undone.');
+    say(cancelling ? 'Current edit cancelled.' : 'Last design change undone.');
+    return true;
+  }
+
+  function redo() {
+    const cancelling = Boolean(api.getInteraction());
+    if (!api.redo()) return false;
+    updateButtons();
+    say(cancelling ? 'Current edit cancelled.' : 'Last design change redone.');
     return true;
   }
 
   function duplicate() {
     const state = api.getState();
     const selected = state.decorations.find(piece => piece.id === state.selectedId);
-    if (!selected || state.decorations.length >= 20) return false;
+    if (!selected) return false;
+    if (state.decorations.length >= api.getLimits().decorations) {
+      sayPlacement('Maximum 20 decorations. Remove one before duplicating another.');
+      return false;
+    }
+    const placement = global.DecorationPlacement;
     let id;
     do { id = 'copy-' + Date.now().toString(36) + '-' + (++serial); }
     while (state.decorations.some(piece => piece.id === id));
-    const piece = { ...selected, id, x: Math.min(100, selected.x + 5),
-      y: Math.min(100, selected.y + 5) };
-    api.setState({ ...state, decorations: [...state.decorations, piece], selectedId: id });
-    say('Selected piece duplicated. Use the direction buttons to position it.');
+    const result = placement.find(state, { ...selected, id }, { nearby: true });
+    if (!result.piece) {
+      sayPlacement(placement.explain(result.reason));
+      return false;
+    }
+    api.setState({ ...state, decorations: [...state.decorations, result.piece], selectedId: id });
+    sayPlacement('Selected piece duplicated nearby.');
     return true;
   }
 
   function readSaved() {
     try {
+      if (persistence) return persistence.getStore().list();
       const raw = global.localStorage.getItem(KEY);
       if (!raw) return [];
       if (raw.length > 250000) throw Error('Saved data is too large.');
@@ -58,7 +79,7 @@
         && !Array.isArray(design.state)).slice(0, MAX_SAVED);
     } catch (_) {
       say('Saved designs could not be read in this browser. You can still download or share your design.');
-      return [];
+      return persistence ? null : [];
     }
   }
 
@@ -74,6 +95,18 @@
   }
 
   function save() {
+    if (persistence) {
+      try {
+        const name = byId('design-name').value.trim();
+        persistence.getStore().save(name, persistence.capture(api));
+        renderSaved();
+        say('Design saved in this browser, including its notes.');
+        return true;
+      } catch (error) {
+        say('This browser could not save the design. ' + error.message);
+        return false;
+      }
+    }
     const name = byId('design-name').value.trim().slice(0, 60);
     if (!name) {
       say('Enter a name for this design before saving.');
@@ -96,6 +129,13 @@
     const list = byId('saved-list');
     list.replaceChildren();
     const designs = readSaved();
+    if (designs === null) {
+      const warning = document.createElement('li');
+      warning.className = 'hint';
+      warning.textContent = 'Saved designs could not be read. Stored data has not been changed.';
+      list.appendChild(warning);
+      return;
+    }
     if (!designs.length) {
       const empty = document.createElement('li');
       empty.className = 'hint'; empty.textContent = 'No saved designs in this browser yet.';
@@ -114,12 +154,27 @@
       const load = document.createElement('button'); load.type = 'button'; load.textContent = 'Load';
       load.setAttribute('aria-label', 'Load ' + design.name);
       load.addEventListener('click', () => {
-        api.setState(design.state);
+        try {
+          if (persistence) persistence.restore(api, design.id);
+          else api.setState(design.state);
+        } catch (error) {
+          say('This saved design could not be loaded. ' + error.message);
+          return;
+        }
         say('“' + design.name + '” loaded. Your view stays the same; Undo restores the previous design.');
       });
       const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete';
       remove.setAttribute('aria-label', 'Delete ' + design.name);
       remove.addEventListener('click', () => {
+        if (persistence) {
+          try {
+            persistence.getStore().remove(design.id);
+            renderSaved();
+            say('Saved design deleted from this browser.');
+            byId('design-name').focus();
+          } catch (error) { say('The saved design was not deleted. ' + error.message); }
+          return;
+        }
         if (writeSaved(readSaved().filter(item => item.id !== design.id))) {
           say('“' + design.name + '” deleted from this browser.');
           byId('design-name').focus();
@@ -129,28 +184,34 @@
     }
   }
 
+  // Builder owns history. Selection notifications only refresh tool availability.
   document.addEventListener('builder:change', event => {
-    const detail = event.detail;
-    if (!detail?.state) return;
-    const serialized = JSON.stringify(detail.state);
-    if (!detail.fromHistory && serialized !== history[history.length - 1]) {
-      history.push(serialized);
-      if (history.length > MAX_HISTORY) history.shift();
-    }
-    updateButtons();
+    if (event.detail?.state) updateButtons(event.detail.state);
   });
+  document.addEventListener('builder:interaction', () => updateButtons());
   document.addEventListener('keydown', event => {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
     const target = event.target;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName) || target?.isContentEditable
       || target?.closest?.('[contenteditable="true"]')) return;
     const key = event.key.toLowerCase();
-    if ((key === 'z' && undo()) || (key === 'd' && duplicate())) event.preventDefault();
+    if (key === 'z' && (event.shiftKey ? redo() : undo())) event.preventDefault();
+    if (key === 'y' && !event.shiftKey && redo()) event.preventDefault();
+    if (key === 'd' && !event.shiftKey) {
+      const { decorations, selectedId } = api.getState();
+      if (decorations.some(piece => piece.id === selectedId)) {
+        event.preventDefault();
+        duplicate();
+      }
+    }
   });
   byId('undo-btn').addEventListener('click', undo);
+  byId('redo-btn')?.addEventListener('click', redo);
   byId('duplicate-btn').addEventListener('click', duplicate);
   byId('save-design-btn').addEventListener('click', save);
-  global.addEventListener('storage', event => { if (event.key === KEY) renderSaved(); });
+  global.addEventListener('storage', event => {
+    if (event.key === KEY || event.key === null || (persistence && event.key?.startsWith(persistence.SAVE_PREFIX))) renderSaved();
+  });
 
   // Only Builder CSS consumes these measurements; shared header files stay untouched.
   const header = document.querySelector('.site-header');
@@ -180,6 +241,7 @@
     return true;
   }
 
-  global.BuilderWorkspace = { undo, duplicate, save, focusStep };
+  global.BuilderWorkspace = { undo, redo, duplicate, save, focusStep };
   renderSaved(); updateButtons();
+  persistence?.mountFileTools(api);
 })(window);

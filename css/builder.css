@@ -71,7 +71,9 @@
 .cake-builder__reset-button { padding-inline: 0; color: var(--color-accent-strong); font-size: .8125rem; text-decoration: underline; text-underline-offset: 4px; }
 .cake-builder__icon-button:hover { background: var(--color-blush); }
 
-/* Preserve the approved dimensions, framing, pointer handling and clipping. */
+/* Native renderer owns pointer capture and pinch. Do not change touch-action
+   to pan-y without a coordinated input-mode contract (Workspaces 1 and 4).
+   Workspace 5 keeps a page-scroll area outside the preview on small screens. */
 .cake-builder__viewport {
   position: relative;
   width: 100%;
@@ -290,7 +292,6 @@
 .cake-builder__choice strong { font-size: .875rem; overflow-wrap: anywhere; }
 .cake-builder__choice > span { font-size: .75rem; color: var(--color-muted); }
 .cake-builder__choice[aria-pressed="true"] { border: 2px solid var(--color-accent-strong); padding: 7px; background: var(--color-white); }
-.cake-builder__choice[aria-pressed="true"] strong::after { content: ' ✓'; }
 .cake-builder__fixed-spec { margin: 0; font-weight: 600; }
 .cake-builder__slice { display: block; margin-top: var(--space-3); }
 .cake-builder__slice canvas { width: 100%; max-width: 100%; height: auto; }

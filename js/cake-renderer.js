@@ -20,6 +20,80 @@
       }
     return o;
   }
+  // Inversion is only needed by explicit picking/projection queries, not every draw.
+  function inverse(matrix) {
+    const rows = Array.from({ length: 4 }, (_, row) => Array.from({ length: 8 }, (_, col) =>
+      col < 4 ? matrix[col * 4 + row] : Number(col - 4 === row)));
+    for (let col = 0; col < 4; col++) {
+      let pivot = col;
+      for (let row = col + 1; row < 4; row++)
+        if (Math.abs(rows[row][col]) > Math.abs(rows[pivot][col])) pivot = row;
+      if (Math.abs(rows[pivot][col]) < 1e-12) return null;
+      [rows[col], rows[pivot]] = [rows[pivot], rows[col]];
+      const divisor = rows[col][col];
+      for (let k = 0; k < 8; k++) rows[col][k] /= divisor;
+      for (let row = 0; row < 4; row++) if (row !== col) {
+        const amount = rows[row][col];
+        for (let k = 0; k < 8; k++) rows[row][k] -= amount * rows[col][k];
+      }
+    }
+    return new Float32Array(Array.from({ length: 16 }, (_, i) => rows[i % 4][4 + Math.floor(i / 4)]));
+  }
+  function transformPoint(matrix, point, w = 1) {
+    return [0, 1, 2, 3].map(row => matrix[row] * point[0] + matrix[4 + row] * point[1]
+      + matrix[8 + row] * point[2] + matrix[12 + row] * w);
+  }
+  function rayBox(origin, direction, bounds, limit = Infinity) {
+    let near = 0, far = limit;
+    for (let axis = 0; axis < 3; axis++) {
+      const delta = direction[axis], [low, high] = bounds[axis];
+      if (Math.abs(delta) < 1e-8) {
+        if (origin[axis] < low || origin[axis] > high) return null;
+      } else {
+        const a = (low - origin[axis]) / delta, b = (high - origin[axis]) / delta;
+        near = Math.max(near, Math.min(a, b)); far = Math.min(far, Math.max(a, b));
+        if (near > far) return null;
+      }
+    }
+    return far > 0 && near < limit ? near : null;
+  }
+  // Static broad phase rebuilt only when committed attachment geometry changes.
+  // Leaves keep the existing proxy policy; picking performs a triangle narrow phase.
+  function boundsTree(items) {
+    if (!items.length) return null;
+    const bounds = [0, 1, 2].map(axis => [
+      Math.min(...items.map(item => item.bounds[axis][0])),
+      Math.max(...items.map(item => item.bounds[axis][1]))]);
+    if (items.length <= 4) return { bounds, items };
+    const widths = bounds.map(([low, high]) => high - low);
+    const axis = widths.indexOf(Math.max(...widths));
+    const sorted = items.slice().sort((a, b) => a.bounds[axis][0] + a.bounds[axis][1]
+      - b.bounds[axis][0] - b.bounds[axis][1]);
+    const middle = Math.floor(sorted.length / 2);
+    return { bounds, left: boundsTree(sorted.slice(0, middle)), right: boundsTree(sorted.slice(middle)) };
+  }
+  function rayTriangles(origin, direction, vertices, indices, stride, limit) {
+    // Double-sided, like imported decoration rendering. Cake back faces cannot
+    // be the nearest exterior hit when the camera remains outside its bounds.
+    let nearest = limit;
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = indices[i] * stride, b = indices[i + 1] * stride, c = indices[i + 2] * stride;
+      const e1 = [vertices[b] - vertices[a], vertices[b + 1] - vertices[a + 1], vertices[b + 2] - vertices[a + 2]];
+      const e2 = [vertices[c] - vertices[a], vertices[c + 1] - vertices[a + 1], vertices[c + 2] - vertices[a + 2]];
+      const cross = [direction[1]*e2[2]-direction[2]*e2[1], direction[2]*e2[0]-direction[0]*e2[2], direction[0]*e2[1]-direction[1]*e2[0]];
+      const det = e1[0]*cross[0]+e1[1]*cross[1]+e1[2]*cross[2];
+      if (Math.abs(det) < 1e-10) continue;
+      const t = [origin[0]-vertices[a], origin[1]-vertices[a+1], origin[2]-vertices[a+2]];
+      const u = (t[0]*cross[0]+t[1]*cross[1]+t[2]*cross[2])/det;
+      if (u < 0 || u > 1) continue;
+      const q = [t[1]*e1[2]-t[2]*e1[1], t[2]*e1[0]-t[0]*e1[2], t[0]*e1[1]-t[1]*e1[0]];
+      const v = (direction[0]*q[0]+direction[1]*q[1]+direction[2]*q[2])/det;
+      if (v < 0 || u+v > 1) continue;
+      const distance = (e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2])/det;
+      if (distance > 1e-7 && distance < nearest) nearest = distance;
+    }
+    return nearest < limit ? nearest : null;
+  }
   function translate(x, y, z) {
     const m = matIdentity();
     m[12] = x;
@@ -54,6 +128,9 @@
   const CAMERA_DISTANCE = 7.1; // Shared framing fits the tallest cake through a full vertical turn.
   const wrapAngle = angle => ((angle % (2 * PI)) + 2 * PI) % (2 * PI);
   const MIN_ZOOM = 0.65, MAX_ZOOM = 1.70;
+  const FIT_MARGIN = .92; // Fraction of the shorter viewport axis occupied by a fitted bounding sphere.
+  const HALF_FOV_TAN = Math.tan(20 * PI / 180);
+  const CLOSE_CLEARANCE = 1.12;
   const DRAG_TURN = PI / 2; // Dragging the longer viewport side turns either axis 90 degrees.
   const DRAG_SLOP = .0125; // Ignore initial jitter smaller than 1.25% of the shorter viewport side.
   const AXIS_BIAS = 1.2; // Wait for a clear direction before locking a short drag.
@@ -64,6 +141,9 @@
   const normalizeWeight = weight => typeof weight === 'string'
     && Object.hasOwn(WEIGHT_SCALES, weight) ? weight : '1kg';
   const DEFAULT_COLOR = '#F6E1DC';
+  // A profiling threshold, not a decoration capacity or acceptance limit.
+  const SPATIAL_INDEX_MIN_PROXIES = 32;
+  const PREVIEW_FIELDS = new Set(['x', 'y', 'u', 'v', 'scale', 'rotation', 'tilt', 'tier', 'surface']);
   function normalizeColor(value) {
     if (typeof value !== 'string' || !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value))
       return null;
@@ -88,21 +168,39 @@
     return sh;
   }
   function createProgram(gl) {
-    const vertex = `attribute vec3 aPos; attribute vec3 aNorm;
+    const vertex = `attribute vec3 aPos; attribute vec3 aNorm; attribute vec2 aPigment;
+      attribute vec2 aAssetUv; attribute vec4 aAssetTangent;
       uniform mat4 uMVP; uniform mat3 uRotation;
+      uniform mediump float uAsset; uniform mat4 uAssetTransform;
+      varying mediump vec2 vPigment;
+      varying mediump vec2 vAssetUv; varying mediump vec4 vAssetTangent;
       varying vec3 vNorm; varying vec3 vLocalNorm; varying vec3 vPosition;
       void main(){
-        vNorm = normalize(uRotation * aNorm);
-        vLocalNorm = aNorm; vPosition = aPos;
-        gl_Position = uMVP * vec4(aPos,1.0);
+        vec4 position = vec4(aPos, 1.0);
+        vec3 normal = aNorm;
+        if (uAsset > 0.5) {
+          position = uAssetTransform * position;
+          normal = normalize(mat3(uAssetTransform) * normal);
+        }
+        vNorm = normalize(uRotation * normal);
+        vAssetUv = aAssetUv;
+        vAssetTangent = vec4(uRotation * mat3(uAssetTransform) * aAssetTangent.xyz, aAssetTangent.w);
+        vLocalNorm = normal; vPosition = position.xyz; vPigment = aPigment;
+        gl_Position = uMVP * position;
       }`;
     const fragment = `precision mediump float;
       uniform vec3 uColor; uniform float uOpacity;
       uniform vec3 uFinish; // grain, horizontal ridges, sheen multiplier
       uniform float uPattern;
       uniform vec3 uSurface; // bottom Y, top Y, board material flag
-      uniform vec3 uContact; // upper tier half-widths X/Z, visible opacity
+      uniform vec3 uContact; // upper tier bottom cap half-widths X/Z, visible opacity
+      uniform float uContactCorner;
       uniform float uSquare;
+      uniform mediump float uAsset; uniform vec3 uIvory;
+      uniform vec4 uMaterial; // roughness, metallic, material mode, replace color factor
+      uniform sampler2D uAssetBase; uniform sampler2D uAssetNormal; uniform sampler2D uAssetOrm;
+      varying mediump vec2 vPigment;
+      varying mediump vec2 vAssetUv; varying mediump vec4 vAssetTangent;
       varying vec3 vNorm; varying vec3 vLocalNorm; varying vec3 vPosition;
       vec3 toLinear(vec3 color) {
         return mix(color / 12.92, pow((color + 0.055) / 1.055, vec3(2.4)),
@@ -117,9 +215,9 @@
         vec2 halfSize = max(uContact.xy, vec2(0.01));
         float distanceToTier;
         if (uSquare > 0.5) {
-          vec2 corner = abs(vPosition.xz) - halfSize + vec2(0.08);
+          vec2 corner = abs(vPosition.xz) - halfSize + vec2(uContactCorner);
           distanceToTier = length(max(corner, 0.0))
-            + min(max(corner.x, corner.y), 0.0) - 0.08;
+            + min(max(corner.x, corner.y), 0.0) - uContactCorner;
         } else {
           distanceToTier = (length(vPosition.xz / halfSize) - 1.0)
             * min(halfSize.x, halfSize.y);
@@ -131,17 +229,32 @@
       }
       void main(){
         vec3 n = normalize(vNorm);
+        if(uAsset > 0.5 && !gl_FrontFacing) n = -n;
+        float roughness = uMaterial.x;
+        float metallic = uMaterial.y;
+        float occlusion = 1.0;
+        if (uAsset > 0.5 && uMaterial.z > 1.5) {
+          vec3 tangent = normalize(vAssetTangent.xyz - n * dot(n, vAssetTangent.xyz));
+          vec3 bitangent = cross(n, tangent) * vAssetTangent.w;
+          vec3 mapped = texture2D(uAssetNormal, vAssetUv).rgb * 2.0 - 1.0;
+          n = normalize(mat3(tangent, bitangent, n) * vec3(mapped.xy * 0.85, mapped.z));
+          vec3 orm = texture2D(uAssetOrm, vAssetUv).rgb;
+          occlusion = orm.r;
+          roughness = orm.g;
+          metallic *= orm.b;
+        }
         vec3 key = normalize(vec3(-0.45,0.88,0.67));
         vec3 fill = normalize(vec3(0.9,0.25,-0.3));
-        vec3 ambient = mix(vec3(0.50,0.43,0.39), vec3(0.69,0.68,0.66), n.y*0.5+0.5);
-        vec3 light = ambient + vec3(0.34,0.33,0.32)*max(dot(n,key),0.0)
+        vec3 ambient = mix(vec3(0.48,0.46,0.44), vec3(0.70,0.70,0.69), n.y*0.5+0.5);
+        vec3 light = ambient + vec3(0.36,0.35,0.34)*max(dot(n,key),0.0)
           + vec3(0.09,0.09,0.10)*max(dot(n,fill),0.0);
-        float contact = contactShading() * mix(0.11,0.16,uSurface.z);
+        float contact = contactShading() * mix(0.08,0.17,uSurface.z);
         float crease = (1.0-smoothstep(0.0,0.06,max(0.0,vPosition.y-uSurface.x)))
           * (1.0-abs(normalize(vLocalNorm).y)) * (1.0-uSurface.z) * 0.04;
         float surface = (1.0-uSurface.z) * (1.0-abs(normalize(vLocalNorm).y));
         float grain = fract(sin(dot(vPosition,vec3(12.9898,7.233,3.719)))*437.58);
-        light *= 1.0 - surface * (uFinish.x*grain + uFinish.y*(0.5+0.5*sin(vPosition.y*110.0)));
+        float sideShade = 0.055 * (1.0 - max(dot(n,key),0.0));
+        light *= 1.0 - surface * (sideShade + uFinish.x*grain + uFinish.y*(0.5+0.5*sin(vPosition.y*110.0)));
         float sheen = mix(1.0,uFinish.z,1.0-uSurface.z) * pow(max(dot(n,normalize(key+vec3(0.0,0.0,1.0))),0.0),
           mix(12.0,36.0,uSurface.z)) * mix(0.012,0.032,uSurface.z);
         vec3 base = uColor;
@@ -155,8 +268,17 @@
           float vein = abs(sin(vPosition.x*7.0 + vPosition.y*3.0 + sin(vPosition.z*4.0)*2.0));
           base *= 1.0 - (1.0-smoothstep(.025,.12,vein))*.25;
         }
-        vec3 rgb = toDisplay((toLinear(base)*light + vec3(1.0,0.97,0.94)*sheen)
-          * (1.0-contact-crease));
+        vec3 pigment = uAsset > 0.5 ? mix(uIvory, base, vPigment.y) * vPigment.x : toLinear(base);
+        if (uAsset > 0.5 && uMaterial.z > 1.5)
+          pigment = mix(pigment, vec3(1.0), uMaterial.w) * toLinear(texture2D(uAssetBase, vAssetUv).rgb);
+        vec3 highlight = vec3(1.0,0.97,0.94) * sheen;
+        if (uAsset > 0.5 && uMaterial.z > 0.5) {
+          float gloss = 1.0 - roughness;
+          float reflected = pow(max(dot(n, normalize(key + vec3(0.0,0.0,1.0))), 0.0), mix(8.0, 88.0, gloss));
+          highlight = reflected * mix(vec3(0.08), pigment * 0.60, metallic) * gloss;
+          light *= mix(0.55, 1.0, occlusion);
+        }
+        vec3 rgb = toDisplay((pigment*light + highlight) * (1.0-contact-crease));
         gl_FragColor = vec4(rgb * uOpacity, uOpacity);
       }`;
     const prog = gl.createProgram();
@@ -198,7 +320,9 @@
         throw Error('The 3D preview is unavailable in this browser.');
       this.view = { ...DEFAULT_VIEW };
       this.autoFitStructure = options.autoFitStructure === true;
-      this.framedStructure = null;
+      this.cameraBounds = null;
+      this.viewportSize = null;
+      this.onZoomLimits = options.onZoomLimits;
       this.selection = selection(options.shape, options.tiers);
       this.profile = options.heightProfile === 'tall' && this.selection.tiers === 1 ? 'tall' : 'standard';
       this.weight = normalizeWeight(options.weight);
@@ -212,7 +336,11 @@
       this.decorationOptions = Array.isArray(options.decorations) ? options.decorations : [];
       this.finish = [0, 0, 1];
       this.detailState = { decorations: [], message: '', messageStyle: 'plaque' };
-      this.details = global.CakeDetails ? new global.CakeDetails(this.gl) : null;
+      this.previews = new Map();
+      this.previewRevision = 0;
+      this.cameraInteractionEnabled = true;
+      this.onDecorationStatus = options.onDecorationStatus;
+      this.details = this._makeDetails();
       document.fonts?.ready.then(() => {
         if (this.disposed)
           return;
@@ -244,6 +372,17 @@
       this._listen(canvas, 'webglcontextlost', event => {
         event.preventDefault();
         this.contextLost = true;
+        this.details?.assets?.dispose(false);
+        // Lost-context handles cannot be reused. Drop renderer-owned references;
+        // CPU asset promises remain owned by the existing shared asset cache.
+        this.details = null;
+        this.previews.clear();
+        this.previewRevision++;
+        this.models.clear();
+        this.loads.clear();
+        this.current = [];
+        this.transition = null;
+        this._invalidateScene();
         this.requestVersion++;
         this.generation++;
         this._cancelInput();
@@ -254,7 +393,9 @@
       });
       this._listen(canvas, 'webglcontextrestored', () => {
         this.contextLost = false;
-        this.details = global.CakeDetails ? new global.CakeDetails(this.gl) : null;
+        this.details = this._makeDetails();
+        if (this.cameraBounds)
+          this.cameraBounds.detailsKey = null;
         this.models.clear();
         this.loads.clear();
         this.current = [];
@@ -280,11 +421,35 @@
       this.ready.then(() => this._load(this.selection.shape === 'round' ? 'square' : 'round'))
         .catch(() => { });
     }
+    _makeDetails() {
+      if (!global.CakeDetails)
+        return null;
+      return new global.CakeDetails(this.gl, () => {
+        if (this.disposed || this.contextLost || !this.details)
+          return;
+        this.details.key = '';
+        if (this.cameraBounds)
+          this.cameraBounds.detailsKey = null;
+        this.requestDraw();
+      });
+    }
+    retryDecorationAssets() { this.details?.assets?.retry(); }
+    async waitForDecorationAssets(decorations = this.detailState.decorations) {
+      await this.details?.waitForAssets(decorations);
+    }
     _setupGL() {
       const gl = this.gl;
       this.program = createProgram(gl);
       this.loc = {
         pos: gl.getAttribLocation(this.program, 'aPos'),
+        pigment: gl.getAttribLocation(this.program, 'aPigment'),
+        assetUv: gl.getAttribLocation(this.program, 'aAssetUv'),
+        assetTangent: gl.getAttribLocation(this.program, 'aAssetTangent'),
+        material: gl.getUniformLocation(this.program, 'uMaterial'),
+        maps: ['uAssetBase', 'uAssetNormal', 'uAssetOrm'].map(name => gl.getUniformLocation(this.program, name)),
+        asset: gl.getUniformLocation(this.program, 'uAsset'),
+        assetTransform: gl.getUniformLocation(this.program, 'uAssetTransform'),
+        ivory: gl.getUniformLocation(this.program, 'uIvory'),
         normal: gl.getAttribLocation(this.program, 'aNorm'),
         mvp: gl.getUniformLocation(this.program, 'uMVP'),
         rotation: gl.getUniformLocation(this.program, 'uRotation'),
@@ -294,6 +459,7 @@
         opacity: gl.getUniformLocation(this.program, 'uOpacity'),
         surface: gl.getUniformLocation(this.program, 'uSurface'),
         contact: gl.getUniformLocation(this.program, 'uContact'),
+        contactCorner: gl.getUniformLocation(this.program, 'uContactCorner'),
         square: gl.getUniformLocation(this.program, 'uSquare')
       };
       gl.enable(gl.DEPTH_TEST);
@@ -327,26 +493,31 @@
             meshes.push(sharedBoard);
             return;
           }
-          const p = mesh.positions, n = mesh.normals;
+          const p = mesh.positions, n = mesh.normals, surface = mesh.surface;
           const data = new Float32Array(p.length * 2);
           const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
           for (let i = 0; i < p.length / 3; i++) {
             for (let axis = 0; axis < 3; axis++) {
               data[i * 6 + axis] = p[i * 3 + axis];
               data[i * 6 + axis + 3] = n[i * 3 + axis];
-              low[axis] = Math.min(low[axis], p[i * 3 + axis]);
-              high[axis] = Math.max(high[axis], p[i * 3 + axis]);
+              if (!surface) {
+                low[axis] = Math.min(low[axis], p[i * 3 + axis]);
+                high[axis] = Math.max(high[axis], p[i * 3 + axis]);
+              }
             }
           }
           const prepared = {
             buffer: gl.createBuffer(), index: gl.createBuffer(),
             name: mesh.name, material: mesh.material, count: mesh.indices.length,
-            center: low.map((v, i) => (v + high[i]) / 2),
-            bottom: low[1], top: high[1],
-            halfSize: [Math.max(Math.abs(low[0]), Math.abs(high[0])),
+            surface,
+            center: surface?.center || low.map((v, i) => (v + high[i]) / 2),
+            bounds: surface?.bounds || low.map((v, i) => [v, high[i]]),
+            vertices: p, indices: mesh.indices,
+            bottom: surface?.bottom ?? low[1], top: surface?.top ?? high[1],
+            halfSize: surface?.halfSize || [Math.max(Math.abs(low[0]), Math.abs(high[0])),
             Math.max(Math.abs(low[2]), Math.abs(high[2]))],
             square: raw.shape === 'square', contactCaster: null,
-            radiusXZ: Math.sqrt(p.reduce((maximum, value, index) => index % 3 === 0 ? Math.max(maximum, value * value + p[index + 2] * p[index + 2]) : maximum, 0))
+            radiusXZ: surface?.radiusXZ ?? Math.sqrt(p.reduce((maximum, value, index) => index % 3 === 0 ? Math.max(maximum, value * value + p[index + 2] * p[index + 2]) : maximum, 0))
           };
           meshes.push(prepared);
           if (!prepared.buffer || !prepared.index)
@@ -378,7 +549,7 @@
         return this.loads.get(key);
       const generation = this.generation;
       const pending = (async () => {
-        // Classic script data also works on file://; no fetch, modules or library.
+        // The classic procedural geometry script also works on file://.
         await Promise.resolve();
         let raw = global.CAKE_MODELS?.[shape];
         if (raw && profile === 'tall') {
@@ -438,11 +609,11 @@
             this.transition = null;
           }
         }
-        // Reframe only after a structural selection, never while dragging or coloring.
-        const structure = this.modelKey() + ':' + desired.tiers;
-        if (this.autoFitStructure && structure !== this.framedStructure) {
-          this.fitView({ settle: false });
-          this.framedStructure = structure;
+        if (this.autoFitStructure) {
+          this._setCameraStructure(target);
+          this._updateCameraDetails({ constrain: false });
+          this._refreshFitBaseline();
+          this._reanchor();
         }
         this.onStatus('3D preview ready.', false);
         this.requestDraw();
@@ -477,6 +648,8 @@
     // Builder owns the design. Only a different shape/tier selection changes
     // which cached meshes are drawn; color and weight update uniforms/transforms.
     update(state) {
+      // A committed snapshot supersedes any temporary render-only preview.
+      this.clearDecorationPreview();
       this.setWeight(state.weight);
       this.setColor(state.color);
       const tierColors = Array.from({ length: global.BuilderCatalog?.maxTiers || 3 }, (_, i) => normalizeColor(state.tierColors?.[i]));
@@ -524,6 +697,8 @@
       else {
         this.sizeTransition = { from, to, started: now, duration: TRANSITION_MS };
       }
+      this._constrainZoom();
+      this._reanchor();
       this.requestDraw();
       return this.weight;
     }
@@ -536,17 +711,122 @@
         this.sizeTransition = null;
       return this.sizeScale;
     }
-    // Source vertices stay unchanged. Scale the cake and board together around
-    // the common board-top anchor, separately from camera zoom and orientation.
+    // The two fixed-axis rotations have no look-at pole or accumulated matrix drift.
+    // Weight changes the model scale; zoom changes only camera distance.
     getMatrices(aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), now = performance.now()) {
-      aspect = Math.max(.1, aspect);
+      aspect = Number.isFinite(aspect) && aspect > 0 ? aspect : this.viewportSize?.aspect || 1;
       const pitch = rotateX(this.view.pitch), yaw = rotateY(this.view.yaw);
-      const model = matMul(yaw, matMul(uniformScale(this._sizeAt(now)), translate(0, -(this.view.pivotY ?? PIVOT_Y), 0)));
-      const view = matMul(translate(0, 0, -CAMERA_DISTANCE / this.view.zoom), pitch);
-      const fov = 2 * Math.atan(Math.tan(20 * PI / 180) / Math.min(1, aspect));
-      const projection = perspective(fov, aspect, .1, 70);
-      projection[9] = .04; // Keep the board anchor at 52% of the preview, clear of the caption.
+      const scale = this._sizeAt(now);
+      const pivot = this.cameraBounds?.center || [0, this.view.pivotY ?? PIVOT_Y, 0];
+      const model = matMul(yaw, matMul(uniformScale(scale), translate(-pivot[0], -pivot[1], -pivot[2])));
+      const fov = 2 * Math.atan(HALF_FOV_TAN / Math.min(1, aspect));
+      let distance = CAMERA_DISTANCE / this.view.zoom;
+      let near = .1, far = 70;
+      if (this.cameraBounds) {
+        const radius = this._depthRadius() * scale;
+        const zoom = clamp(this.view.zoom, MIN_ZOOM, this._maxZoom(scale));
+        distance = Math.max(this._fitDistance(scale) / zoom, radius * CLOSE_CLEARANCE);
+        // A sphere remains in front of the lens throughout both complete turns.
+        // Keep the depth interval close to that sphere for better depth precision.
+        near = (distance - radius) * .75;
+        far = distance + radius * 1.15;
+      }
+      const view = matMul(translate(0, 0, -distance), pitch);
+      const projection = perspective(fov, aspect, near, far);
+      if (!this.cameraBounds)
+        projection[9] = .04; // Preserve the optional legacy board-anchor view.
       return { model, view, projection, mvp: matMul(matMul(projection, view), model) };
+    }
+    _structureRadius(mesh, center) {
+      const vertical = Math.max(Math.abs(mesh.bottom - center[1]), Math.abs(mesh.top - center[1]));
+      return Math.hypot(mesh.radiusXZ + Math.hypot(center[0], center[2]), vertical);
+    }
+    _setCameraStructure(meshes) {
+      const center = [0, 1, 2].map(axis => {
+        const low = Math.min(...meshes.map(mesh => mesh.bounds[axis][0]));
+        const high = Math.max(...meshes.map(mesh => mesh.bounds[axis][1]));
+        return (low + high) / 2;
+      });
+      // A tier's widest rim need not be at either vertical extreme. Measure
+      // actual vertices here, once per structure change, for a tighter sphere.
+      let radiusSquared = 0;
+      for (const { vertices } of meshes)
+        for (let i = 0; i < vertices.length; i += 3) {
+          const x = vertices[i] - center[0], y = vertices[i+1] - center[1], z = vertices[i+2] - center[2];
+          radiusSquared = Math.max(radiusSquared, x*x + y*y + z*z);
+        }
+      const radius = radiusSquared > 0 && Number.isFinite(radiusSquared) ? Math.sqrt(radiusSquared) : .5;
+      this.cameraBounds = { center, structuralRadius: radius, visualRadius: radius,
+        baselineRadius: radius, detailsKey: null };
+      this.view.pivotY = center[1];
+    }
+    _updateCameraDetails({ constrain = true } = {}) {
+      const bounds = this.cameraBounds;
+      const model = this.models.get(this.modelKey());
+      const top = model?.meshes[this.selection.tiers];
+      if (!bounds || !this.details || !top)
+        return;
+      this._prepareDetails(top, model.meshes.slice(1, this.selection.tiers + 1));
+      if (bounds.detailsKey === this.details.key && bounds.previewRevision === this.previewRevision)
+        return;
+      bounds.detailsKey = this.details.key;
+      bounds.previewRevision = this.previewRevision;
+      const attached = [...this.details.meshes, ...this._renderInstances(), ...this.details.labels.map(label => label.mesh)];
+      if (this.details.text)
+        attached.push(this.details.text.mesh);
+      bounds.visualRadius = bounds.structuralRadius;
+      for (const mesh of attached) {
+        const extents = mesh.bounds.map(([low, high], axis) =>
+          Math.max(Math.abs(low - bounds.center[axis]), Math.abs(high - bounds.center[axis])));
+        const radius = Math.hypot(...extents);
+        if (Number.isFinite(radius))
+          bounds.visualRadius = Math.max(bounds.visualRadius, radius);
+      }
+      if (constrain && !this.previews.size)
+        this._constrainZoom();
+    }
+    _prepareDetails(top, surfaces) {
+      if (this.renderedDetailState === this.detailState && this.renderedDetailTop === top && this.details.key)
+        return;
+      this.details.update(this.detailState, top, this.decorationOptions, surfaces);
+      this.onDecorationStatus?.(this.details.assetStatus);
+      this.renderedDetailState = this.detailState;
+      this.renderedDetailTop = top;
+    }
+    _depthRadius() {
+      const bounds = this.cameraBounds;
+      let radius = bounds.visualRadius;
+      // Outgoing tiers also need depth clearance until their existing fade ends.
+      for (const item of this.transition?.entries || [])
+        if (item.from > 0 && item.to === 0)
+          radius = Math.max(radius, this._structureRadius(item.mesh, bounds.center));
+      return radius;
+    }
+    _fitDistance(scale) {
+      // This lens holds the shorter axis at 40°. A sphere fits from every angle:
+      // distance = radius / sin(atan(tan(half FOV) * visible fraction)).
+      // Partial compensation still lets the requested weight show a size difference.
+      const fitScale = scale * (1 + .2 * (WEIGHT_SCALES['3kg'] - scale));
+      return this.cameraBounds.baselineRadius * fitScale * Math.hypot(1, 1 / (HALF_FOV_TAN * FIT_MARGIN));
+    }
+    _maxZoom(scale = WEIGHT_SCALES[this.weight]) {
+      if (!this.cameraBounds)
+        return MAX_ZOOM;
+      return Math.max(MIN_ZOOM, this._fitDistance(scale) / (this.cameraBounds.visualRadius * scale * CLOSE_CLEARANCE));
+    }
+    _reportZoomLimits() {
+      const limits = [this.view.zoom <= MIN_ZOOM, this.view.zoom >= this._maxZoom()];
+      if (limits[0] !== this.zoomLimits?.[0] || limits[1] !== this.zoomLimits?.[1]) {
+        this.zoomLimits = limits;
+        this.onZoomLimits?.({ min: limits[0], max: limits[1] });
+      }
+    }
+    _constrainZoom() {
+      this._setZoom(this.view.zoom);
+    }
+    _refreshFitBaseline() {
+      this.cameraBounds.baselineRadius = this.cameraBounds.visualRadius;
+      this._constrainZoom();
     }
     rotateYaw(radians) {
       if (!Number.isFinite(radians))
@@ -565,29 +845,41 @@
     _setZoom(value) {
       if (!Number.isFinite(value))
         return;
-      const zoom = clamp(value, MIN_ZOOM, MAX_ZOOM);
-      if (zoom === this.view.zoom)
-        return;
-      this.view.zoom = zoom;
-      this.requestDraw();
+      const zoom = clamp(value, MIN_ZOOM, this._maxZoom());
+      if (zoom !== this.view.zoom) {
+        this.view.zoom = zoom;
+        this.requestDraw();
+      }
+      this._reportZoomLimits();
     }
     adjustZoom(delta) {
       if (Number.isFinite(delta))
-        this._setZoom(this.view.zoom + delta);
+        this._setZoom(this.cameraBounds ? this.view.zoom * Math.exp(clamp(delta, -20, 20)) : this.view.zoom + delta);
       this._reanchor();
     }
     resetView() {
+      this._cancelInput();
       this.view = { ...DEFAULT_VIEW };
-      if (this.autoFitStructure) this.fitView();
-      this._reanchor();
+      if (this.cameraBounds) {
+        this.view.pivotY = this.cameraBounds.center[1];
+        this.fitView();
+      }
+      this._reportZoomLimits();
       this.requestDraw();
     }
     // Explicit customer action: fit the current stack without changing its pose.
-    // Nothing calls this during rotation, resizing, or option changes.
     fitView({ settle = true } = {}) {
       const stack = this.models.get(this.modelKey())?.meshes;
       if (!stack || this.disposed || this.contextLost)
         return;
+      if (this.cameraBounds) {
+        this._updateCameraDetails({ constrain: false });
+        this.view.zoom = DEFAULT_VIEW.zoom;
+        this._refreshFitBaseline();
+        this._reanchor();
+        this.requestDraw();
+        return;
+      }
       if (settle) this._draw(performance.now() + TRANSITION_MS + 1, true);
       const cake = stack.slice(0, this.selection.tiers + 1);
       if (!settle && this.details) {
@@ -628,8 +920,8 @@
       const origin = this.projectTop(x, y, null, tier);
       if (!origin?.visible)
         return null;
-      const across = this.projectTop(x + 1, y, null, tier);
-      const back = this.projectTop(x, y + 1, null, tier);
+      const across = this.projectTop(x + 1, y, null, tier, true);
+      const back = this.projectTop(x, y + 1, null, tier, true);
       if (!across || !back)
         return null;
       const a = across.x - origin.x, b = back.x - origin.x;
@@ -682,8 +974,8 @@
       });
     }
     _canInteract() {
-      return !this.disposed && !this.contextLost && this.pageVisible && this.sceneVisible
-        && this.models.has(this.selection.shape);
+      return this.cameraInteractionEnabled && !this.disposed && !this.contextLost && this.pageVisible && this.sceneVisible
+        && this.models.has(this.modelKey()) && this.input.clientWidth > 0 && this.input.clientHeight > 0;
     }
     _setupInput() {
       const input = this.input;
@@ -691,22 +983,30 @@
         if (!this._canInteract()
           || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)
           || (event.pointerType === 'mouse' && event.button !== 0) || this.pointers.size >= 2
+          || (this.pointers.size && (event.pointerType !== 'touch'
+            || [...this.pointers.values()].some(pointer => pointer.type !== 'touch')))
           || event.target.closest('button, input, textarea, select, a'))
           return;
         input.focus({ preventScroll: true });
         input.setPointerCapture(event.pointerId);
-        this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, type: event.pointerType });
         this._reanchor();
       });
       this._listen(input, 'pointermove', event => {
         if (!this.pointers.has(event.pointerId) || !this.gesture
           || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY))
           return;
-        this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        const pointer = this.pointers.get(event.pointerId);
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
         const points = [...this.pointers.values()], start = this.gesture;
         if (points.length === 2) {
           const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
-          this._setZoom(start.zoom * distance / start.distance);
+          const zoom = start.zoom * distance / start.distance;
+          this._setZoom(zoom);
+          // Reverse immediately at either limit, without retracing overshoot.
+          if (zoom !== this.view.zoom)
+            this._reanchor();
         }
         else {
           const dx = event.clientX - start.x, dy = event.clientY - start.y;
@@ -746,17 +1046,10 @@
       this._listen(input, 'pointercancel', end);
       this._listen(input, 'lostpointercapture', end);
       this._listen(global, 'blur', () => this._cancelInput());
-      this._listen(input, 'wheel', event => {
-        // Trackpad pinch is encoded as ctrl+wheel; ordinary scrolling stays native.
-        if (!this._canInteract() || !event.ctrlKey || !Number.isFinite(event.deltaY))
-          return;
-        event.preventDefault();
-        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? input.clientHeight : 1;
-        this._setZoom(this.view.zoom * Math.exp(-clamp(event.deltaY * unit, -1000, 1000) * .001));
-        this._reanchor();
-      }, { passive: false });
+      // Browser-generated ctrl+wheel pinch and a physical Control+wheel can
+      // look identical. Leave both to native page scroll/zoom.
       this._listen(input, 'keydown', event => {
-        if (!this._canInteract() || event.target !== input)
+        if (!this._canInteract() || event.target !== input || event.ctrlKey || event.metaKey || event.altKey)
           return;
         const step = 10 * PI / 180;
         const actions = {
@@ -809,7 +1102,19 @@
       this.frameId = requestAnimationFrame(now => { this.frameId = null; this._draw(now); });
     }
     _resize() {
-      const c = this.canvas, width = Math.max(1, c.clientWidth), height = Math.max(1, c.clientHeight);
+      const c = this.canvas, width = c.clientWidth, height = c.clientHeight;
+      if (!(width > 0 && height > 0)) {
+        this._cancelInput();
+        return null;
+      }
+      const aspect = width / height;
+      if (width !== this.viewportSize?.width || height !== this.viewportSize?.height) {
+        const wasMeasured = Boolean(this.viewportSize);
+        this.viewportSize = { width, height, aspect };
+        if (wasMeasured && this.cameraBounds)
+          this._refreshFitBaseline();
+        this._reanchor();
+      }
       // One ratio for both dimensions avoids distorting the canvas at the pixel cap.
       const ratio = this.snapshotSize
         ? this.snapshotSize / Math.max(width, height)
@@ -820,10 +1125,11 @@
         c.height = h;
       }
       this.gl.viewport(0, 0, w, h);
-      return width / height;
+      return aspect;
     }
     _drawMesh(mesh, opacity, visibleOpacity) {
       const gl = this.gl;
+      gl.uniform1f(this.loc.asset, 0);
       const tier = Number(mesh.name?.replace('tier_', '')) - 1;
       gl.uniform3fv(this.loc.color, mesh.color || (mesh.material === 'board' ? [.962, .922, .860]
         : this.tierColors[tier] ? this._colorChannels(this.tierColors[tier]) : this.cakeColor));
@@ -832,8 +1138,10 @@
       gl.uniform3fv(this.loc.surface, [mesh.bottom, mesh.top, mesh.material === 'board' || mesh.material === 'detail' ? 1 : 0]);
       const caster = mesh.material === 'board'
         ? this.models.get(this.modelKey())?.meshes[1] || mesh.contactCaster : mesh.contactCaster;
+      const inset = caster?.surface?.lower ?? 0;
       gl.uniform3fv(this.loc.contact, caster
-        ? [...caster.halfSize, visibleOpacity.get(caster) || 0] : [1, 1, 0]);
+        ? [caster.halfSize[0] - inset, caster.halfSize[1] - inset, visibleOpacity.get(caster) || 0] : [1, 1, 0]);
+      gl.uniform1f(this.loc.contactCorner, caster?.surface ? caster.surface.corner - inset : .08);
       gl.uniform1f(this.loc.square, mesh.square ? 1 : 0);
       gl.uniform1f(this.loc.opacity, opacity);
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
@@ -844,12 +1152,116 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.index);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
     }
+    _drawAssetInstances(instances, alphaFor) {
+      if (!instances.some(instance => instance.mesh))
+        return;
+      const gl = this.gl;
+      gl.uniform1f(this.loc.asset, 1);
+      gl.uniform1f(this.loc.pattern, 0);
+      gl.uniform3fv(this.loc.finish, [0, 0, 1]);
+      gl.uniform3fv(this.loc.surface, [0, 0, 1]);
+      gl.uniform3fv(this.loc.contact, [1, 1, 0]);
+      gl.uniform1f(this.loc.square, 0);
+      gl.enableVertexAttribArray(this.loc.pigment);
+      gl.disable(gl.CULL_FACE);
+      try {
+        let mesh = null, previousOpacity = null, previousMaterial = null;
+        let previousColor = null, previousIvory = null;
+        const sameColor = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+        const bound = [null, null, null];
+        const textured = instances.some(instance => instance.mesh?.groups.some(group => group.textures));
+        if (textured)
+          this.loc.maps.forEach((location, index) => gl.uniform1i(location, index));
+        for (const instance of instances) {
+          const opacity = alphaFor(instance.anchorTier);
+          if (!instance.mesh || opacity <= 0)
+            continue;
+          if (opacity !== previousOpacity) {
+            gl.depthMask(opacity >= .9999);
+            gl.uniform1f(this.loc.opacity, opacity);
+            previousOpacity = opacity;
+          }
+          gl.uniformMatrix4fv(this.loc.assetTransform, false, instance.matrix);
+          if (mesh !== instance.mesh) {
+            mesh = instance.mesh;
+            gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
+            const stride = mesh.stride * Float32Array.BYTES_PER_ELEMENT;
+            gl.vertexAttribPointer(this.loc.pos, 3, gl.FLOAT, false, stride, 0);
+            gl.vertexAttribPointer(this.loc.normal, 3, gl.FLOAT, false, stride, 12);
+            gl.vertexAttribPointer(this.loc.pigment, 2, gl.FLOAT, false, stride, 24);
+            if (mesh.stride > 8) {
+              gl.enableVertexAttribArray(this.loc.assetUv);
+              gl.enableVertexAttribArray(this.loc.assetTangent);
+              gl.vertexAttribPointer(this.loc.assetUv, 2, gl.FLOAT, false, stride, 32);
+              gl.vertexAttribPointer(this.loc.assetTangent, 4, gl.FLOAT, false, stride, 40);
+            } else {
+              gl.disableVertexAttribArray(this.loc.assetUv);
+              gl.disableVertexAttribArray(this.loc.assetTangent);
+            }
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.index);
+          }
+          for (const group of mesh.groups) {
+            const color = group.tintable && instance.tint ? instance.tint
+              : group.ivory ? instance.defaultTint : group.color;
+            const ivory = group.ivory || color;
+            if (!sameColor(color, previousColor)) gl.uniform3fv(this.loc.color, color);
+            if (!sameColor(ivory, previousIvory)) gl.uniform3fv(this.loc.ivory, ivory);
+            previousColor = color; previousIvory = ivory;
+            if (!previousMaterial || group.roughness !== previousMaterial.roughness
+              || group.metallic !== previousMaterial.metallic
+              || Boolean(group.textures) !== Boolean(previousMaterial.textures)
+              || Boolean(group.replaceFactor) !== Boolean(previousMaterial.replaceFactor))
+              gl.uniform4f(this.loc.material, group.roughness ?? 0, group.metallic ?? 0,
+                group.textures ? 2 : group.roughness === undefined ? 0 : 1, group.replaceFactor ? 1 : 0);
+            previousMaterial = group;
+            group.textures?.forEach((texture, index) => {
+              if (texture !== bound[index]) {
+                gl.activeTexture(gl.TEXTURE0 + index);
+                gl.bindTexture(gl.TEXTURE_2D, texture);
+                bound[index] = texture;
+              }
+            });
+            gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_SHORT, group.offset);
+          }
+        }
+      } finally {
+        gl.enable(gl.CULL_FACE);
+        gl.disableVertexAttribArray(this.loc.pigment);
+        gl.disableVertexAttribArray(this.loc.assetUv);
+        gl.disableVertexAttribArray(this.loc.assetTangent);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1f(this.loc.asset, 0);
+      }
+    }
     _draw(now, force = false) {
       if (this.disposed || this.contextLost || (!force && (!this.pageVisible || !this.sceneVisible)))
         return;
       const gl = this.gl, aspect = this._resize();
-      const { model, view, mvp } = this.getMatrices(aspect, now), rotation = this.getRotationMatrix();
+      if (aspect === null) {
+        if (force)
+          throw Error('The 3D preview has no drawable area.');
+        return;
+      }
+      const modelToDraw = this.models.get(this.modelKey());
+      const top = modelToDraw?.meshes[this.selection.tiers];
+      const surfaces = top ? modelToDraw.meshes.slice(1, this.selection.tiers + 1) : [];
+      if (this.details && top) {
+        try {
+          if (this.cameraBounds)
+            this._updateCameraDetails();
+          else
+            this._prepareDetails(top, surfaces);
+        }
+        catch (error) {
+          if (force)
+            throw error;
+          this.onStatus('The customized preview could not draw. Please reload the page.', true);
+          return;
+        }
+      }
       const visible = this._weightsAt(now);
+      const matrices = this.getMatrices(aspect, now);
+      const { model, view, mvp } = matrices, rotation = this.getRotationMatrix();
       const visibleOpacity = new Map(visible.map(item => [item.mesh, item.opacity]));
       gl.useProgram(this.program);
       gl.uniformMatrix4fv(this.loc.mvp, false, mvp);
@@ -874,12 +1286,8 @@
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       }
-      const top = this.models.get(this.modelKey())?.meshes[this.selection.tiers];
-      const opacity = top ? visibleOpacity.get(top) || 0 : 0;
       if (this.details && top) {
         try {
-          const surfaces = this.models.get(this.modelKey()).meshes.slice(1, this.selection.tiers + 1);
-          this.details.update(this.detailState, top, this.decorationOptions, surfaces);
           const alphaFor = tier => visibleOpacity.get(surfaces[(tier || surfaces.length) - 1]) || 0;
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -889,6 +1297,7 @@
             if (alpha > 0)
               this._drawMesh(mesh, alpha, visibleOpacity);
           }
+          this._drawAssetInstances(this._renderInstances(), alphaFor);
           gl.depthMask(false);
           this.details.drawText(mvp, alphaFor);
         }
@@ -899,72 +1308,367 @@
           return;
         }
         finally {
+          // The text program has a different attribute layout and a four-vertex
+          // UV buffer. Do not let it feed next frame's indexed cake/asset draw.
+          if (this.details.program && (this.details.text || this.details.labels.length)) {
+            if (this.textAttributes?.program !== this.details.program)
+              this.textAttributes = { program: this.details.program,
+                locations: ['aPos', 'aUV'].map(name => gl.getAttribLocation(this.details.program, name)) };
+            for (const location of this.textAttributes.locations)
+              if (location >= 0) gl.disableVertexAttribArray?.(location);
+          }
           gl.depthMask(true);
           gl.disable(gl.BLEND);
         }
       }
-      this.onFrame();
+      this.frameMatrices = matrices;
+      this.frameProjection = this._projectionContext(matrices, visibleOpacity);
+      try {
+        this.onFrame();
+      }
+      finally {
+        this.frameMatrices = null;
+        this.frameProjection = null;
+      }
       if (this.transition || this.sizeTransition)
         this.requestDraw();
     }
-    // Highest-tier anchors are projected through the exact model/view/projection.
-    // Convex top-face handles are hidden from the underside; GPU depth handles the actual objects.
-    projectTop(x, y, decorationId = null, tier = null) {
+    // Top-face handles use the same tier surface as the rendered details.
+    // The movement probe samples the plane without clipping the derivative at its edge.
+    projectTop(x, y, decorationId = null, tier = null, probe = false) {
       if (!Number.isFinite(x) || !Number.isFinite(y))
         return null;
       tier = Number.isInteger(tier) ? clamp(tier, 1, this.selection.tiers) : this.selection.tiers;
       const top = this.models.get(this.modelKey())?.meshes[tier];
       if (!top || this.contextLost || this.disposed)
         return null;
-      const point = [(x / 50 - 1) * top.halfSize[0], top.top + .01, (y / 50 - 1) * top.halfSize[1]];
-      const { mvp, view, model } = this.getMatrices();
-      const mv = matMul(view, model);
-      const cameraY = mv[1] * point[0] + mv[5] * point[1] + mv[9] * point[2] + mv[13];
-      const cameraZ = mv[2] * point[0] + mv[6] * point[1] + mv[10] * point[2] + mv[14];
-      const facing = mv[5] * (-cameraY) + mv[6] * (-cameraZ);
-      const clip = [0, 1, 2, 3].map(row => mvp[row] * point[0] + mvp[4 + row] * point[1] + mvp[8 + row] * point[2] + mvp[12 + row]);
-      const [cx, cy, cz, cw] = clip;
-      let blocked = false;
-      {
-        const scale2 = mv[0] * mv[0] + mv[1] * mv[1] + mv[2] * mv[2];
-        const eye = [0, 1, 2].map(i => -(mv[i * 4] * mv[12] + mv[i * 4 + 1] * mv[13] + mv[i * 4 + 2] * mv[14]) / scale2);
-        const direction = point.map((v, i) => v - eye[i]);
-        const upper = this.models.get(this.modelKey()).meshes.slice(tier + 1, this.selection.tiers + 1)
-          .map(mesh => ({ bounds: [[-mesh.halfSize[0], mesh.halfSize[0]], [mesh.bottom, mesh.top], [-mesh.halfSize[1], mesh.halfSize[1]]] }));
-        const details = decorationId && this.details
-          ? [...this.details.meshes, ...this.details.labels.map(label => label.mesh), ...(this.details.text ? [this.details.text.mesh] : [])] : [];
-        const meshes = [...upper, ...details];
-        blocked = meshes.some(mesh => {
-          if (mesh.owner === decorationId || !mesh.bounds)
-            return false;
-          let near = 0, far = .999;
-          for (let axis = 0; axis < 3; axis++) {
-            const [lo, hi] = mesh.bounds[axis], delta = direction[axis];
-            if (Math.abs(delta) < 1e-8) {
-              if (eye[axis] < lo || eye[axis] > hi)
-                return false;
-              continue;
-            }
-            const a = (lo - eye[axis]) / delta, b = (hi - eye[axis]) / delta;
-            near = Math.max(near, Math.min(a, b));
-            far = Math.min(far, Math.max(a, b));
-            if (near > far)
-              return false;
-          }
-          return far > 0 && near < .999;
-        });
+      const geometry = global.CakeGeometry;
+      const [localX, localZ] = top.surface ? geometry.percentToLocal(top.surface, x, y)
+        : [(x / 50 - 1) * top.halfSize[0], (y / 50 - 1) * top.halfSize[1]];
+      const above = tier < this.selection.tiers ? this.models.get(this.modelKey()).meshes[tier + 1] : null;
+      const exposed = probe || !top.surface || geometry.isTopExposed(top.surface, above?.surface, localX, localZ);
+      const point = [localX, top.top + .008, localZ];
+      return this._projectAttachment(point, [0, 1, 0], top, tier, exposed, decorationId);
+    }
+    _invalidateScene() {
+      this.textAttributes = null;
+      this.sceneIndex = null;
+      this.proxyIndex = null;
+      this.renderInstances = null;
+      this.renderedDetailState = null;
+      this.renderedDetailTop = null;
+      this.frameMatrices = null;
+      this.frameProjection = null;
+    }
+    _renderInstances() {
+      const source = this.details?.instances || [];
+      if (!this.previews.size) return source;
+      if (this.renderInstances?.source !== source || this.renderInstances.revision !== this.previewRevision)
+        this.renderInstances = { source, revision: this.previewRevision,
+          items: source.map(instance => this.previews.get(instance.owner) || instance) };
+      return this.renderInstances.items;
+    }
+    _sceneIndex() {
+      const details = this.details;
+      const instances = this._renderInstances();
+      if (this.sceneIndex?.instances === instances && this.sceneIndex.meshes === details?.meshes
+        && this.sceneIndex.labels === details?.labels && this.sceneIndex.text === details?.text
+        && this.sceneIndex.key === details?.key && this.sceneIndex.detailState === this.detailState) return this.sceneIndex;
+      const byOwner = new Map(), data = new Map();
+      for (const record of details?.assets?.entries.values() || [])
+        if (record.gpu && record.data) data.set(record.gpu, record.data);
+      for (const instance of instances) byOwner.set(instance.owner, {
+        instance, center: instance.bounds.map(([low, high]) => (low + high) / 2), inverse: null });
+      const proxies = details ? [...details.meshes, ...instances.filter(item => item.mesh),
+        ...details.labels.map(label => label.mesh), ...(details.text ? [details.text.mesh] : [])]
+        .filter(item => item.bounds) : [];
+      return this.sceneIndex = { instances, meshes: details?.meshes, labels: details?.labels,
+        text: details?.text, key: details?.key, detailState: this.detailState,
+        pieces: new Map(this.detailState.decorations.map(piece => [piece.id, piece])), byOwner, data, proxies, tree: null };
+    }
+    // The committed broad phase survives camera motion and preview transforms.
+    // Preview owners are tested separately and their committed proxies excluded;
+    // this avoids rebuilding a whole tree on every pointer movement. Placement,
+    // design validation and authoritative transforms remain outside the renderer.
+    _committedProxyIndex() {
+      const details = this.details;
+      if (!details) return null;
+      const index = this.proxyIndex;
+      if (index?.instances === details.instances && index.meshes === details.meshes
+        && index.labels === details.labels && index.text === details.text && index.key === details.key)
+        return index;
+      const proxies = [...details.meshes, ...details.instances.filter(item => item.mesh),
+        ...details.labels.map(label => label.mesh), ...(details.text ? [details.text.mesh] : [])]
+        .filter(item => item.bounds);
+      return this.proxyIndex = { instances: details.instances, meshes: details.meshes,
+        labels: details.labels, text: details.text, key: details.key, proxies, tree: null,
+        byOwner: new Map(details.instances.map(item => [item.owner, item])), occluders: new Map() };
+    }
+    _visitProxyCandidates(origin, direction, limit, visit) {
+      // Return true on an accepted blocker; picking visitors return false to
+      // continue searching for the nearest triangle. Keep small-scene scans cheap.
+      for (const item of this.previews.values()) {
+        if (!item.mesh) continue;
+        const near = rayBox(origin, direction, item.bounds, limit);
+        if (near !== null && visit(item, near)) return true;
       }
-      const alpha = this._weightsAt(performance.now()).find(item => item.mesh === top)?.opacity || 0;
+      const index = this._committedProxyIndex();
+      if (!index) return false;
+      const candidate = item => {
+        if (this.previews.has(item.owner)) return false;
+        const near = rayBox(origin, direction, item.bounds, limit);
+        return near !== null && Boolean(visit(item, near));
+      };
+      if (index.proxies.length < SPATIAL_INDEX_MIN_PROXIES) return index.proxies.some(candidate);
+      if (!index.tree) index.tree = boundsTree(index.proxies);
+      const walk = node => {
+        if (!node || rayBox(origin, direction, node.bounds, limit) === null) return false;
+        if (node.items) return node.items.some(candidate);
+        return walk(node.left) || walk(node.right);
+      };
+      return walk(index.tree);
+    }
+    _proxyOccluded(origin, direction, decorationId) {
+      const proxies = this._sceneIndex().proxies;
+      // Preserve the existing inexpensive path at ordinary production counts.
+      // Dense low-count fixtures did not consistently benefit from indexing.
+      if (proxies.length < SPATIAL_INDEX_MIN_PROXIES)
+        return proxies.some(item => item.owner !== decorationId
+          && rayBox(origin, direction, item.bounds, .999) !== null);
+      const index = this._committedProxyIndex();
+      if (!index) return false;
+      const cached = index.occluders.get(decorationId);
+      // Positive-only temporal coherence: always test the cached bound against
+      // this ray. Resolve preview changes/cancellation by stable owner ID, so
+      // a moved occluder never leaves a stale invisible marker behind.
+      const previous = cached && (this.previews.get(cached.owner) || index.byOwner.get(cached.owner) || cached);
+      if (previous && previous.owner !== decorationId
+        && rayBox(origin, direction, previous.bounds, .999) !== null) return true;
+      let blocker = null;
+      const blocked = this._visitProxyCandidates(origin, direction, .999, item => {
+        if (item.owner === decorationId) return false;
+        blocker = item;
+        return true;
+      });
+      if (blocker) index.occluders.set(decorationId, blocker);
+      else index.occluders.delete(decorationId);
+      return blocked;
+    }
+    _projectionContext(matrices = this.frameMatrices || this.getMatrices(), opacity = null) {
+      const mv = matMul(matrices.view, matrices.model);
+      const scale2 = mv[0] * mv[0] + mv[1] * mv[1] + mv[2] * mv[2];
+      const eye = [0, 1, 2].map(i => -(mv[i * 4] * mv[12] + mv[i * 4 + 1] * mv[13]
+        + mv[i * 4 + 2] * mv[14]) / scale2);
+      return { matrices, eye, opacity: opacity || new Map(this._weightsAt(performance.now())
+        .map(item => [item.mesh, item.opacity])) };
+    }
+    projectDecoration(piece, { selectedHandle = false } = {}) {
+      if (!piece || this.disposed || this.contextLost) return null;
+      const record = this._sceneIndex().byOwner.get(piece.id);
+      if (!record) return this.projectTop(piece.x, piece.y, piece.id, piece.tier);
+      const { instance, center } = record;
+      if (!instance.mesh) return null;
+      const tier = instance.anchorTier, target = this.models.get(this.modelKey())?.meshes[tier];
+      return target && this._projectAttachment(center, instance.normal, target, tier, true, piece.id, selectedHandle);
+    }
+    _projectAttachment(point, normal, top, tier, exposed, decorationId, selectedHandle = false) {
+      const context = this.frameProjection || this._projectionContext();
+      const { matrices: { mvp }, eye, opacity } = context;
+      const facing = normal.reduce((sum, value, i) => sum + value * (eye[i] - point[i]), 0);
+      const [cx, cy, cz, cw] = transformPoint(mvp, point);
+      const alpha = opacity.get(top) || 0;
+      const inFrustum = cw > 0 && Math.abs(cx) <= cw && Math.abs(cy) <= cw && Math.abs(cz) <= cw;
+      const direction = point.map((value, i) => value - eye[i]);
+      let blocked = false;
+      // Avoid any occlusion query for a point already rejected by the lens/face.
+      if (inFrustum && facing > 0 && alpha > .95 && exposed) {
+        const meshes = this.models.get(this.modelKey()).meshes;
+        for (let i = tier + 1; i <= this.selection.tiers && !blocked; i++)
+          blocked = rayBox(eye, direction, meshes[i].bounds, .999) !== null;
+        if (!blocked && decorationId && this.details)
+          blocked = this._proxyOccluded(eye, direction, decorationId);
+      }
+      const anchorVisible = exposed && inFrustum && facing > 0 && alpha > .95 && !blocked;
       return {
-        x: (cx / cw * .5 + .5) * this.input.clientWidth, y: (.5 - cy / cw * .5) * this.input.clientHeight,
-        visible: cw > 0 && Math.abs(cx) <= cw && Math.abs(cy) <= cw && Math.abs(cz) <= cw && facing > 0 && alpha > .95 && !blocked
+        x: (cx / cw * .5 + .5) * this.input.clientWidth,
+        y: (.5 - cy / cw * .5) * this.input.clientHeight,
+        // A selected handle is an explicit UI affordance, NOT a mesh-visibility
+        // test. The default preserves the original conservative anchor policy.
+        visible: selectedHandle ? inFrustum && alpha > .95 : anchorVisible,
+        anchorVisible, inFrustum, occluded: blocked, visibilityApproximate: true
       };
     }
-    snapshot(size = 240, { highResolution = false } = {}) {
+    _syncQueryDetails() {
+      if (this.disposed || this.contextLost) return false;
+      const model = this.models.get(this.modelKey()), top = model?.meshes[this.selection.tiers];
+      if (!top) return false;
+      if (this.details) this._prepareDetails(top, model.meshes.slice(1, this.selection.tiers + 1));
+      return true;
+    }
+    // New integration APIs use CANVAS-local CSS pixels and original cake units.
+    // They never select an object or commit/validate a design action.
+    getCameraProjection() {
+      if (!this._syncQueryDetails()) return null;
+      if (this.cameraBounds) this._updateCameraDetails();
+      const matrices = this.getMatrices();
+      const inverseMVP = inverse(matrices.mvp);
+      if (!inverseMVP) return null;
+      return { ...matrices, inverseMVP, width: this.canvas.clientWidth, height: this.canvas.clientHeight };
+    }
+    projectPoint(point) {
+      if (!Array.isArray(point) || point.length !== 3 || !point.every(Number.isFinite)) return null;
+      const camera = this.getCameraProjection();
+      if (!camera || !(camera.width > 0 && camera.height > 0)) return null;
+      const [x, y, z, w] = transformPoint(camera.mvp, point);
+      if (Math.abs(w) < 1e-10) return null;
+      return { x: (x / w * .5 + .5) * camera.width, y: (.5 - y / w * .5) * camera.height,
+        depth: z / w, visible: w > 0 && Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) <= w };
+    }
+    getPickingRay(x, y) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+      const camera = this.getCameraProjection();
+      if (!camera || !(camera.width > 0 && camera.height > 0)
+        || x < 0 || y < 0 || x > camera.width || y > camera.height) return null;
+      const points = [-1, 1].map(z => {
+        const p = transformPoint(camera.inverseMVP, [x / camera.width * 2 - 1, 1 - y / camera.height * 2, z]);
+        return p.slice(0, 3).map(value => value / p[3]);
+      });
+      const delta = points[1].map((value, i) => value - points[0][i]), length = Math.hypot(...delta);
+      if (!Number.isFinite(length) || length < 1e-10) return null;
+      return { origin: points[0], direction: delta.map(value => value / length), maxDistance: length };
+    }
+    getInstanceTransform(id) {
+      if (!this._syncQueryDetails()) return null;
+      const instance = this._sceneIndex().byOwner.get(id)?.instance;
+      return instance ? { id, matrix: new Float32Array(instance.matrix),
+        bounds: instance.bounds.map(pair => pair.slice()), normal: instance.normal.slice(),
+        point: instance.point.slice(), tier: instance.anchorTier, ready: Boolean(instance.mesh),
+        preview: this.previews.has(id) } : null;
+    }
+    previewDecoration(id, pose) {
+      if (!this._syncQueryDetails() || !pose || typeof pose !== 'object') return false;
+      const original = this._sceneIndex().pieces.get(id);
+      const instance = this._sceneIndex().byOwner.get(id)?.instance;
+      const api = global.CakeDecorationAssets, catalog = global.DecorationCatalog;
+      if (!original || !instance?.mesh || !api || !catalog) return false;
+      for (const key of Object.keys(pose))
+        if (!PREVIEW_FIELDS.has(key) && pose[key] !== original[key]) return false;
+      // Geometry/variant swaps belong to committed asset loading, not a drag.
+      if ((pose.id !== undefined && pose.id !== id) || (pose.type !== undefined && pose.type !== original.type)
+        || (pose.variant !== undefined && pose.variant !== original.variant)) return false;
+      const next = { ...original, ...pose };
+      for (const key of ['x', 'y', 'u', 'v', 'scale', 'rotation', 'tilt', 'tier'])
+        if (next[key] !== undefined && !(key === 'tier' && next[key] === null) && !Number.isFinite(next[key])) return false;
+      if (!(next.scale > 0) || (next.surface !== 'top' && next.surface !== 'side')) return false;
+      const tier = next.tier == null ? this.selection.tiers : next.tier;
+      if (!Number.isInteger(tier) || tier < 1 || tier > this.selection.tiers) return false;
+      const stack = this.models.get(this.modelKey()).meshes;
+      const definition = catalog.get(original.type), variant = catalog.variant(definition, original.variant);
+      const placement = api.attachment(next, variant, stack[tier].surface, stack[1].surface.width,
+        global.DecorationContactData?.[definition.id + '/' + variant.id]);
+      if (!placement || !placement.matrix.every(Number.isFinite)) return false;
+      this.previews.set(id, { ...instance, ...placement, anchorTier: tier });
+      this.previewRevision++;
+      this.sceneIndex = null;
+      this.requestDraw();
+      return true;
+    }
+    clearDecorationPreview(id = null) {
+      const changed = id === null ? this.previews.size > 0 : this.previews.has(id);
+      if (!changed) return false;
+      if (id === null) this.previews.clear(); else this.previews.delete(id);
+      this.previewRevision++;
+      this.sceneIndex = null;
+      this.renderInstances = null;
+      this.requestDraw();
+      return true;
+    }
+    setCameraInteractionEnabled(enabled) {
+      this.cameraInteractionEnabled = Boolean(enabled);
+      if (!this.cameraInteractionEnabled) this._cancelInput();
+    }
+    pickDecoration(x, y) {
+      const hit = this.pick(x, y);
+      return hit?.kind === 'decoration' ? hit : null;
+    }
+    pick(x, y) {
+      const ray = this.getPickingRay(x, y);
+      if (!ray) return null;
+      const scene = this._sceneIndex();
+      let limit = ray.maxDistance, hit = null;
+      const accept = (distance, item, kind, approximate = false) => {
+        if (distance === null || distance >= limit) return;
+        limit = distance;
+        hit = { id: item.owner || null, kind, tier: item.anchorTier || null, distance,
+          point: ray.origin.map((value, axis) => value + ray.direction[axis] * distance), approximate };
+      };
+      const opacity = new Map(this._weightsAt(performance.now()).map(item => [item.mesh, item.opacity]));
+      const surfaces = this.models.get(this.modelKey()).meshes;
+      for (const [mesh, alpha] of opacity) {
+        if (alpha <= .95 || rayBox(ray.origin, ray.direction, mesh.bounds, limit) === null) continue;
+        accept(rayTriangles(ray.origin, ray.direction, mesh.vertices, mesh.indices, 3, limit), mesh, 'cake');
+      }
+      this._visitProxyCandidates(ray.origin, ray.direction, limit, (item, near) => {
+        const tier = item.anchorTier || this.selection.tiers;
+        if (near >= limit || (opacity.get(surfaces[tier]) || 0) <= .95) return false;
+        const data = scene.data.get(item.mesh);
+        if (!data) {
+          // Procedural/message geometry exposes bounds only in the supplied
+          // CakeDetails contract. Preserve its conservative blocker policy.
+          accept(near, item, 'proxy-blocker', true);
+          return false;
+        }
+        const record = scene.byOwner.get(item.owner);
+        const inv = record.inverse || (record.inverse = inverse(item.matrix));
+        if (!inv) return false;
+        const origin = transformPoint(inv, ray.origin).slice(0, 3);
+        // Keep this direction unnormalized: t stays in original cake units.
+        const direction = transformPoint(inv, ray.direction, 0).slice(0, 3);
+        accept(rayTriangles(origin, direction, data.vertices, data.elements, data.stride, limit), item, 'decoration');
+        return false;
+      });
+      return hit;
+    }
+    snapshotDesign(size = 1200, options = {}) {
+      if (this.disposed || this.contextLost || !this.current.length)
+        throw Error('A live 3D preview is needed. Download JSON and retry after the graphics preview recovers.');
+      if (!(this.canvas.clientWidth > 0 && this.canvas.clientHeight > 0))
+        throw Error('Show the 3D preview before exporting its image. Download JSON to keep the exact design.');
+
+      const view = { ...this.view };
+      const bounds = this.cameraBounds, baseline = bounds?.baselineRadius;
+      const now = performance.now() + TRANSITION_MS + 1;
+      try {
+        this._draw(now, true);
+        if (bounds) {
+          this._updateCameraDetails({ constrain: false });
+          bounds.baselineRadius = bounds.visualRadius;
+          this.view.zoom = DEFAULT_VIEW.zoom;
+        } else {
+          this.fitView({ settle: true });
+        }
+        return this.snapshot(size, options);
+      } finally {
+        this.view = view;
+        if (bounds) bounds.baselineRadius = baseline;
+        if (!this.disposed && !this.contextLost) {
+          this._draw(now, true);
+          this._reportZoomLimits();
+        }
+      }
+    }
+    snapshot(size = 240, { highResolution = false, includePreview = false } = {}) {
       if (this.disposed || this.contextLost || !this.current.length)
         throw Error('A live 3D preview is needed for a snapshot.');
       size = clamp(Math.round(Number(size) || 240), 96, highResolution ? 1600 : 512);
       const now = performance.now() + TRANSITION_MS + 1;
+      const previews = !includePreview && this.previews.size ? this.previews : null;
+      if (previews) {
+        this.previews = new Map();
+        this.previewRevision++;
+        this.sceneIndex = null;
+        this.renderInstances = null;
+      }
       try {
         // Re-render at export resolution; enlarging a small PNG would stay blurry.
         if (highResolution)
@@ -983,10 +1687,16 @@
         return canvas.toDataURL('image/png');
       }
       finally {
+        if (previews) {
+          this.previews = previews;
+          this.previewRevision++;
+          this.sceneIndex = null;
+          this.renderInstances = null;
+        }
         if (highResolution) {
           this.snapshotSize = null;
           this._draw(now, true);
-        }
+        } else if (previews) this.requestDraw();
       }
     }
     dispose() {
@@ -1000,6 +1710,8 @@
       this.observer?.disconnect();
       this.sceneObserver?.disconnect();
       this.listeners.forEach(([el, name, fn, options]) => el.removeEventListener(name, fn, options));
+      this.listeners.length = 0;
+      this.frameId = null;
       this._cancelInput();
       const released = new Set();
       for (const model of this.models.values())
@@ -1011,7 +1723,18 @@
           this.gl.deleteBuffer(mesh.index);
         }
       this.details?.dispose();
+      this.details = null;
+      this.previews.clear();
+      this._invalidateScene();
       this.gl.deleteProgram(this.program);
+      this.program = null;
+      this.loc = null;
+      this.cameraBounds = null;
+      this.onFrame = () => {};
+      this.onStatus = () => {};
+      this.onDecorationStatus = null;
+      this.onZoomLimits = null;
+      this.loads.clear();
       this.models.clear();
       this.current = [];
       this.transition = null;

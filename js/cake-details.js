@@ -3,16 +3,122 @@
  * DOM handles are selection aids; the real meshes use the scene's depth buffer. */
 (function(global) {
   'use strict';
+  const messagePaper = '#FFF8F0', messageDark = '#3B2418';
+  const turn = degrees => ((degrees % 360) + 360) % 360;
+  const messagePoint = (frame, point) => frame.origin.map((n, axis) =>
+    n + point.reduce((sum, value, i) => sum + value * frame.axes[i][axis], 0));
+  const messageVector = (frame, vector) => [0, 1, 2].map(axis =>
+    vector.reduce((sum, value, i) => sum + value * frame.axes[i][axis], 0));
+
+  // The optional attachment is an integration interface, not a second Builder
+  // state store. Width/height/support are captured once in reference metres so
+  // changing the target tier does not silently fit/shrink a positioned message.
+  function normalizeMessageAttachment(input) {
+    if (input == null) return null;
+    if (typeof input !== 'object' || Array.isArray(input) || input.version !== 1 || input.surface !== 'top')
+      throw Error('Unsupported message attachment.');
+    const finite = (key, fallback, min, max) => {
+      const value = input[key] == null ? fallback : input[key];
+      if (!Number.isFinite(value) || value < min || value > max)
+        throw Error('Invalid message ' + key + '.');
+      return value;
+    };
+    if (input.tier != null && (!Number.isInteger(input.tier) || input.tier < 1))
+      throw Error('Invalid message tier.');
+    return { version: 1, surface: 'top', tier: input.tier ?? null,
+      x: finite('x', 50, 0, 100), y: finite('y', 50, 0, 100),
+      rotation: turn(finite('rotation', 0, -360000, 360000)), scale: finite('scale', 1, .25, 4),
+      widthM: finite('widthM', NaN, .001, 1), heightM: finite('heightM', NaN, .001, 1),
+      supportM: finite('supportM', 0, 0, 1) };
+  }
+  function messageSurfaces(state, supplied) {
+    return supplied?.length ? supplied : global.CakeGeometry.getStack(state.shape, state.heightProfile).slice(1, state.tiers + 1);
+  }
+  const rawSurface = value => value.surface || value;
+  function createMessageAttachment(state, supplied) {
+    const surfaces = messageSurfaces(state, supplied);
+    if (!surfaces.length) throw Error('A message needs at least one cake tier.');
+    const top = rawSurface(surfaces[surfaces.length - 1]);
+    const layout = global.CakeGeometry.messageLayout(top, top.halfSize, state.messageStyle);
+    const units = rawSurface(surfaces[0]).width / .28;
+    return normalizeMessageAttachment({ version: 1, surface: 'top', tier: null,
+      widthM: layout.width / units, heightM: layout.height / units, supportM: layout.support / units });
+  }
+  function messageGeometry(state, supplied) {
+    if (!state.message) return null;
+    const geometry = global.CakeGeometry, surfaces = messageSurfaces(state, supplied);
+    if (!surfaces.length) return { reason: 'missing-tier' };
+    let attachment;
+    try { attachment = normalizeMessageAttachment(state.messageAttachment); }
+    catch (error) { return { reason: 'invalid-message-attachment', detail: error.message }; }
+    const requestedTier = attachment?.tier || surfaces.length;
+    // Preserve a visible preview and report the missing tier; never rewrite it.
+    const tier = Math.min(requestedTier, surfaces.length), target = surfaces[tier - 1];
+    const surface = rawSurface(target), halfSize = target.halfSize;
+    const legacy = geometry.messageLayout(surface, halfSize, state.messageStyle);
+    const scale = attachment?.scale || 1;
+    const units = (rawSurface(surfaces[0]).width || halfSize[0] * 2) / .28 * scale;
+    const width = attachment ? attachment.widthM * units : legacy.width;
+    const height = attachment ? attachment.heightM * units : legacy.height;
+    const support = attachment ? attachment.supportM * units : legacy.support;
+    const x = attachment?.x ?? 50, z = attachment?.y ?? 50;
+    const local = surface.shape ? geometry.percentToLocal(surface, x, z)
+      : [(x / 50 - 1) * halfSize[0], (z / 50 - 1) * halfSize[1]];
+    const topFrame = surface.shape ? geometry.top(surface, ...local) : null;
+    const angle = (attachment?.rotation || 0) * Math.PI / 180, c = Math.cos(angle), s = Math.sin(angle);
+    const frame = { origin: [local[0], topFrame?.position[1] ?? target.top, local[1]],
+      axes: [[c, 0, -s], [0, 1, 0], [s, 0, c]] };
+    const upright = legacy.upright, offset = .008 * scale, stem = .012 * scale;
+    const points = (upright
+      ? [[-width/2, support, offset], [width/2, support, offset], [width/2, support + height, offset], [-width/2, support + height, offset]]
+      : [[-width/2, offset, height/2], [width/2, offset, height/2], [width/2, offset, -height/2], [-width/2, offset, -height/2]])
+      .map(point => messagePoint(frame, point));
+    const posts = upright ? [
+      [-width*.30, support/2, 0, stem, support, stem],
+      [width*.30, support/2, 0, stem, support, stem],
+      [0, support, 0, width, stem, .014*scale]
+    ] : [];
+    const feet = upright ? [-1, 1].flatMap(sign => [-1, 1].flatMap(dx => [-1, 1].map(dz =>
+      [sign*width*.30 + dx*stem/2, 0, dz*stem/2])))
+      : [[-width/2, 0, -height/2], [-width/2, 0, height/2], [width/2, 0, -height/2], [width/2, 0, height/2]];
+    const contact = feet.map(point => messagePoint(frame, point));
+    // Same oriented-box representation and legacy safety thickness as Phase 1.
+    const bottom = upright ? Math.min(0, support - stem/2) : 0;
+    const highest = Math.max(support + height, support + stem/2);
+    const radii = upright ? [Math.max(width/2, width*.30 + stem/2), (highest - bottom)/2, .017*scale]
+      : [width/2, .017*scale, height/2];
+    const center = messagePoint(frame, upright ? [0, (highest + bottom)/2, offset] : [0, offset, 0]);
+    const extent = [0, 1, 2].map(axis => radii.reduce((sum, r, i) => sum + r*Math.abs(frame.axes[i][axis]), 0));
+    const body = { center, radii, axes: frame.axes, extent };
+    const above = tier < surfaces.length ? rawSurface(surfaces[tier]) : null;
+    const reason = requestedTier > surfaces.length ? 'missing-tier'
+      : surface.shape && (!topFrame || !contact.every(([px,,pz]) => geometry.isTopExposed(surface, above, px, pz))) ? 'surface' : null;
+    // Only direct icing text uses the actual selected-tier pigment. Opaque
+    // plaques have their own background; standing text receives a contrast outline.
+    const backgroundColor = state.tierColors?.[tier - 1] || (tier === surfaces.length ? state.surfaceColor : null) || state.color || null;
+    return { tier, requestedTier, attachment, frame, upright, width, height, support, points: points.flat(),
+      normal: messageVector(frame, upright ? [0, 0, 1] : [0, 1, 0]), posts, contact, body,
+      bounds: center.map((n, i) => [n - extent[i], n + extent[i]]), backgroundColor, reason };
+  }
+
   class CakeDetails {
-    constructor(gl) {
+    constructor(gl, onAssetsChanged) {
       this.gl = gl;
       this.key = '';
       this.decorationKey = '';
       this.meshes = [];
       this.labels = [];
       this.text = null;
+      this.messageStatus = null;
       this.decorationCount = 0;
       this.batch = null;
+      this.instances = [];
+      this.assetRevision = 0;
+      this.assets = global.CakeDecorationAssets ? new global.CakeDecorationAssets.SceneAssets(gl, () => {
+        this.assetRevision++;
+        onAssetsChanged?.();
+      }) : null;
+      this.assetStatus = { loading: [], failed: [] };
     }
     deleteLabel(label) {
       if (!label)
@@ -32,6 +138,7 @@
       this.meshes = [];
       this.labels = [];
       this.text = null;
+      this.messageStatus = null;
     }
     mesh(positions, normals, indices, color) {
       if (this.batch) {
@@ -90,7 +197,7 @@
         }
       this.mesh(positions, normals, indices, color);
     }
-    box(x, y, z, width, height, depth, color) {
+    box(x, y, z, width, height, depth, color, frame = null) {
       const positions = [], normals = [], indices = [];
       const faces = [
         [[1, 0, 0], [1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]],
@@ -107,6 +214,12 @@
           normals.push(...normal);
         }
         indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+      }
+      if (frame) {
+        for (let i = 0; i < positions.length; i += 3) {
+          positions.splice(i, 3, ...messagePoint(frame, positions.slice(i, i + 3)));
+          normals.splice(i, 3, ...messageVector(frame, normals.slice(i, i + 3)));
+        }
       }
       this.mesh(positions, normals, indices, color);
     }
@@ -138,18 +251,57 @@
       }
       this.mesh(positions, normals, indices, color);
     }
-    flower(x, y, z) {
-      const leaf = [.40, .53, .36];
-      this.ellipsoid(x - .12, y + .025, z + .04, .14, .018, .045, leaf, -.3);
-      this.ellipsoid(x + .10, y + .025, z + .06, .13, .018, .043, leaf, .7);
-      for (let ring = 0; ring < 2; ring++) {
-        const count = ring ? 6 : 8, radius = ring ? .045 : .105;
-        for (let i = 0; i < count; i++) {
-          const angle = i / count * Math.PI * 2 + ring * .4;
-          this.ellipsoid(x + Math.cos(angle) * radius, y + .04 + ring * .035, z + Math.sin(angle) * radius, ring ? .07 : .105, .025, ring ? .042 : .06, ring ? [.96, .79, .75] : [.94, .73, .69], angle);
+    // Closed, cupped petal shells retain depth/culling during underside inspection.
+    petal(x, y, z, angle, length, width, lift, color) {
+      const p = [], n = [], ix = [], rows = 7, columns = 8;
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const point = (u, v, side) => {
+        const breadth = Math.sin(Math.PI * (.04 + .92 * u)) * width;
+        const along = u * length;
+        const across = v * breadth;
+        const height = lift * u * u + .022 * v * v * Math.sin(Math.PI * u)
+          + .003 * Math.sin(u * Math.PI * 3 + v * 2) + side * .002;
+        return [x + c * along - s * across, y + height, z + s * along + c * across];
+      };
+      for (const side of [1, -1]) {
+        const base = p.length / 3;
+        for (let r = 0; r <= rows; r++) for (let col = 0; col <= columns; col++) {
+          const u = r / rows, v = col / columns * 2 - 1;
+          const pos = point(u, v, side), du = point(u + .001, v, side), dv = point(u, v + .001, side);
+          const a = du.map((q, i) => q - pos[i]), b = dv.map((q, i) => q - pos[i]);
+          const normal = [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+          const scale = -side / (Math.hypot(...normal) || 1);
+          p.push(...pos); n.push(...normal.map(value => value * scale));
+          if (r < rows && col < columns) {
+            const i = base + r * (columns + 1) + col;
+            const triangles = [i, i+columns+1, i+1, i+1, i+columns+1, i+columns+2];
+            ix.push(...(side === -1 ? triangles : [triangles[0],triangles[2],triangles[1],triangles[3],triangles[5],triangles[4]]));
+          }
         }
       }
-      this.ellipsoid(x, y + .095, z, .035, .025, .035, [.86, .65, .32]);
+      const count = (rows+1)*(columns+1);
+      const edge = [];
+      for(let j=0;j<=columns;j++) edge.push(j);
+      for(let r=1;r<=rows;r++) edge.push(r*(columns+1)+columns);
+      for(let j=columns-1;j>=0;j--) edge.push(rows*(columns+1)+j);
+      for(let r=rows-1;r>0;r--) edge.push(r*(columns+1));
+      for(let j=0;j<edge.length;j++) {const a=edge[j], b=edge[(j+1)%edge.length];ix.push(a,b,a+count,b,b+count,a+count);}
+      this.mesh(p, n, ix, color);
+    }
+    flower(x, y, z) {
+      const leaf = [.40, .53, .36];
+      this.ellipsoid(x - .12, y + .018, z + .04, .14, .012, .038, leaf, -.3);
+      this.ellipsoid(x + .10, y + .018, z + .06, .13, .012, .036, leaf, .7);
+      for (let ring = 0; ring < 3; ring++) {
+        const count = [9,7,5][ring], radius = [.015,.012,.006][ring];
+        for (let i = 0; i < count; i++) {
+          const a = i / count * Math.PI * 2 + ring * .47;
+          this.petal(x + Math.cos(a)*radius, y + .022 + ring*.019, z + Math.sin(a)*radius,
+            a, [.18,.125,.075][ring], [.065,.049,.032][ring], [.045,.06,.065][ring],
+            [[.91,.64,.62],[.96,.75,.70],[.96,.75,.70]][ring]);
+        }
+      }
+      this.ellipsoid(x, y + .085, z, .023, .018, .023, [.86, .65, .32]);
     }
     lathe(x,y,z,profile,color) {
       const positions=[],normals=[],indices=[],columns=24;
@@ -223,10 +375,27 @@
         this.box(x, y + .21, z, .44, .15, .025, cream);
       }
     }
+    async waitForAssets(pieces) {
+      if (!this.assets)
+        return;
+      const catalog = global.DecorationCatalog;
+      const variants = new Set();
+      for (const piece of pieces) {
+        const definition = catalog.get(piece.type);
+        if (definition)
+          variants.add(catalog.variant(definition, piece.variant));
+      }
+      const loaded = await Promise.all([...variants].map(variant => this.assets.request(variant).promise));
+      if (this.assets.disposed || loaded.some(mesh => !mesh))
+        throw Error('Some decorations could not load. Retry the decoration preview before downloading.');
+      for (const variant of variants)
+        if (!this.assets.gpu(variant))
+          throw Error('Some decorations could not draw. Retry the decoration preview before downloading.');
+    }
     update(state, top, options, surfaces = [top]) {
-      const shape = surfaces.map(surface => [surface.top, ...surface.halfSize]);
+      const shape = surfaces.map(surface => [surface.square, surface.top, ...surface.halfSize]);
       const decorationKey = JSON.stringify([state.decorations, shape, options]);
-      const key = JSON.stringify([decorationKey, state.message, state.messageStyle, state.messageLettering, state.messageColor, state.surfaceColor]);
+      const key = JSON.stringify([decorationKey, this.assetRevision, state.message, state.messageStyle, state.messageLettering, state.messageColor, state.surfaceColor, state.messageAttachment, state.tierColors, state.color]);
       if (key === this.key)
         return;
       const sameDecorations = decorationKey === this.decorationKey;
@@ -237,13 +406,44 @@
       this.labels = keepLabels;
       this.key = key;
       this.decorationKey = decorationKey;
-      for (const piece of sameDecorations ? [] : state.decorations || []) {
+      this.instances = [];
+      this.assetStatus = { loading: [], failed: [] };
+      for (const piece of state.decorations || []) {
+        const tier = Math.min(surfaces.length, Math.max(1, piece.tier || surfaces.length));
+        const surface = surfaces[tier - 1] || top;
+        const catalog = global.DecorationCatalog;
+        const definition = catalog?.get(piece.type);
+        if (definition && this.assets && surface.surface) {
+          const api = global.CakeDecorationAssets;
+          const variant = catalog.variant(definition, piece.variant);
+          const record = this.assets.request(variant);
+          const mesh = this.assets.gpu(variant);
+          const pose = piece.variant ? piece
+            : api.normalize(piece, definition, piece.tier, surface.surface, surfaces[tier]?.surface);
+          const supports = global.DecorationContactData?.[definition.id + '/' + variant.id];
+          const placement = api.attachment(pose, variant, surface.surface, surfaces[0].surface.width, supports);
+          if (placement) this.instances.push({ ...placement, mesh, owner: piece.id, anchorTier: tier,
+            tint: piece.tint ? api.colorLinear(piece.tint) : null, defaultTint: variant.defaultTintLinear });
+          if (!mesh) {
+            const names = record.error ? this.assetStatus.failed : this.assetStatus.loading;
+            if (!names.includes(definition.name)) names.push(definition.name);
+          }
+          continue;
+        }
+        if (sameDecorations)
+          continue;
         const option = options.find(item => item.type === piece.type);
         if (!option)
           continue;
-        const tier = Math.min(surfaces.length, Math.max(1, piece.tier || surfaces.length));
-        const surface = surfaces[tier - 1] || top;
-        const x = (piece.x / 50 - 1) * surface.halfSize[0], z = (piece.y / 50 - 1) * surface.halfSize[1], y = surface.top + .008;
+        const geometry = global.CakeGeometry;
+        const [localX, localZ] = surface.surface ? geometry.percentToLocal(surface.surface, piece.x, piece.y)
+          : [(piece.x / 50 - 1) * surface.halfSize[0], (piece.y / 50 - 1) * surface.halfSize[1]];
+        const anchor = surface.surface ? geometry.top(surface.surface, localX, localZ)?.position
+          : [localX, surface.top, localZ];
+        if (!anchor)
+          continue;
+        const [x, elevation, z] = anchor;
+        const y = elevation + .008;
         this.batch = new Map();
         this.addPiece(option.kind, x, y, z);
         const groups = [...this.batch.values()];
@@ -265,7 +465,7 @@
       }
       this.decorationCount = this.meshes.length;
       if (state.message)
-        this.makeMessage(state, top);
+        this.makeMessage(state, top, surfaces);
     }
     makeLabel(message, points, normal, appearance = {}) {
       const gl = this.gl, canvas = document.createElement('canvas');
@@ -275,7 +475,7 @@
       if (!context)
         return null;
       const transparent=appearance.transparent===true;
-      if(!transparent){context.fillStyle='#FFF8F0';context.fillRect(0,0,768,240);}
+      if(!transparent){context.fillStyle=messagePaper;context.fillRect(0,0,768,240);}
       else context.clearRect(0,0,768,240);
       context.fillStyle=appearance.color || '#3B2418';
       context.textAlign='center';context.textBaseline='middle';
@@ -291,7 +491,16 @@
       }
       while(lines.some(line=>context.measureText(line).width>710) && size>24){size--;context.font=`600 ${size}px ${family}`;}
       if(transparent){context.shadowColor='rgba(59,36,24,.28)';context.shadowBlur=2;context.shadowOffsetY=2;}
-      lines.forEach((line,index)=>context.fillText(line,384,lines.length===1?120:75+index*90,710));
+      if (appearance.outline) {
+        context.strokeStyle = [messagePaper, '#FFFFFF'].includes(appearance.color) ? messageDark : messagePaper;
+        context.lineWidth = 6;
+        context.lineJoin = 'round';
+      }
+      lines.forEach((line, index) => {
+        const baseline = lines.length === 1 ? 120 : 75 + index * 90;
+        if (appearance.outline) context.strokeText?.(line, 384, baseline, 710);
+        context.fillText(line, 384, baseline, 710);
+      });
       const mesh = this.mesh(points, [...normal, ...normal, ...normal, ...normal], [0, 1, 2, 0, 2, 3], [1, .973, .94]);
       this.meshes.pop();
       const texture = gl.createTexture();
@@ -311,36 +520,45 @@
       return { mesh, texture };
     }
     messageInk(state, upright) {
-      const hex=normal=>/^#[0-9a-f]{6}$/i.test(normal || '')?normal:'#F6E1DC';
-      const luminance=value=>{
-        const channels=[1,3,5].map(i=>parseInt(hex(value).slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
-        return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;
+      const hex = value => /^#[0-9a-f]{6}$/i.test(value || '') ? value
+        : /^#[0-9a-f]{3}$/i.test(value || '') ? '#' + [...value.slice(1)].map(c => c + c).join('') : '#F6E1DC';
+      const luminance = value => {
+        const channels = [1, 3, 5].map(i => parseInt(hex(value).slice(i, i + 2), 16) / 255)
+          .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+        return channels[0]*.2126 + channels[1]*.7152 + channels[2]*.0722;
       };
-      const background=luminance(upright?'#FFF8F0':state.surfaceColor);
-      const dark='#3B2418',light='#FFF8F0';
-      const ratio=value=>{const foreground=luminance(value);return (Math.max(background,foreground)+.05)/(Math.min(background,foreground)+.05);};
-      const requested=state.messageColor==='ivory'?light:state.messageColor==='chocolate'?dark:null;
-      return requested && ratio(requested)>=4.5?requested:ratio(dark)>=ratio(light)?dark:light;
+      const requested = state.messageColor === 'ivory' ? messagePaper : state.messageColor === 'chocolate' ? messageDark : null;
+      // A transparent standing label has no single camera-independent backdrop.
+      // Pair its requested ink with the opposite outline in makeLabel instead.
+      if (upright) return requested || messageDark;
+      const background = luminance(state.messageStyle === 'piped' ? state.surfaceColor : messagePaper);
+      const ratio = value => {
+        const foreground = luminance(value);
+        return (Math.max(background, foreground) + .05) / (Math.min(background, foreground) + .05);
+      };
+      if (requested && ratio(requested) >= 4.5) return requested;
+      const themed = ratio(messageDark) >= ratio(messagePaper) ? messageDark : messagePaper;
+      // Mid-tone icing can have insufficient contrast with BOTH themed inks.
+      return ratio(themed) >= 4.5 ? themed : ratio('#000000') >= ratio('#FFFFFF') ? '#000000' : '#FFFFFF';
     }
-    makeMessage(state, top) {
-      const y=top.top,upright=state.messageStyle==='topper';
-      const transparent=state.messageStyle==='piped'||upright;
-      // Fit the lettering to the real top tier, including the small fifth tier.
-      const width=Math.min(1.04,Math.min(...top.halfSize)*1.5);
-      const half=width/2,height=width*(upright?.25:.32);
-      if(upright){
-        const support=width*.055;
-        this.box(-width*.30,y+support/2,0,.012,support,.012,[.70,.53,.32]);
-        this.box(width*.30,y+support/2,0,.012,support,.012,[.70,.53,.32]);
-        this.box(0,y+support,0,width,.012,.014,[.70,.53,.32]);
-      }
-      const bottom=y+width*.055;
-      const points=upright
-        ? [-half,bottom,.008,half,bottom,.008,half,bottom+height,.008,-half,bottom+height,.008]
-        : [-half,y+.008,height/2,half,y+.008,height/2,half,y+.008,-height/2,-half,y+.008,-height/2];
-      this.text=this.makeLabel(state.message,points,upright?[0,0,1]:[0,1,0],{
-        transparent,lettering:state.messageLettering,color:this.messageInk(state,upright)
+    makeMessage(state, top, surfaces = [top]) {
+      const layout = messageGeometry(state, surfaces);
+      this.messageStatus = layout?.reason || null;
+      if (!layout?.points) return;
+      const first = this.meshes.length;
+      for (const post of layout.posts)
+        this.box(...post, [.70, .53, .32], layout.frame);
+      for (const mesh of this.meshes.slice(first)) mesh.anchorTier = layout.tier;
+      this.text = this.makeLabel(state.message, layout.points, layout.normal, {
+        transparent: state.messageStyle === 'piped' || layout.upright,
+        lettering: state.messageLettering,
+        color: this.messageInk({ ...state, surfaceColor: layout.backgroundColor }, layout.upright),
+        outline: layout.upright || (state.messageStyle === 'piped' && !layout.backgroundColor)
       });
+      if (this.text) {
+        this.text.tier = layout.tier;
+        this.text.mesh.anchorTier = layout.tier;
+      }
     }
     prepareTextProgram() {
       if (this.program)
@@ -405,6 +623,7 @@
       }
     }
     dispose() {
+      this.assets?.dispose();
       this.clear();
       if (this.program)
         this.gl.deleteProgram(this.program);
@@ -412,5 +631,6 @@
         this.gl.deleteBuffer(this.uv);
     }
   }
+  Object.assign(CakeDetails, { normalizeMessageAttachment, createMessageAttachment, messageGeometry });
   global.CakeDetails = CakeDetails;
 })(window);

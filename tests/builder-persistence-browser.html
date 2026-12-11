@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CCL persistence browser acceptance</title></head>
+<body>
+<h1>CCL persistence browser acceptance</h1>
+<p>Development only. Serve over HTTP and use a clean local browser profile, not real customer data.
+The checks replace and restore the embedded test design and create/delete one named test save.
+Counts above 20 test serialization only, never production rendering or placement.</p>
+<p><button id="run" type="button" disabled>Run browser checks</button>
+<button id="download-public" type="button" disabled>Check public JSON download</button></p>
+<pre id="results">Loading the actual Builder with the reviewed integration hooks...</pre>
+<iframe id="builder" src="../builder.html" title="Actual Builder under test" width="1200" height="800"></iframe>
+<script src="builder-persistence-browser.js"></script>
+</body>
+</html>

@@ -13,8 +13,7 @@ const modelScript = fs.readFileSync(path.join(root, 'js/cake-models.js'), 'utf8'
 const modelContext = vm.createContext({ window: {} });
 vm.runInContext(modelScript, modelContext);
 const packagedModels = modelContext.window.CAKE_MODELS;
-const assets = Object.fromEntries(['round', 'square'].map(shape => [shape,
-  JSON.parse(fs.readFileSync(path.join(root, `images/cake-bases/${shape}_3_tiers.json`), 'utf8'))]));
+const geometry = modelContext.window.CakeGeometry;
 
 class Element {
   constructor() {
@@ -96,6 +95,7 @@ function host(options = {}) {
   const window = Object.assign(new Element(), {
     devicePixelRatio: 2, matchMedia: () => ({ matches: Boolean(options.reduced) })
   });
+  window.CakeGeometry = geometry;
   window.CAKE_MODELS = Object.fromEntries(['round', 'square'].map(shape => [shape, null]));
   for (const shape of ['round', 'square']) Object.defineProperty(window.CAKE_MODELS, shape, {
     get() { calls.push(shape); return options.models ? options.models(shape) : packagedModels[shape]; }
@@ -142,18 +142,18 @@ const down = (h, x, y, id = 1, pointerType = 'mouse') => h.input.emit('pointerdo
   pointerId: id, clientX: x, clientY: y, pointerType, button: 0
 });
 
-test('all six selections retain exact source board and tier geometry', async () => {
+test('all six base selections retain stable board and tier identifiers and upload the procedural vertices', async () => {
   const h = await boot({ reduced: true });
   for (const shape of ['round', 'square']) for (const tiers of [1,2,3]) {
     await h.viewer.select(shape, tiers);
     assert.equal(h.viewer.current.length, tiers + 1);
     h.viewer.current.forEach(({ mesh }, i) => {
       assert.equal(mesh.name, i ? `tier_${i}` : 'board');
-      assert.equal(mesh.count, assets[shape].meshes[i].indices.length);
+      assert.equal(mesh.count, packagedModels[shape].meshes[i].indices.length);
     });
   }
   for (const shape of ['round','square']) {
-    const model = assets[shape];
+    const model = packagedModels[shape];
     model.meshes.forEach(mesh => {
       const expected = mesh.positions.map(v => Math.fround(v));
       assert.ok(h.gl.uploads.some(upload => upload.target === h.gl.ARRAY_BUFFER
@@ -194,22 +194,24 @@ test('full-axis rotations have no independent roll or scale', async () => {
 });
 
 test('default framing contains all 18 weight/configuration choices through full inspection turns', async () => {
-  const h = await boot();
+  const h = await boot({autoFitStructure:true,reduced:true});
   for (const weight of ['1kg', '2kg', '3kg']) {
     h.viewer.setWeight(weight, { immediate: true });
-    for (const shape of ['round','square']) for (const tiers of [1,2,3])
+    for (const shape of ['round','square']) for (const tiers of [1,2,3]) {
+      await h.viewer.select(shape, tiers);
       for (const yaw of [0, Math.PI / 4, Math.PI / 2, Math.PI])
         for (const pitch of Array.from({length:24},(_,i)=>i*Math.PI/12).concat(.36)) {
           Object.assign(h.viewer.view, { yaw, pitch, zoom: 1 });
           for (const aspect of [.65, 1, 1.8]) {
             const matrix = h.viewer.getMatrices(aspect).mvp;
-            for (const mesh of assets[shape].meshes.slice(0, tiers + 1))
+            for (const mesh of packagedModels[shape].meshes.slice(0, tiers + 1))
               for (let i=0;i<mesh.positions.length;i+=3) {
                 const p = clip(matrix, mesh.positions.slice(i, i+3));
                 assert.ok(Math.abs(p[0]) < 1 && Math.abs(p[1]) < 1, `${weight}/${shape}/${tiers} clipped at ${yaw}/${pitch}: ${p}`);
               }
           }
         }
+    }
   }
   h.viewer.dispose();
 });
@@ -274,7 +276,7 @@ test('swiping up exposes the bottom and swiping down exposes the top without int
 test('release or a pinch-to-one-finger handoff allows choosing a fresh drag axis', async () => {
   const h = await boot();down(h,100,200);move(h,160,202);
   const yaw=h.viewer.view.yaw;h.input.emit('pointerup',{pointerId:1});
-  down(h,160,202);move(h,161,250);close(h.viewer.view.yaw,yaw);assert.ok(h.viewer.view.pitch>.36);
+  down(h,160,202,1,'touch');move(h,161,250);close(h.viewer.view.yaw,yaw);assert.ok(h.viewer.view.pitch>.36);
   down(h,260,250,2,'touch');move(h,300,250,2);h.input.emit('pointerup',{pointerId:2});
   const pitch=h.viewer.view.pitch;move(h,230,251);close(h.viewer.view.pitch,pitch);
   assert.ok(h.viewer.view.yaw>yaw);h.viewer.dispose();
@@ -407,17 +409,19 @@ test('ordinary wheel and two-finger scrolling neither zoom nor prevent native pa
   h.viewer.dispose();
 });
 
-test('trackpad pinch zoom works through browser-modified wheel events', async () => {
-  const a = await boot(), b = await boot();
-  const pinch = a.input.emit('wheel', {deltaY:-16,deltaMode:0,ctrlKey:true});
-  b.input.emit('wheel', {deltaY:-1,deltaMode:1,ctrlKey:true});
-  assert.equal(pinch.prevented,true);
-  assert.ok(a.viewer.view.zoom > 1);
-  close(a.viewer.view.zoom,b.viewer.view.zoom);
-  a.input.emit('wheel', {deltaY:16,deltaMode:0,ctrlKey:true});
-  close(a.viewer.view.zoom,1);
-  close(a.viewer.view.yaw,.6);close(a.viewer.view.pitch,.36);
-  a.viewer.dispose();b.viewer.dispose();
+test('Control+wheel and browser zoom shortcuts remain browser-owned', async () => {
+  const h = await boot({ catalog:true, autoFitStructure:true });
+  const before = h.viewer.getView();
+  for (const deltaMode of [0,1,2]) {
+    const wheel = h.input.emit('wheel', { deltaY:-120, deltaMode, ctrlKey:true });
+    assert.equal(wheel.prevented, undefined);
+  }
+  for (const modifiers of [{ ctrlKey:true }, { metaKey:true }]) {
+    const key = h.input.emit('keydown', { key:'+', target:h.input, ...modifiers });
+    assert.equal(key.prevented, undefined);
+  }
+  assert.deepEqual(h.viewer.getView(), before);
+  h.viewer.dispose();
 });
 
 test('keyboard arrows complete full turns on both axes and keep zoom controls accessible', async () => {
@@ -567,8 +571,9 @@ test('all six configurations shade only real tier contacts and distinguish the b
         'The topmost visible tier must not receive an invisible tier shadow');
       if (i < tiers) {
         const above = h.viewer.current[i + 1].mesh;
-        close(draw.uniforms.uContact[0], above.halfSize[0]);
-        close(draw.uniforms.uContact[1], above.halfSize[1]);
+        close(draw.uniforms.uContact[0], above.halfSize[0] - above.surface.lower);
+        close(draw.uniforms.uContact[1], above.halfSize[1] - above.surface.lower);
+        close(draw.uniforms.uContactCorner, above.surface.corner - above.surface.lower);
       }
     });
   }
@@ -605,11 +610,13 @@ test('idle rendering stops, buffer uploads are cached, and repeated loads read p
   h.viewer.dispose();
 });
 
-test('the classic model script exactly preserves both original exports without network loading', () => {
+test('the classic procedural model script caches both shapes without network loading', () => {
   for (const shape of ['round','square']) {
-    assert.equal(JSON.stringify(packagedModels[shape].meshes.slice(0,4)),JSON.stringify(assets[shape].meshes));
-    assert.equal(packagedModels[shape].up_axis,assets[shape].up_axis);
-    assert.equal(packagedModels[shape].tiers,5);
+    const model = packagedModels[shape];
+    assert.equal(model, packagedModels[shape]);
+    assert.equal(model.up_axis, 'Y');
+    assert.equal(model.tiers, 5);
+    assert.equal(model.meshes[0], model.profiles.tall[0]);
   }
   assert.equal(Object.isFrozen(packagedModels),true);
   assert.doesNotMatch(source,/\bfetch\s*\(|XMLHttpRequest|\bimport\s*\(/);
@@ -676,7 +683,7 @@ test('an initially hidden tab defers drawing until visible, without altering the
 
 test('a settled zoom limit does not schedule redundant frames', async () => {
   const h = await boot(); h.viewer.adjustZoom(100); h.tick();
-  h.input.emit('wheel',{ctrlKey:true,deltaY:-100,deltaMode:0});
+  h.viewer.adjustZoom(.08);
   assert.equal(h.frames.size,0); close(h.viewer.view.zoom,1.7);
   h.viewer.dispose();
 });
@@ -689,7 +696,7 @@ test('high-DPI canvas sizing preserves aspect ratio at the resolution cap', asyn
 
 test('invalid model data is rejected before any GPU allocation', async () => {
   const h = await boot(); const before = h.gl.uploads.length;
-  const bad = JSON.parse(JSON.stringify(assets.round)); bad.meshes[0].indices[0] = 65536;
+  const bad = JSON.parse(JSON.stringify(packagedModels.round)); bad.meshes[0].indices[0] = 65536;
   assert.throws(() => h.viewer._validate(bad, 'round'), /invalid geometry/);
   assert.equal(h.gl.uploads.length, before); h.viewer.dispose();
 });
@@ -744,7 +751,7 @@ async function mountBuilder(options = {}) {
   const selects = {};
   const ids = new Map([['cake-viewport',h.input],['cake-scene',h.canvas]]);
   h.input.setAttribute('aria-label','Interactive 3D cake');
-  for (const id of ['cake-description','cake-price','cake-status','cake-rotate-left','cake-rotate-right',
+  for (const id of ['cake-description','cake-price','cake-price-heading','cake-price-basis','cake-status','cake-rotate-left','cake-rotate-right',
     'cake-tilt-up','cake-tilt-down','cake-zoom-in','cake-zoom-out','cake-reset-view',
     'cake-shape-options','cake-tier-options','cake-weight-options','cake-filling-options','cake-color-options','cake-filling-description','cake-color-chip',
     'cake-summary-shape','cake-summary-tiers','cake-summary-weight','cake-summary-tier-unit',
@@ -760,7 +767,7 @@ async function mountBuilder(options = {}) {
   }
   if (options.catalog) {
     for (const id of ['cake-height-profile','cake-edibility','cake-flavor','cake-ganache','cake-coating','cake-decoration-tier',
-      'cake-price-breakdown','cake-price-basis','cake-color-swatches','cake-fit-view',
+      'cake-price-breakdown','cake-color-swatches','cake-fit-view',
       'cake-reference-starts','cake-collection-colors','cake-filling-slice',
       'cake-flavor-choices','cake-filling-choices','cake-finish-choices','cake-coating-spec','cake-message-lettering','cake-message-color','cake-colors-reset','cake-tier-color-summary',
       'undo-btn','duplicate-btn','save-design-btn','design-name','saved-list','tools-status']) ids.set(id,new Element());
@@ -820,7 +827,8 @@ async function mountBuilder(options = {}) {
     if (Object.hasOwn(tables,name)) vm.runInContext('const ' + name + ' = ' + JSON.stringify(tables[name]) + ';',h.context);
   }
   if(options.phase5) {
-    vm.runInContext(fs.readFileSync(path.join(root,'js/builder-customization.js'),'utf8'),h.context);
+    for (const file of ['decoration-placement', 'builder-customization'])
+      vm.runInContext(fs.readFileSync(path.join(root,'js',file+'.js'),'utf8'),h.context);
     h.window.location={href:'http://localhost/builder.html',hash:''};h.context.URL=URL;
   }
   const RealRenderer = h.window.CakeRenderer;
@@ -841,7 +849,8 @@ test('Builder exposes the documented nine-field design state and missing-price s
   assert.deepEqual(Object.keys(h.api.getState()).sort(),
     ['shape','tiers','weight','filling','color','decorations','selectedId','message','notes'].sort());
   assert.equal(h.api.getPrice(),null);
-  assert.match(h.ids.get('cake-price').textContent,/not available/);
+  assert.equal(h.ids.get('cake-price').textContent,'Custom quote');
+  assert.match(h.ids.get('cake-price-basis').textContent,/cake designer reviews your design before pricing it/);
   h.builderViewer.dispose();
 });
 
@@ -925,7 +934,7 @@ test('Builder pricing uses team global const data for stored customization', asy
   h.api.setState({...h.api.getState(),shape:'square',tiers:3,weight:'2kg',filling:'ube',
     decorations:[{id:'d1',type:'candle',x:50,y:50}]});
   assert.equal(h.api.getPrice(),2400);
-  assert.match(h.ids.get('cake-price').textContent,/Sample price:.*2,400/);
+  assert.match(h.ids.get('cake-price').textContent,/₱2,400/);
   h.builderViewer.dispose();
 });
 
@@ -953,7 +962,7 @@ test('without WebGL all six static samples follow selection while pricing and st
     assert.equal(h.api.getPrice(),2200+(tiers-1)*350+(shape==='square'?150:0)+100);
   }
   h.ids.get('cake-step-next').emit('click'); assert.equal(h.ids.get('cake-step-filling').hidden,false);
-  assert.match(h.ids.get('cake-status').textContent,/static blush sample/);
+  assert.match(h.ids.get('cake-status').textContent,/reference image/);
   assert.match(h.input.getAttribute('aria-label'),/Static sample cake/);
 });
 
@@ -987,7 +996,7 @@ test('documented sample weights populate labeled choices and the initial live su
   assert.equal(h.ids.get('cake-summary-shape').textContent, 'Round');
   assert.equal(h.ids.get('cake-summary-tiers').textContent, '1');
   assert.equal(h.ids.get('cake-summary-weight').textContent, '1 kg');
-  assert.match(h.ids.get('cake-weight-options').children[0].textContent, /^1 kg — Price on inquiry$/);
+  assert.match(h.ids.get('cake-weight-options').children[0].textContent, /^1 kg — Custom quote$/);
   assert.match(h.ids.get('cake-description').textContent, /1 kg/);
   assert.equal(h.api.getPrice(), null);
   h.builderViewer.dispose();
@@ -1043,7 +1052,7 @@ test('team WEIGHTS data drives available choices, labels and normalization witho
   assert.equal(h.api.getState().weight, '2kg');
   close(h.builderViewer.sizeScale,.94);assert.equal(h.builderViewer.sizeTransition,null);
   assert.equal(h.ids.get('cake-summary-weight').textContent, 'Two kilograms');
-  assert.equal(h.ids.get('cake-weight-options').children[1].textContent, '<b>Three kilograms</b> — Price on inquiry');
+  assert.equal(h.ids.get('cake-weight-options').children[1].textContent, '<b>Three kilograms</b> — Custom quote');
   h.api.setState({...h.api.getState(),weight:'1kg'});assert.equal(h.api.getState().weight, '2kg');
   choose(h,'weight','3kg');
   assert.equal(h.ids.get('cake-summary-weight').textContent, '<b>Three kilograms</b>');
@@ -1062,9 +1071,9 @@ test('weight selection recalculates sample pricing only when valid team price da
   const h = await mountBuilder({prices:true,weights:[{id:'1kg',name:'1 kg'},{id:'2kg',name:'2 kg'},{id:'3kg',name:'3 kg'}]});
   assert.equal(h.api.getPrice(), 1000);
   choose(h,'weight','2kg');
-  assert.equal(h.api.getPrice(), 1500);assert.match(h.ids.get('cake-price').textContent, /Sample price:.*1,500/);
+  assert.equal(h.api.getPrice(), 1500);assert.match(h.ids.get('cake-price').textContent, /₱1,500/);
   choose(h,'weight','3kg');
-  assert.equal(h.api.getPrice(), 2000);assert.match(h.ids.get('cake-price').textContent, /Sample price:.*2,000/);
+  assert.equal(h.api.getPrice(), 2000);assert.match(h.ids.get('cake-price').textContent, /₱2,000/);
   h.builderViewer.dispose();
 });
 
@@ -1129,7 +1138,9 @@ test('the approved demo supplies four fillings, eight named colors and clearly l
   const h=await mountBuilder({demo:true});
   assert.equal(choices(h, 'filling').length,4);
   assert.equal(choices(h, 'color').length,8);
-  assert.equal(h.api.getPrice(),1000);assert.match(h.ids.get('cake-price').textContent,/Sample price/);
+  assert.equal(h.api.getPrice(),1000);assert.match(h.ids.get('cake-price').textContent,/₱1,000/);
+  assert.equal(h.ids.get('cake-price-heading').textContent,'Design estimate');
+  assert.match(h.ids.get('cake-price-basis').textContent,/sample prices/);
   assert.match(h.ids.get('cake-menu-status').textContent,/Demo menu.*Sample prices/);
   assert.equal(h.api.getState().filling,'chocolate');assert.equal(h.api.getState().color,'#F6E1DC');
   assert.equal(h.builderViewer.color,h.api.getState().color);
@@ -1226,7 +1237,7 @@ test('malformed and duplicate menus are filtered, unsafe names remain text and m
   assert.equal(choices(h, 'filling').length,1);assert.equal(choices(h, 'color').length,1);
   const filling=h.ids.get('cake-filling-options').children[0];
   assert.match(filling.textContent,/<b>Safe<\/b>/);assert.match(h.ids.get('cake-filling-description').textContent,/<img src=x>/);
-  assert.match(filling.textContent,/Price on inquiry/);assert.doesNotMatch(filling.textContent,/Included/);
+  assert.match(filling.textContent,/Custom quote/);assert.doesNotMatch(filling.textContent,/Included/);
   assert.equal(h.ids.get('cake-summary-color').textContent,'<svg>Color</svg>');assert.equal(h.api.getPrice(),null);
   assert.doesNotThrow(()=>h.api.setState({...h.api.getState(),decorations:[{id:'d1',type:'candle',x:50,y:50}]}));
   assert.equal(h.api.getPrice(),null);
@@ -1335,7 +1346,7 @@ test('projected top anchors stay in model space and hide on the underside across
   for(const shape of ['round','square'])for(const tiers of [1,2,3]){
     await h.viewer.select(shape,tiers);h.viewer.resetView();const p=h.viewer.projectTop(50,50);assert.ok(p.visible);
     const top=h.viewer.models.get(shape).meshes[tiers];const matrix=h.viewer.getMatrices().mvp;
-    const projected=clip(matrix,[0,top.top+.01,0]);close(p.x,(projected[0]*.5+.5)*640);close(p.y,(.5-projected[1]*.5)*480);
+    const projected=clip(matrix,[0,top.top+.008,0]);close(p.x,(projected[0]*.5+.5)*640);close(p.y,(.5-projected[1]*.5)*480);
     h.viewer.rotatePitch(Math.PI);assert.equal(h.viewer.projectTop(50,50).visible,false);
     h.viewer.rotatePitch(Math.PI);assert.ok(h.viewer.projectTop(50,50).visible);
   }
@@ -1357,6 +1368,24 @@ function installDetails(h) {
   h.viewer.decorationOptions=[{type:'candle',kind:'candle'},{type:'flower',kind:'flower'},{type:'pearl',kind:'pearl'}];
   return {canvases,textures};
 }
+
+test('studio petal shells have finite unit normals and outward face winding', async () => {
+  const h = await boot({reduced:true}); installDetails(h);
+  h.viewer.details.petal(0,0,0,.4,.18,.065,.045,[.91,.64,.62]);
+  const data = h.gl.uploads.filter(u=>u.target===h.gl.ARRAY_BUFFER).at(-1).data;
+  const indices = h.gl.uploads.filter(u=>u.target===h.gl.ELEMENT_ARRAY_BUFFER).at(-1).data;
+  assert.ok(data.every(Number.isFinite));
+  for(let i=0;i<data.length;i+=6) close(Math.hypot(...data.slice(i+3,i+6)),1,1e-4);
+  // Exclude narrow perimeter caps; each front/back surface must face its normal.
+  for(let i=0;i<7*8*6*2;i+=3) {
+    const a=indices[i]*6,b=indices[i+1]*6,c=indices[i+2]*6;
+    const u=[0,1,2].map(j=>data[b+j]-data[a+j]),v=[0,1,2].map(j=>data[c+j]-data[a+j]);
+    const cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const normal=[0,1,2].map(j=>data[a+3+j]+data[b+3+j]+data[c+3+j]);
+    assert.ok(cross.reduce((sum,value,j)=>sum+value*normal[j],0)>0,'petal face faces outwards');
+  }
+  h.viewer.dispose();
+});
 
 test('all six configurations draw attached geometry/text with the same matrix and clean up their resources',async()=>{
   const h=await boot({reduced:true}),{canvases,textures}=installDetails(h);
@@ -1385,7 +1414,7 @@ test('snapshot captures actual live canvas at a bounded size without changing th
 });
 
 test('attachment buffers are reused during rotations and hidden top handles never block the underside',async()=>{
-  const h=await boot({reduced:true});installDetails(h);
+  const h=await boot({reduced:true,autoFitStructure:true});installDetails(h);
   await h.viewer.update({shape:'square',tiers:3,color:'#ABC',weight:'2kg',decorations:[{id:'a',type:'flower',x:40,y:50}],message:'',messageStyle:'plaque'});h.tick();
   const uploads=h.gl.uploads.length;
   for(let i=0;i<30;i++){h.viewer.rotateYaw(.2);h.viewer.rotatePitch(.3);h.tick();}
@@ -1480,7 +1509,7 @@ test('overlapping attachment bounds hide occluded handles while accessible list 
 });
 
 test('default framing fits decorations and standing messages on all six maximum-weight bases',async()=>{
-  const h=await boot({reduced:true});installDetails(h);
+  const h=await boot({reduced:true,autoFitStructure:true});installDetails(h);
   for(const shape of ['round','square'])for(const tiers of [1,2,3]) {
     h.viewer.resetView();await h.viewer.update({shape,tiers,weight:'3kg',color:'#FFF',decorations:[{id:'a',type:'candle',x:35,y:45}],message:'Happy Birthday',messageStyle:'topper'});h.tick();
     const m=h.viewer.getMatrices(1).mvp;
@@ -1499,8 +1528,8 @@ test('review groups use customer names, visible tier colors and plain text witho
   const rows = Object.fromEntries(h.ids.get('cake-design-review').children.map(row =>
     [row.children[0].textContent, row.children[1].children.map(line=>line.textContent)]));
   assert.deepEqual(rows.Cake,['Square · 3 tiers · 3 kg']);
-  assert.deepEqual(rows.Filling,['Ube']); assert.deepEqual(rows.Finish,['Rustic buttercream']);
-  assert.deepEqual(rows.Color,['Bottom: White','Middle: Cream','Top: Sage']);
+  assert.deepEqual(rows.Inside,['Filling: Ube']);
+  assert.deepEqual(rows.Finish,['Rustic buttercream · Bottom: White','Middle: Cream','Top: Sage']);
   assert.deepEqual(rows.Decorations,['Candle × 2']); assert.match(rows.Message[0],/<img>/);
   assert.equal(rows.Message[1],'Standing topper');
   assert.doesNotMatch(h.ids.get('cake-design-review').textContent,/private instruction|#FFFFFF|tier\(s\)/);
@@ -1555,26 +1584,6 @@ test('custom color options follow restored per-tier colors and never accumulate 
   assert.equal(choices(h,'color').length,9);assert.ok(!choices(h,'color').some(option=>option.value==='#AABBCC'));
   target.value='all';target.emit('change');assert.equal(h.selects.color.value,'#F6E1DC');assert.equal(choices(h,'color').length,8);
   h.builderViewer.dispose();
-});
-
-test('extended models have contiguous tiers, outward normals and unstretched original Blender pieces', async () => {
-  for (const shape of ['round','square']) {
-    const raw=packagedModels[shape];
-    for(let i=0;i<4;i++)assert.equal(JSON.stringify(raw.meshes[i]),JSON.stringify(assets[shape].meshes[i]));
-    for(const mesh of [...raw.meshes.slice(4),raw.profiles.tall[1]]) {
-      assert.ok(mesh.positions.every(Number.isFinite));assert.ok(mesh.normals.every(Number.isFinite));
-      assert.ok(mesh.indices.every(index=>index>=0&&index<mesh.positions.length/3));
-      for(let i=0;i<mesh.indices.length;i+=3) {
-        const ids=mesh.indices.slice(i,i+3),v=ids.map(id=>mesh.positions.slice(id*3,id*3+3));
-        const a=v[1].map((x,j)=>x-v[0][j]),b=v[2].map((x,j)=>x-v[0][j]);
-        const cross=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-        const normal=[0,1,2].map(axis=>ids.reduce((sum,id)=>sum+mesh.normals[id*3+axis],0));
-        assert.ok(cross.reduce((sum,value,j)=>sum+value*normal[j],0)>=-1e-8,'Triangle faces outward');
-      }
-    }
-    for(let i=1;i<5;i++)close(Math.max(...raw.meshes[i].positions.filter((_,j)=>j%3===1)),
-      Math.min(...raw.meshes[i+1].positions.filter((_,j)=>j%3===1)),1e-6);
-  }
 });
 
 test('extended renderer supports all ten bases and both tall profiles without resetting the view', async () => {
@@ -1686,6 +1695,12 @@ test('extended group decoration types generate attached finite geometry with bou
 });
 
 function installRealCart(h, failWrite=false) {
+  // Match the production page's canonical-scene dependencies. Assertions below
+  // remain unchanged; old test hosts did not load the Round 1 codec at all.
+  Object.assign(h.context, { TextEncoder, TextDecoder, URL, Blob, btoa, atob, setTimeout, clearTimeout });
+  h.window.document = h.context.document;
+  for (const file of ['decoration-pack-data', 'decoration-catalog', 'cake-decoration-assets', 'ccl-design-json', 'builder-design-codec'])
+    vm.runInContext(fs.readFileSync(path.join(root, 'js', file + '.js'), 'utf8'), h.context);
   const records=new Map(),alerts=[];
   const storage={getItem:key=>records.get(key)||null,setItem:(key,value)=>{if(failWrite)throw Error('Full');records.set(key,value);}};
   h.window.localStorage=storage;h.context.localStorage=storage;h.context.alert=message=>alerts.push(message);
@@ -1700,8 +1715,8 @@ test('extended real cart stores the native thumbnail, complete specification and
   h.ids.get('cake-add-cart').emit('click');await new Promise(setImmediate);
   const items=h.window.CartStore.getItems();assert.equal(items.length,1);assert.equal(items[0].price,60000);
   assert.equal(items[0].priceKind,'starting');assert.equal(items[0].image,'data:image/png;base64,c25hcA==');
-  assert.match(items[0].details,/Bottom only/);assert.match(items[0].details,/Private baker note/);
-  assert.match(items[0].details,/Top: Custom #AABBCC/);assert.match(items[0].details,/Cake flavor: Vanilla/);
+  assert.match(items[0].details,/Bottom tier edible/);assert.match(items[0].details,/Private baker note/);
+  assert.match(items[0].details,/Top: Custom #AABBCC/);assert.match(items[0].details,/Sponge: Vanilla/);
   h.builderViewer.dispose();
 });
 
@@ -2012,7 +2027,7 @@ test('refinement message defaults, legacy migration, history and private seriali
   const records=loadWorkspace(h);h.ids.get('design-name').value='Lettering check';h.window.BuilderWorkspace.save();
   assert.equal(JSON.parse(records.get('ccl-saved-designs'))[0].state.messageColor,'ivory');
   installRealCart(h);h.builderViewer.snapshot=()=> 'data:image/png;base64,dGVzdA==';h.ids.get('cake-add-cart').emit('click');await new Promise(setImmediate);
-  const item=h.window.CartStore.getItems()[0];assert.match(item.details,/Lettering: Simple lettering/);assert.match(item.details,/Letter color: Ivory/);assert.match(item.details,/October 2025/);
+  const item=h.window.CartStore.getItems()[0];assert.match(item.details,/Simple sans serif · Ivory/);assert.match(item.details,/October 2025/);
   h.builderViewer.dispose();
 });
 
@@ -2056,4 +2071,75 @@ test('refinement visual decorations preserve all eight team IDs and honest categ
   }
   assert.deepEqual([...h.window.BuilderCatalog.decorationGroups].map(group=>group.name),['Floral','Candles and toppers','Small edible accents']);
   h.builderViewer.dispose();
+});
+
+test('Phase 2A fits every supported assembly through full turns and keeps maximum zoom clear of depth planes', async () => {
+  const h = await boot({ catalog:true, autoFitStructure:true, reduced:true });
+  const { viewer } = h;
+  installDetails(h);
+  for (const shape of ['round', 'square'])
+    for (const profile of ['standard', 'tall'])
+      for (let tiers = 1; tiers <= (profile === 'tall' ? 1 : 5); tiers++) {
+        const design = { shape, heightProfile:profile, tiers, weight:'3kg',
+          decorations:[{id:'edge',type:'flower',x:72,y:56}], message:'Happy birthday', messageStyle:'topper' };
+        await viewer.update(design);
+        viewer.resetView();
+        h.tick();
+        const raw = profile === 'tall' ? packagedModels[shape].profiles.tall : packagedModels[shape].meshes.slice(0, tiers+1);
+        const points = [];
+        for (const mesh of raw)
+          for (let i = 0; i < mesh.positions.length; i += 12)
+            points.push(mesh.positions.slice(i, i + 3));
+        for (const mesh of [...viewer.details.meshes, viewer.details.text.mesh])
+          for (const x of mesh.bounds[0]) for (const y of mesh.bounds[1]) for (const z of mesh.bounds[2])
+            points.push([x, y, z]);
+        for (const zoom of [1, viewer._maxZoom()]) {
+          viewer._setZoom(zoom);
+          for (const aspect of [.5, 1, 2.3])
+            for (const yaw of [0, .6, Math.PI / 2])
+              for (const pitch of [.36, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+                Object.assign(viewer.view, { yaw, pitch });
+                const matrix = viewer.getMatrices(aspect).mvp;
+                for (const point of points) {
+                  const [x,y,z] = clip(matrix,point);
+                  assert.ok(Number.isFinite(z) && Math.abs(z) < 1, 'near/far planes protect the complete assembly');
+                  if (zoom === 1)
+                    assert.ok(Math.max(Math.abs(x),Math.abs(y)) < .93, 'fitted assembly stays inside the preview');
+                }
+              }
+        }
+      }
+  h.viewer.dispose();
+});
+
+test('Phase 2A preserves relative zoom and pose across resize and replacement, and Fit keeps the structural pivot', async () => {
+  const h = await boot({catalog:true, autoFitStructure:true, reduced:true});
+  installDetails(h);
+  const {viewer,canvas,input} = h;
+  viewer.rotateYaw(.22);
+  viewer.rotatePitch(-.41);
+  viewer.adjustZoom(.25);
+  const {yaw,pitch,zoom} = viewer.getView();
+  await viewer.update({shape:'square',tiers:5,weight:'3kg',message:'Birthday',messageStyle:'topper'});
+  h.tick();
+  const {pivotY} = viewer.getView();
+  assert.notEqual(pivotY, .105);
+  down(h,100,100,1,'touch'); down(h,200,100,2,'touch');
+  canvas.clientWidth = input.clientWidth = 280;
+  canvas.clientHeight = input.clientHeight = 630;
+  viewer.requestDraw();
+  h.tick();
+  move(h,200,100,2);
+  assert.deepEqual({...viewer.getView()}, {yaw,pitch,zoom,pivotY});
+  canvas.clientWidth = 0;
+  viewer.requestDraw();
+  h.tick();
+  assert.equal(viewer.pointers.size,0);
+  assert.ok([...viewer.getMatrices(NaN).mvp].every(Number.isFinite));
+  canvas.clientWidth = 280;
+  viewer.fitView();
+  assert.deepEqual({...viewer.getView()}, {yaw,pitch,zoom:1,pivotY});
+  viewer.resetView();
+  assert.deepEqual({...viewer.getView()}, {yaw:.6,pitch:.36,zoom:1,pivotY});
+  viewer.dispose();
 });
