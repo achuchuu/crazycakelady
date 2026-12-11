@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CCL complete-design browser acceptance</title></head>
+<body>
+<h1>Complete design and quotation acceptance</h1>
+<p>Development only. Use a clean browser profile and an empty cart; close other tabs for this origin.
+Serve the project over HTTP. The test changes the embedded design, writes two test cart items,
+creates one named save, and temporarily injects a cart-storage failure. Its finally block restores
+its starting design and original cart bytes. Do not run against customer data.</p>
+<p>The results below are fresh only after Run is pressed. A script assertion is not a visual
+framing check: inspect the generated image and its readable specification after download.</p>
+<p><button id="run" disabled>Run native-browser checks</button>
+<button id="download" disabled>Download last complete sheet</button>
+<button id="json" disabled>Download matching JSON</button></p>
+<pre id="results">Loading the actual Builder. Tests have not run.</pre>
+<iframe id="builder" src="../builder.html" title="Actual Builder" width="1100" height="850"></iframe>
+<iframe id="cart" src="about:blank" title="Actual cart and reopening target" width="1100" height="850"></iframe>
+<script src="builder-delivery-browser.js"></script>
+</body></html>

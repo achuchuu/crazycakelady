@@ -60,6 +60,8 @@
     <section class="section container cart-page">
       <h1>Your Cart</h1>
       <p class="cart-lead">Review your cakes, then write an inquiry to send to the studio yourself.</p>
+      <p class="cart-storage-status" role="status" aria-live="polite" hidden></p>
+      <button class="btn btn-secondary cart-recovery" type="button" hidden>Download raw cart backup (includes private notes)</button>
 
       <!-- Shown instead of everything below when the cart has no items -->
       <div class="cart-empty" hidden>
@@ -95,19 +97,19 @@
           <h2 id="receipt-title" class="receipt__title">Your sweet list</h2>
           <p class="receipt__kind">Inquiry summary · not an order</p>
           <ul class="receipt__lines"></ul>
-          <p class="receipt__total"><span>Estimate</span> <span class="receipt__total-value"></span></p>
+          <p class="receipt__total"><span>Priced-item subtotal</span> <span class="receipt__total-value"></span></p>
           <p class="receipt__inquiry hint"></p>
           <div class="receipt__moment">
             <p class="receipt__moment-label">Your sweet moment</p>
             <p class="receipt__moment-value"></p>
           </div>
           <a class="btn btn-primary receipt__cta" href="#inquiry-heading">Write my inquiry</a>
-          <p class="receipt__note">The studio confirms the final price. Nothing is sent or paid on this website.</p>
+          <p class="receipt__note">Starting/sample amounts only, not confirmed charges. Unpriced items require a studio quote. Nothing is sent or paid on this website.</p>
         </aside>
 
         <section class="cart-inquiry" aria-labelledby="inquiry-heading">
           <h2 class="cart-section-title" id="inquiry-heading"><span class="cart-step" aria-hidden="true">2</span> Inquiry message</h2>
-          <p class="cart-lead">Fill this in to make a message you can paste into Messenger or the order form.</p>
+          <p class="cart-lead">Fill this in to make a message you can paste into Messenger or the order form. For each custom design, reopen its copy and download the complete sheet or exact JSON to attach manually. This website does not upload attachments or send the message.</p>
 
           <div class="cart-inquiry-card">
             <form id="inquiry-form" novalidate>

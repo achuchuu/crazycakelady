@@ -14,6 +14,17 @@
   const result = document.querySelector(".inquiry-result");
   const messageBox = document.getElementById("inquiry-text");
   const copyStatus = document.querySelector(".copy-status");
+  const storageStatus = document.querySelector(".cart-storage-status");
+  const recoveryButton = document.querySelector(".cart-recovery");
+
+  function showStorage(message) {
+    if (storageStatus) { storageStatus.textContent = message; storageStatus.hidden = !message; }
+  }
+  function changeCart(action) {
+    try { action(); }
+    catch (error) { render(); showStorage(error.message + " The saved cart was not changed."); }
+  }
+
 
   // Formats numbers as pesos, for example 1800 becomes "₱1,800"
   const money = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 });
@@ -76,24 +87,45 @@
       quantity.addEventListener("change", function () {
         // Wait a moment so the Tab key can finish moving focus first. Then putFocusBack() keeps it there.
         setTimeout(function () {
-          CartStore.updateQty(item.id, quantity.value);
+          changeCart(() => CartStore.updateQty(item.id, quantity.value));
         }, 0);
       });
 
       actions.append(
         makeButton("−", "Decrease quantity of " + item.name, "minus-" + index, function () {
-          CartStore.updateQty(item.id, item.qty - 1);
+          changeCart(() => CartStore.updateQty(item.id, item.qty - 1));
         }, "qty-btn"),
         quantity,
         makeButton("+", "Increase quantity of " + item.name, "plus-" + index, function () {
-          CartStore.updateQty(item.id, item.qty + 1);
+          changeCart(() => CartStore.updateQty(item.id, item.qty + 1));
         }, "qty-btn")
       );
     }
 
     actions.append(makeButton("Remove", "Remove " + item.name + " from the cart", "remove-" + index, function () {
-      CartStore.removeItem(item.id);
+      changeCart(() => CartStore.removeItem(item.id));
     }, "cart-remove"));
+
+    if (item.type === "custom") {
+      const status = CartStore.designStatus?.(item) || "legacy";
+      if (status === "available") {
+        const open = makeElement("a", "Reopen editable design");
+        open.href = "builder.html#cart=" + encodeURIComponent(item.id);
+        open.className = "btn btn-secondary";
+        open.dataset.key = "reopen-" + index;
+        open.setAttribute("aria-label", "Reopen an independent copy of custom design " + (index + 1));
+        actions.append(open);
+        info.append(makeElement("p", "Editable snapshot stored. Reopening validates it and makes a copy; it does not change this cart item."));
+      } else {
+        info.append(makeElement("p", status === "legacy"
+          ? "Legacy item: only the summary and picture were saved. An exact editable scene is unavailable."
+          : "This editable snapshot needs a compatible Builder. The original stored data is retained."));
+      }
+      if (item.previewKind === "reference") {
+        picture.alt = "Static cake reference, not a rendering of this custom design";
+        info.append(makeElement("p", "Static reference only. The editable JSON and specification, not this picture, describe your cake."));
+      }
+    }
 
     if (item.image) row.append(picture);
     row.append(info, actions);
@@ -116,9 +148,12 @@
   // Draw the whole page again from the saved cart
   function render() {
     const items = CartStore.getItems();
-    const focusedKey = document.activeElement.dataset.key; // undefined when focus is somewhere else
+    const focusedKey = document.activeElement?.dataset?.key; // undefined when focus is somewhere else
 
-    emptyBox.hidden = items.length > 0;
+    const storage = CartStore.getStatus?.() || { ok: true };
+    showStorage(storage.ok ? "" : storage.message);
+    if (recoveryButton) recoveryButton.hidden = storage.ok;
+    emptyBox.hidden = items.length > 0 || !storage.ok;
     fullBox.hidden = items.length === 0;
     result.hidden = true; // an old message would not match the new cart
 
@@ -127,10 +162,10 @@
       list.appendChild(makeRow(item, index));
     });
 
-    let text = "Total: " + money.format(CartStore.total());
-    const inquiryCount = items.filter(function (item) {
-      return item.price === null;
-    }).length;
+    let text = "Priced-item subtotal (starting/sample, not a charge): " + money.format(CartStore.total());
+    const inquiryCount = items.reduce(function (count, item) {
+      return count + (item.price === null ? item.qty : 0);
+    }, 0);
     if (inquiryCount > 0) {
       text += " + " + inquiryCount + (inquiryCount === 1 ? " item" : " items") + " priced on inquiry";
     }
@@ -154,7 +189,7 @@
       if (item.type === "freebie") {
         price = "Free";
       } else if (item.price !== null) {
-        price = money.format(item.price * item.qty);
+        price = (item.priceKind === "starting" ? "Guide " : "Sample ") + money.format(item.price * item.qty);
       }
       const line = document.createElement("li");
       line.className = "receipt__line";
@@ -228,15 +263,26 @@
 
   // Put the whole inquiry together as plain text, one line at a time
   function buildMessage() {
-    const lines = ["Hi Crazy Cake Lady! I'd like to inquire about:"];
+    const lines = ["Hi Crazy Cake Lady! I'd like to request a quotation for:",
+      "Reference estimates only; please confirm feasibility, availability and the final price."];
 
     CartStore.getItems().forEach(function (item) {
       let line = "- " + item.qty + " × " + item.name;
       if (item.type !== "freebie") {
         const price = item.price === null ? "Price on inquiry" : (item.priceKind === "starting" ? "Starting price " : "Sample price ") + money.format(item.price);
-        line += " (" + item.details + ") – " + price;
+        line += " (" + item.details + ") - " + price + " per cake";
+        if (item.price !== null) line += "; line estimate " + money.format(item.price * item.qty);
       }
       lines.push(line);
+      if (item.type === "custom") {
+        lines.push("  Cart reference: " + item.id);
+        if (item.quotation?.guideDate) lines.push("  Starting guide date: " + item.quotation.guideDate + "; subject to studio confirmation.");
+        if (item.price === null && Number.isFinite(item.quotation?.knownSubtotal))
+          lines.push("  Known subtotal per cake only: " + money.format(item.quotation.knownSubtotal) + "; unpriced options require a quote.");
+        lines.push(CartStore.designStatus?.(item) === "available"
+          ? "  I will attach the exact design JSON or complete design sheet manually. This text message alone is not the editable scene."
+          : "  This older/unsupported cart item does not provide a verified editable scene; please use its summary as a reference only.");
+      }
     });
 
     lines.push("Event: " + dateInput.value + ", " + formatTime(timeInput.value));
@@ -244,12 +290,24 @@
     if (notesInput.value.trim() !== "") {
       lines.push("Notes: " + notesInput.value.trim());
     }
+    lines.push("This draft was prepared locally. Nothing has been sent, ordered or paid on the website.");
     return lines.join("\n");
   }
+
+  [nameInput, dateInput, timeInput, notesInput].forEach(input => input.addEventListener("input", () => {
+    result.hidden = true; messageBox.value = ""; copyStatus.textContent = "";
+  }));
 
   form.addEventListener("submit", function (event) {
     event.preventDefault(); // the form stays on this page, nothing is sent anywhere
 
+    const items = CartStore.getItems();
+    const storage = CartStore.getStatus?.() || { ok: true };
+    if (!storage.ok || !items.length) {
+      result.hidden = true;
+      showStorage(storage.ok ? "Add an item before preparing an inquiry." : storage.message);
+      return;
+    }
     if (!formIsValid()) {
       form.querySelector("[aria-invalid='true']").focus();
       return;
@@ -271,15 +329,31 @@
       return;
     }
     navigator.clipboard.writeText(messageBox.value).then(function () {
-      copyStatus.textContent = "Message copied.";
+      copyStatus.textContent = "Message copied, not sent. Paste it into the studio channel yourself.";
     }, selectText);
   });
 
   document.querySelector(".clear-cart").addEventListener("click", function () {
     if (confirm("Remove everything from your cart?")) {
-      CartStore.clear();
-      emptyBox.querySelector("a").focus();
+      changeCart(() => {
+        CartStore.clear();
+        emptyBox.querySelector("a").focus();
+      });
     }
+  });
+
+  recoveryButton?.addEventListener("click", () => {
+    try {
+      const raw = CartStore.getRawBackup();
+      if (raw === null) throw Error("There is no stored cart value to back up.");
+      const url = URL.createObjectURL(new Blob([raw], { type: "text/plain;charset=utf-8" }));
+      const link = document.createElement("a");
+      try {
+        link.href = url; link.download = "crazy-cake-lady-raw-cart-backup.txt";
+        document.body.appendChild(link); link.click();
+      } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
+      showStorage("Raw backup download requested. It includes private notes and may contain damaged data; it is not an importable design file. The original cart is unchanged.");
+    } catch (error) { showStorage(error.message); }
   });
 
   document.addEventListener("cart:change", render);
