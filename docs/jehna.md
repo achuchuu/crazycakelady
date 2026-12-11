@@ -89,23 +89,27 @@ fixed pivot + X/Y angles -> model matrix -> view -> projection -> canvas
 
 `MVP = projection × view × model`. Mesh positions are translated by the fixed
 pivot, rotated in a consistent X/Y order, then uniformly scaled for the requested
-weight. The camera lens/distance are stable. Each frame rebuilds the matrix from
+weight. The fitted distance follows the assembly size and relative zoom. Each frame rebuilds the matrix from
 absolute view values rather than multiplying accumulating transforms. Drag input
 locks to the dominant axis after a small dead zone, with conservative sensitivity
 relative to the preview size. Up reveals the bottom; down reveals the top.
 Both axes wrap through complete circles. Release stops input immediately; there
 is no inertia, automatic turntable or clamped pitch.
 
-Ordinary wheel scrolling is native page scrolling. Touch pinch and the browser's
-trackpad-pinch `ctrl+wheel` gesture zoom; buttons/keys provide accessible alternatives.
-Pointer-count changes reanchor the gesture to prevent jumps. Context loss,
-offscreen/hidden-tab rendering and pointer cleanup are handled explicitly.
+Ordinary scrolling and ambiguous Control+wheel events stay with the browser.
+Touch pinch and the preview buttons or focused keyboard shortcuts zoom the model.
+Pointer-count and viewport changes reanchor a live gesture. Context loss,
+offscreen rendering and pointer cancellation use the renderer's existing lifecycle.
 
-**Fit view is an explicit action.** It settles a pending transition, chooses the
-current cake/attachment vertical center and fits its rotational bounds without
-resetting yaw/pitch. That chosen pivot and zoom remain fixed through subsequent
-rotation and option changes until another Fit or Reset. There is no automatic
-camera follow or reframing. Reset restores the approved default view.
+**Phase 2A framing.** The center comes from the board and tier bounds. At a
+structural change, a sphere measured from those vertices gives stable clearance
+through both complete turns. The renderer expands the sphere for attached meshes
+and lettering to fit and protect the depth range. Attachment edits never move
+the pivot. Fit restores the baseline at the current yaw and pitch. Reset also
+restores the default viewing angle and ends any active gesture. Resize and
+structural changes preserve the multiplier relative to the fitted distance,
+bounded by clearance from the cake. The perspective lens keeps the same
+field of view on the shorter viewport axis.
 
 Shape/profile changes use short opacity transitions without morphing vertices.
 Retained tier buffers stay in place. Standard/tall profiles share their board
@@ -192,6 +196,53 @@ references use the group's existing inquiry channel. Catalog prices stay inquiry
 Danielle/Kate's component stylesheet suffix is byte-identical; cart additions are
 confined to Stacey's supplied prefix and narrow compatibility fixes.
 
+## Phase 2B procedural geometry
+
+The preview generates both shapes locally with one dimension profile. The standard
+base is 2.50 units wide. Each additional tier is 20% narrower, with height-to-width
+ratios of 0.46, 0.49, 0.52, 0.55 and 0.58. A tall single tier keeps the base width and
+uses a 0.91 ratio. The board is 2.82 units wide and 0.105 units thick with 6.4%
+overhang on each side. These are visualization units. The top and bottom cake rim
+bevels are 1.4% and 1.1% of tier width, with five segments apiece. Round profiles
+use 112 segments. Square profiles have four straight faces and 12 segments per
+corner, with a corner radius of 4.1% of width. The board uses 0.9% and 0.8% rim
+bevels and a 3.3% corner radius for the square profile.
+
+The classic script caches each shape's descriptors and meshes. Each tier starts
+at the exact elevation of the supporting top. Smooth rim normals meet flat caps,
+and the square's sides retain planar faces. UVs are retained in the mesh data for
+later materials. Side U follows perimeter distance with a duplicated seam, side V
+is normalized height, and the caps use planar UVs. The current coating shader still
+uses model coordinates. The renderer fits the measured vertices and keeps the
+existing structural pivot and camera controls. GPU buffers are reused across
+tier counts, with a shared board for standard and tall profiles. Historical exports
+and static fallback images remain in `images/cake-bases/`.
+
+```js
+const geometry = window.CakeGeometry;
+const [board, tier1, tier2] = geometry.getStack('square');
+const flatCenter = geometry.top(tier1, 0, 0);
+const side = geometry.side(tier1, 0.25, 0.5);
+const region = geometry.regions(tier1, tier2);
+const available = geometry.isTopExposed(tier1, tier2, 1.16, 0);
+```
+
+Tier IDs run from `tier_1` at the bottom to `tier_5` at the top, and
+`getStack(shape, 'tall')` returns a board and one tier. The local origin lies at
+the middle of the tier base, Y points up and X/Z span the cake. Frame queries
+return both tier-local and assembly positions plus a right-handed normal,
+tangent and bitangent. Top coordinates are signed X/Z distances and exclude the
+bevel. The top tangent is +X. Side U starts on the +X edge, travels toward +Z
+and wraps at one. Side V rises from the bottom rim to the top rim. Side positions
+interpolate between the generated profile rings and tessellated perimeter,
+and side normals interpolate the profile directions. The side tangent follows
+increasing U. The bitangent completes the frame and points down on a vertical
+side. `regions` describes the flat cap, contact footprint, wider occupied
+projection, sidewall and both rims. Existing decoration percentages use the
+same X/Z axes. Valid saved anchors stay in place, with the existing top-round
+spacing. Occupied lower-tier anchors move to the nearest exposed ledge along
+their original direction.
+
 ## Files and responsibilities
 
 | Files | Responsibility |
@@ -203,10 +254,10 @@ confined to Stacey's supplied prefix and narrow compatibility fixes.
 | `js/cake-renderer.js`, `js/cake-details.js` | Native GPU resources, matrices/input, transitions, materials, attachment/text geometry and snapshots. |
 | `js/builder-workspace.js` | Compatible tools companion, storage/history and scoped responsive measurements. |
 | `js/builder-design-sheet.js` | 1600px-wide portrait PNG with full specification, notes and itemized estimate. |
-| `js/cake-models.js`, `images/cake-bases/*` | File-safe model package; original/extended sources and 12 plain static fallback images. |
+| `js/cake-models.js`, `images/cake-bases/*` | File-safe procedural geometry and surface queries; historical sources and 12 static fallback images. |
 | `js/builder-data.js` | Stacey's core tables and explicit dated group-format guide extension. |
 | `cakes.html`, `cart.html`, `js/filter.js`, `js/cart-store.js`, `js/cart.js`, `css/components.css` | Reused member catalog/cart flow and narrow Builder handoff. |
-| `tests/build-cake-models.cjs` | Optional development-only model generation; not needed to run the website. |
+| `tests/build-cake-models.cjs` | Read-only mesh, stack, UV and surface validation. |
 | `tests/cake-renderer.test.cjs`, `tests/cake-renderer.html` | Numerical/mock-host regression suite and separately runnable real-browser checks/checklist. |
 
 Renderer disposal releases buffers/programs/textures, including shared boards once.
@@ -231,11 +282,10 @@ full cart/save flow. No model `fetch()` or ES module server requirement exists.
 Development checks:
 
 ```sh
-node --test tests/cake-renderer.test.cjs
-node tests/build-cake-models.cjs  # only after deliberate source-model changes
+node --test tests/cake-renderer.test.cjs tests/build-cake-models.cjs
 ```
 
-The current regression suite covers 121 cases: existing contracts plus 12 model
+The regression suites cover the existing contracts and all 12 model
 configurations, manual framing through full turns, retained geometry, screen-relative
 anchors, real store/cart scripts, price bases, false/full/corrupt storage, history,
 references/slice/swatches, high-resolution source rendering and complete sheet layout.
@@ -280,8 +330,91 @@ and [builder-roadmap.md](builder-roadmap.md), with deferred features kept explic
   used TypeScript tooling already bundled with VS Code as a development aid;
   it adds no website dependency. Runtime models were generated with native Node.
 
+- Phase 2A: Codex audited the existing camera, implemented bounds-based fitting
+  and depth limits, refined the preview controls and ran the camera and Builder
+  regression checks. Texture, model and catalog work belong to separate phases.
+
 Keep these notes honest: member research/assets remain credited to the group;
 new parametric geometry is identified; automated mock/native graphics results and
 unperformed browser/device checks are distinguished. Jehna and teammates should
 review/rehearse the source and replace the temporary tools companion deliberately.
 No publication or Git mutation is implied by this documentation.
+
+## Phase 3A flower assets
+
+The Decoration step uses the supplied 15 optimized exports, including Tulip V2.
+Each folder under `assets/models/ccl-flowers/` contains the original metadata
+JSON, optimized GLB and native mesh JSON under `models/`, and a transparent
+thumbnail under `previews/`. Serve Builder over HTTP or HTTPS to load the native
+mesh JSON. Direct file access can still show the cake and edit the design.
+
+`js/decoration-catalog.js` defines stable product IDs and internal geometry
+variants. Each variant records its export paths, metre dimensions, bounds, Y-up
+outward axis, attachment origin, scale and tilt limits, material tint target,
+and supplied placement and collision metadata. Additional categories appear
+only when they offer an entry. Keep the registry data synchronized with future
+exports. The mesh JSON supplies the actual material factors and per-vertex data.
+Rose uses its lowercase `petal` material key. Tulips use the V2 tint mask with
+its ivory endpoint, so fixed botanical regions retain their original color.
+
+`js/cake-decoration-assets.js` adapts the optimized JSON, reuses parsed data
+and keeps one shared vertex/index buffer pair per variant per WebGL context.
+Each material draws an index range with the cake's lighting and its own pigment.
+Each instance has its own transform and petal tint. Top and side anchors use
+`CakeGeometry` surfaces. Top anchors on lower tiers use exposed ledges. The 28 cm reference base is a
+visualization scale only. The placement phase below replaces the original
+automatic fitting and adds category-specific collision checks.
+
+Old `flower` entries normalize to `rose` with their existing instance IDs and
+placement. Stored and shared designs retain variant, tier, surface, position,
+size, turn, tilt and optional tint. Flowers use the existing inquiry pricing
+path. The cart carries the preview and a readable flower specification. The
+existing 20-piece limit applies to customer designs.
+
+For validation, run `node --test tests/cake-flowers.test.cjs tests/build-cake-models.cjs tests/cake-renderer.test.cjs`.
+Open `/tests/cake-flower-preview.html` on the local server to render all 15 models
+at two angles and exercise state, responsiveness, and buffer reuse with
+up to 50 instances in the development stress scene.
+
+## Expanded decoration packs
+
+The local preview adds 42 catalog entries with 86 variants from
+`ccl-fruits 3` and the `ccl-decorations` pack. The original optimized GLBs,
+native mesh JSON, metadata, thumbnails and referenced fruit maps are stored
+under `assets/models/ccl-{fruits,toppers,ornaments,piping}/`.
+`js/decoration-pack-data.js` indexes the supplied variant metadata for the
+existing synchronous catalog. Select a placed decoration to change its variant.
+
+The runtime loads the mesh JSON only when a variant is used. It handles both
+flat and triangle-list indices, and shares fruit color, normal and roughness
+maps across instances and variants using the existing WebGL renderer.
+Legacy topper IDs resolve to the upgraded models. Equivalent default variants
+keep the existing sample prices. Other variants require a studio quote.
+
+Fruit and toppers attach to tier tops and exposed ledges. Compatible ornaments
+and piping also attach to tier sides. Piping assets are individual pieces.
+The blank topper is a fixed model. Custom lettering remains in the Message step.
+
+
+## Audit phase 1: Decoration placement
+
+`DecorationPlacement.find` searches the selected tier top, ledge or sidewall
+before committing an addition or copy. Copies prefer nearby poses and consider
+the original piece occupied. `DecorationPlacement.validate` checks a specific
+pose for directional movement and changes to size, turn, tilt or variant.
+Changing tier or surface searches near the previous pose. Add and move use
+separate tier selectors so a piece that cannot move does not block new additions.
+
+The placement service and renderer share one full-size model transform.
+`tests/build-decoration-contact.cjs` extracts support samples from the authored
+models into `js/decoration-contact-data.js`. Run it after changing model or
+attachment data. Contact footprints, occupied bounds, and message bounds are
+checked separately. Category-specific oriented boxes approximate the occupied
+core. Petals and clustered fruit can overlap lightly without sharing the same
+anchor. Topper stems can enter the icing by their authored depth. Side-mounted
+ornaments use an actual rear bearing point.
+
+Failed placement leaves the design, estimate and undo history unchanged.
+Existing designs keep their stored pieces. A saved layout that relied on
+automatic shrinking or already contained intersections may need manual
+adjustment. Search uses finite sampling and conservative collision proxies.
