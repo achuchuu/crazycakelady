@@ -1,0 +1,29 @@
+{
+  "assetId": "guava",
+  "displayName": "Guava",
+  "category": "fruit",
+  "reference": "Psidium guajava, pink flesh",
+  "defaultVariant": "whole",
+  "variants": [
+    {
+      "id": "whole",
+      "metadata": "whole/metadata.json",
+      "mesh": "whole/guava_web.json",
+      "thumbnail": "whole/thumbnail.png"
+    },
+    {
+      "id": "half",
+      "metadata": "half/metadata.json",
+      "mesh": "half/guava_web.json",
+      "thumbnail": "half/thumbnail.png"
+    },
+    {
+      "id": "wedge",
+      "metadata": "wedge/metadata.json",
+      "mesh": "wedge/guava_web.json",
+      "thumbnail": "wedge/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

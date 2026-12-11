@@ -1,0 +1,21 @@
+{
+  "assetId": "candle",
+  "displayName": "Candle",
+  "category": "toppers",
+  "defaultVariant": "unlit",
+  "variants": [
+    {
+      "id": "unlit",
+      "metadata": "unlit/metadata.json",
+      "mesh": "unlit/candle_web.json",
+      "thumbnail": "unlit/thumbnail.png"
+    },
+    {
+      "id": "lit",
+      "metadata": "lit/metadata.json",
+      "mesh": "lit/candle_web.json",
+      "thumbnail": "lit/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

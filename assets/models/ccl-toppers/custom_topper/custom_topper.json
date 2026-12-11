@@ -1,0 +1,15 @@
+{
+  "assetId": "custom_topper",
+  "displayName": "Custom Topper",
+  "category": "toppers",
+  "defaultVariant": "blank",
+  "variants": [
+    {
+      "id": "blank",
+      "metadata": "blank/metadata.json",
+      "mesh": "blank/custom_topper_web.json",
+      "thumbnail": "blank/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

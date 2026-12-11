@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "hydrangea",
+  "displayName": "Hydrangea",
+  "botanicalReference": "Hydrangea macrophylla mophead-inspired",
+  "morphology": "13 outward-facing florets, each with four broad decorative sepals",
+  "instanceUnit": "cluster",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 6.5,
+  "dimensionsWebXYZ": [
+    0.06474462896585464,
+    0.035756438970565796,
+    0.06412443518638611
+  ],
+  "boundsWeb": [
+    [
+      -0.03287201374769211,
+      0.0,
+      -0.03218608349561691
+    ],
+    [
+      0.03187261521816254,
+      0.035756438970565796,
+      0.031938351690769196
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Stem",
+    "Center_Green"
+  ],
+  "defaultBaseColorLinear": [
+    0.43,
+    0.49,
+    0.82
+  ],
+  "placement": {
+    "role": "supporting",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.05503293462097645,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 15,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        -0.0004996992647647858,
+        0.017878219485282898,
+        -0.00012386590242385864
+      ],
+      "dimensions": [
+        0.06474462896585464,
+        0.035756438970565796,
+        0.06412443518638611
+      ]
+    }
+  },
+  "triangleBudgetMax": 8000,
+  "stats": {
+    "high": {
+      "vertices": 30582,
+      "triangles": 60848,
+      "primitives": 79,
+      "materials": [
+        "Stem",
+        "Petal_Primary",
+        "Center_Green"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.03289443626999855,
+          0.0,
+          -0.03239525109529495
+        ],
+        [
+          0.03210556507110596,
+          0.035777341574430466,
+          0.031953129917383194
+        ]
+      ],
+      "file": "ccl_hydrangea_cluster_high.glb",
+      "bytes": 1197888,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 4098,
+      "triangles": 7880,
+      "primitives": 3,
+      "materials": [
+        "Stem",
+        "Petal_Primary",
+        "Center_Green"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.03287201374769211,
+          0.0,
+          -0.03218608349561691
+        ],
+        [
+          0.03187261521816254,
+          0.035756438970565796,
+          0.031938351690769196
+        ]
+      ],
+      "file": "hydrangea_web.glb",
+      "bytes": 246208,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

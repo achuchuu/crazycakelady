@@ -1,0 +1,15 @@
+{
+  "assetId": "anniversary_topper",
+  "displayName": "Anniversary Topper",
+  "category": "toppers",
+  "defaultVariant": "classic",
+  "variants": [
+    {
+      "id": "classic",
+      "metadata": "classic/metadata.json",
+      "mesh": "classic/anniversary_topper_web.json",
+      "thumbnail": "classic/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

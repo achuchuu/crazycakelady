@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "cherry_blossom",
+  "displayName": "Cherry Blossom",
+  "botanicalReference": "Prunus serrulata single-flowered type",
+  "morphology": "five notched petals, fine stamens and five sepals",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 3.0,
+  "dimensionsWebXYZ": [
+    0.028766502626240253,
+    0.00869476143270731,
+    0.02999723982065916
+  ],
+  "boundsWeb": [
+    [
+      -0.013746212236583233,
+      0.0,
+      -0.014757060445845127
+    ],
+    [
+      0.01502029038965702,
+      0.00869476143270731,
+      0.015240179374814034
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal",
+    "Center_Green",
+    "Stamen_Cream",
+    "Pollen"
+  ],
+  "defaultBaseColorLinear": [
+    0.95,
+    0.68,
+    0.76
+  ],
+  "placement": {
+    "role": "filler",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.025497653847560284,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        0.0006370390765368938,
+        0.004347380716353655,
+        0.0002415594644844532
+      ],
+      "dimensions": [
+        0.028766502626240253,
+        0.00869476143270731,
+        0.02999723982065916
+      ]
+    }
+  },
+  "triangleBudgetMax": 3000,
+  "stats": {
+    "high": {
+      "vertices": 8336,
+      "triangles": 16464,
+      "primitives": 52,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Center_Green",
+        "Stamen_Cream",
+        "Pollen"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.01374033559113741,
+          0.0,
+          -0.01475413329899311
+        ],
+        [
+          0.015034683980047703,
+          0.008738896809518337,
+          0.01524586696177721
+        ]
+      ],
+      "file": "ccl_cherry_blossom_high.glb",
+      "bytes": 383752,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 1486,
+      "triangles": 2764,
+      "primitives": 5,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Center_Green",
+        "Stamen_Cream",
+        "Pollen"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.013746212236583233,
+          0.0,
+          -0.014757060445845127
+        ],
+        [
+          0.01502029038965702,
+          0.00869476143270731,
+          0.015240179374814034
+        ]
+      ],
+      "file": "cherry_blossom_web.glb",
+      "bytes": 93324,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

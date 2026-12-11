@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "rosebud",
+  "displayName": "Rosebud",
+  "botanicalReference": "Rosa hybrid partially opened bud",
+  "morphology": "15 nested petals and five elongated sepals",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 2.8,
+  "dimensionsWebXYZ": [
+    0.027970997616648674,
+    0.041333407163619995,
+    0.027382678352296352
+  ],
+  "boundsWeb": [
+    [
+      -0.013496698811650276,
+      0.0,
+      -0.014391961507499218
+    ],
+    [
+      0.014474298804998398,
+      0.041333407163619995,
+      0.012990716844797134
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal"
+  ],
+  "defaultBaseColorLinear": [
+    0.78,
+    0.3,
+    0.42
+  ],
+  "placement": {
+    "role": "transitional_bud",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.023775347974151373,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        0.0004887999966740608,
+        0.020666703581809998,
+        -0.0007006223313510418
+      ],
+      "dimensions": [
+        0.027970997616648674,
+        0.041333407163619995,
+        0.027382678352296352
+      ]
+    }
+  },
+  "triangleBudgetMax": 4000,
+  "stats": {
+    "high": {
+      "vertices": 11724,
+      "triangles": 23360,
+      "primitives": 22,
+      "materials": [
+        "Sepal",
+        "Petal_Primary"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.013539458625018597,
+          0.0,
+          -0.014408595860004425
+        ],
+        [
+          0.014460542239248753,
+          0.04133949428796768,
+          0.013068044558167458
+        ]
+      ],
+      "file": "ccl_rosebud_high.glb",
+      "bytes": 463504,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 1874,
+      "triangles": 3660,
+      "primitives": 2,
+      "materials": [
+        "Sepal",
+        "Petal_Primary"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.013496698811650276,
+          0.0,
+          -0.014391961507499218
+        ],
+        [
+          0.014474298804998398,
+          0.041333407163619995,
+          0.012990716844797134
+        ]
+      ],
+      "file": "rosebud_web.glb",
+      "bytes": 114084,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

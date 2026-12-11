@@ -1,0 +1,118 @@
+{
+  "assetId": "passion_fruit.stem_leaves",
+  "familyId": "passion_fruit",
+  "variantId": "stem_leaves",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.04656954,
+      0.0,
+      -0.04485756
+    ],
+    [
+      0.04656954,
+      0.12049862,
+      0.04485756
+    ]
+  ],
+  "dimensionsM": [
+    0.09313908,
+    0.12049862,
+    0.08971512
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.046569537383343795,
+      0.0,
+      -0.04485756242976387
+    ],
+    "max": [
+      0.04656953738334379,
+      0.12049862371024277,
+      0.04485756242976387
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "structural_branch",
+  "mesh": "passion_fruit_web.json",
+  "glb": "passion_fruit_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3826,
+    "vertices": 2064,
+    "materialGroups": 3,
+    "glbBytes": 816932,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 0,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 5000,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.01644525,
+    0.0,
+    0.00667114
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Passiflora edulis, purple fruit",
+  "textures": [
+    {
+      "path": "../textures/skin_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "assetId": "custom_topper.blank",
+  "familyId": "custom_topper",
+  "variantId": "blank",
+  "category": "toppers",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "insertion_tip",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ],
+      "insertionDepthM": 0.015
+    }
+  ],
+  "dimensionsM": [
+    0.06,
+    0.101,
+    0.002200000000000004
+  ],
+  "bounds": [
+    [
+      -0.03,
+      0.0,
+      -0.0011000000000000064
+    ],
+    [
+      0.03,
+      0.101,
+      0.0010999999999999975
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.03,
+      0.0,
+      -0.0011000000000000064
+    ],
+    "max": [
+      0.03,
+      0.101,
+      0.0010999999999999975
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge"
+  ],
+  "mesh": "custom_topper_web.json",
+  "glb": "custom_topper_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 392,
+    "vertices": 392,
+    "glbBytes": 22692,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "presentationAxis": "+Z",
+  "insertionDepthM": 0.015
+}

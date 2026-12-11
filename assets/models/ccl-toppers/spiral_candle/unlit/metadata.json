@@ -1,0 +1,94 @@
+{
+  "assetId": "spiral_candle.unlit",
+  "familyId": "spiral_candle",
+  "variantId": "unlit",
+  "category": "toppers",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "insertion_tip",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ],
+      "insertionDepthM": 0.003
+    }
+  ],
+  "dimensionsM": [
+    0.00831944406629186,
+    0.07140125984674818,
+    0.008280569868444172
+  ],
+  "bounds": [
+    [
+      -0.007876087251401155,
+      0.0,
+      -0.003888194383736664
+    ],
+    [
+      0.0004433568148907046,
+      0.07140125984674818,
+      0.004392375484707508
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.007876087251401155,
+      0.0,
+      -0.003888194383736664
+    ],
+    "max": [
+      0.0004433568148907046,
+      0.07140125984674818,
+      0.004392375484707508
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge"
+  ],
+  "mesh": "spiral_candle_web.json",
+  "glb": "spiral_candle_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 1328,
+    "vertices": 824,
+    "glbBytes": 51428,
+    "materialGroups": 3,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "presentationAxis": "+Z",
+  "insertionDepthM": 0.003
+}

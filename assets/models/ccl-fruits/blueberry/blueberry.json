@@ -1,0 +1,23 @@
+{
+  "assetId": "blueberry",
+  "displayName": "Blueberry",
+  "category": "fruit",
+  "reference": "Vaccinium, highbush-like",
+  "defaultVariant": "single",
+  "variants": [
+    {
+      "id": "single",
+      "metadata": "single/metadata.json",
+      "mesh": "single/blueberry_web.json",
+      "thumbnail": "single/thumbnail.png"
+    },
+    {
+      "id": "cluster",
+      "metadata": "cluster/metadata.json",
+      "mesh": "cluster/blueberry_web.json",
+      "thumbnail": "cluster/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

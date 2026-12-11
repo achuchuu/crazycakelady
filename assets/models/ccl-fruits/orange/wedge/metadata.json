@@ -1,0 +1,136 @@
+{
+  "assetId": "orange.wedge",
+  "familyId": "orange",
+  "variantId": "wedge",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.02245027,
+      0.0,
+      -0.0321108
+    ],
+    [
+      0.01852377,
+      0.03319927,
+      0.03564526
+    ]
+  ],
+  "dimensionsM": [
+    0.04097404,
+    0.03319927,
+    0.06775606
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.022450269458887992,
+      0.0,
+      -0.03211080186345849
+    ],
+    "max": [
+      0.018523767798590322,
+      0.033199271206487795,
+      0.035645255710296704
+    ],
+    "note": "conservative broad-phase only"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "orange_web.json",
+  "glb": "orange_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 1218,
+    "vertices": 814,
+    "bodyWatertight": true,
+    "bodyWindingConsistent": true,
+    "glbBytes": 1198044,
+    "reimportPassed": true,
+    "materialGroups": 4
+  },
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.0005265,
+    0.0,
+    -0.00024885
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "webTriangleTarget": 3000,
+  "reference": "Citrus sinensis, sweet orange",
+  "textures": [
+    {
+      "path": "../textures/rind_base.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_normal.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/wedge_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/wedge_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/wedge_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

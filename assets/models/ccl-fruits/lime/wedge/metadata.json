@@ -1,0 +1,139 @@
+{
+  "assetId": "lime.wedge",
+  "familyId": "lime",
+  "variantId": "wedge",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.01226303,
+      0.0,
+      -0.01954051
+    ],
+    [
+      0.01226303,
+      0.02124973,
+      0.01954051
+    ]
+  ],
+  "dimensionsM": [
+    0.02452606,
+    0.02124973,
+    0.03908102
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.01226303444229139,
+      0.0,
+      -0.019540513447106413
+    ],
+    "max": [
+      0.01226303444229139,
+      0.021249733722383084,
+      0.019540513447106413
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "slice_accent",
+  "mesh": "lime_web.json",
+  "glb": "lime_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 1218,
+    "vertices": 814,
+    "materialGroups": 4,
+    "glbBytes": 1208936,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 7,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 2500,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    0.00068813,
+    0.0,
+    -0.00127251
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Citrus aurantiifolia, Philippine dayap",
+  "textures": [
+    {
+      "path": "../textures/rind_base.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_normal.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/wedge_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/wedge_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/wedge_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

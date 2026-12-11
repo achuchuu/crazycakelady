@@ -1,0 +1,29 @@
+{
+  "assetId": "fig",
+  "displayName": "Fig",
+  "category": "fruit",
+  "reference": "Ficus carica, purple common fig",
+  "defaultVariant": "whole",
+  "variants": [
+    {
+      "id": "whole",
+      "metadata": "whole/metadata.json",
+      "mesh": "whole/fig_web.json",
+      "thumbnail": "whole/thumbnail.png"
+    },
+    {
+      "id": "half",
+      "metadata": "half/metadata.json",
+      "mesh": "half/fig_web.json",
+      "thumbnail": "half/thumbnail.png"
+    },
+    {
+      "id": "quarter",
+      "metadata": "quarter/metadata.json",
+      "mesh": "quarter/fig_web.json",
+      "thumbnail": "quarter/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

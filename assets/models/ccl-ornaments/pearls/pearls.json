@@ -1,0 +1,21 @@
+{
+  "assetId": "pearls",
+  "displayName": "Pearls",
+  "category": "ornaments",
+  "defaultVariant": "single",
+  "variants": [
+    {
+      "id": "single",
+      "metadata": "single/metadata.json",
+      "mesh": "single/pearls_web.json",
+      "thumbnail": "single/thumbnail.png"
+    },
+    {
+      "id": "cluster",
+      "metadata": "cluster/metadata.json",
+      "mesh": "cluster/pearls_web.json",
+      "thumbnail": "cluster/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

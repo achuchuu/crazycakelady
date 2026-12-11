@@ -1,0 +1,84 @@
+{
+  "assetId": "star.classic",
+  "familyId": "star",
+  "variantId": "classic",
+  "category": "piping",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.0170146218521606,
+    0.013,
+    0.01745218455596682
+  ],
+  "bounds": [
+    [
+      -0.0085073109260803,
+      0.0,
+      -0.00872609227798341
+    ],
+    [
+      0.0085073109260803,
+      0.013,
+      0.00872609227798341
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.0085073109260803,
+      0.0,
+      -0.00872609227798341
+    ],
+    "max": [
+      0.0085073109260803,
+      0.013,
+      0.00872609227798341
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "star_web.json",
+  "glb": "star_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3136,
+    "vertices": 1626,
+    "glbBytes": 98388,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "patternRole": "individual",
+  "repeatAxis": "+X",
+  "nominalRepeatSpanM": 0.0170146218521606,
+  "note": "static reference mesh; perimeter fitting requires procedural path generation"
+}

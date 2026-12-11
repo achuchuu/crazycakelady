@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "magnolia",
+  "displayName": "Magnolia",
+  "botanicalReference": "Magnolia grandiflora-inspired",
+  "morphology": "nine broad tepals, elongated central axis, stamens and carpels",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 10.5,
+  "dimensionsWebXYZ": [
+    0.10487847402691841,
+    0.0372765026986599,
+    0.10475476831197739
+  ],
+  "boundsWeb": [
+    [
+      -0.04492047429084778,
+      0.0,
+      -0.05113283172249794
+    ],
+    [
+      0.05995799973607063,
+      0.0372765026986599,
+      0.053621936589479446
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal",
+    "Center_Green",
+    "Stamen_Cream",
+    "Pollen"
+  ],
+  "defaultBaseColorLinear": [
+    0.96,
+    0.89,
+    0.71
+  ],
+  "placement": {
+    "role": "primary_focal",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.08914670292288064,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        0.007518762722611427,
+        0.01863825134932995,
+        0.0012445524334907532
+      ],
+      "dimensions": [
+        0.10487847402691841,
+        0.0372765026986599,
+        0.10475476831197739
+      ]
+    }
+  },
+  "triangleBudgetMax": 5000,
+  "stats": {
+    "high": {
+      "vertices": 14466,
+      "triangles": 28524,
+      "primitives": 102,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Center_Green",
+        "Stamen_Cream",
+        "Pollen"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.044958580285310745,
+          0.0,
+          -0.05119892954826355
+        ],
+        [
+          0.06004142016172409,
+          0.03728058561682701,
+          0.05365670472383499
+        ]
+      ],
+      "file": "ccl_magnolia_bloom_high.glb",
+      "bytes": 644184,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 2628,
+      "triangles": 4848,
+      "primitives": 5,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Center_Green",
+        "Stamen_Cream",
+        "Pollen"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.04492047429084778,
+          0.0,
+          -0.05113283172249794
+        ],
+        [
+          0.05995799973607063,
+          0.0372765026986599,
+          0.053621936589479446
+        ]
+      ],
+      "file": "magnolia_web.glb",
+      "bytes": 159464,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

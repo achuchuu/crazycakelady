@@ -1,0 +1,21 @@
+{
+  "assetId": "spiral_candle",
+  "displayName": "Spiral Candle",
+  "category": "toppers",
+  "defaultVariant": "unlit",
+  "variants": [
+    {
+      "id": "unlit",
+      "metadata": "unlit/metadata.json",
+      "mesh": "unlit/spiral_candle_web.json",
+      "thumbnail": "unlit/thumbnail.png"
+    },
+    {
+      "id": "lit",
+      "metadata": "lit/metadata.json",
+      "mesh": "lit/spiral_candle_web.json",
+      "thumbnail": "lit/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

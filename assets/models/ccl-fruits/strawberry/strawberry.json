@@ -1,0 +1,29 @@
+{
+  "assetId": "strawberry",
+  "displayName": "Strawberry",
+  "category": "fruit",
+  "reference": "Fragaria \u00d7 ananassa",
+  "defaultVariant": "whole",
+  "variants": [
+    {
+      "id": "whole",
+      "metadata": "whole/metadata.json",
+      "mesh": "whole/strawberry_web.json",
+      "thumbnail": "whole/thumbnail.png"
+    },
+    {
+      "id": "half",
+      "metadata": "half/metadata.json",
+      "mesh": "half/strawberry_web.json",
+      "thumbnail": "half/thumbnail.png"
+    },
+    {
+      "id": "slice",
+      "metadata": "slice/metadata.json",
+      "mesh": "slice/strawberry_web.json",
+      "thumbnail": "slice/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

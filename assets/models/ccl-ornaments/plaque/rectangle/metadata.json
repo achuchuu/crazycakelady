@@ -1,0 +1,80 @@
+{
+  "assetId": "plaque.rectangle",
+  "familyId": "plaque",
+  "variantId": "rectangle",
+  "category": "ornaments",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.07,
+    0.003,
+    0.044
+  ],
+  "bounds": [
+    [
+      -0.035,
+      0.0,
+      -0.022
+    ],
+    [
+      0.035,
+      0.003,
+      0.022
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.035,
+      0.0,
+      -0.022
+    ],
+    "max": [
+      0.035,
+      0.003,
+      0.022
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "plaque_web.json",
+  "glb": "plaque_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 140,
+    "vertices": 144,
+    "glbBytes": 9260,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified"
+}

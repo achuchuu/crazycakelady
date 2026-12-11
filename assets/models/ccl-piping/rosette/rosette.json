@@ -1,0 +1,15 @@
+{
+  "assetId": "rosette",
+  "displayName": "Rosette",
+  "category": "piping",
+  "defaultVariant": "classic",
+  "variants": [
+    {
+      "id": "classic",
+      "metadata": "classic/metadata.json",
+      "mesh": "classic/rosette_web.json",
+      "thumbnail": "classic/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

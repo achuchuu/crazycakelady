@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "orchid",
+  "displayName": "Orchid",
+  "botanicalReference": "Phalaenopsis hybrid",
+  "morphology": "three sepals, two broad lateral petals, three-lobed lip and column",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 8.0,
+  "dimensionsWebXYZ": [
+    0.07999811321496964,
+    0.02053813263773918,
+    0.06472644582390785
+  ],
+  "boundsWeb": [
+    [
+      -0.039545465260744095,
+      0.0,
+      -0.04172837361693382
+    ],
+    [
+      0.04045264795422554,
+      0.02053813263773918,
+      0.02299807220697403
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal",
+    "Lip",
+    "Pollen",
+    "Column"
+  ],
+  "defaultBaseColorLinear": [
+    0.96,
+    0.89,
+    0.88
+  ],
+  "placement": {
+    "role": "secondary_focal",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.06799839623272419,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        0.00045359134674072266,
+        0.01026906631886959,
+        -0.009365150704979897
+      ],
+      "dimensions": [
+        0.07999811321496964,
+        0.02053813263773918,
+        0.06472644582390785
+      ]
+    }
+  },
+  "triangleBudgetMax": 6000,
+  "stats": {
+    "high": {
+      "vertices": 8910,
+      "triangles": 17768,
+      "primitives": 13,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Lip",
+        "Pollen",
+        "Column"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.03955193608999252,
+          0.0,
+          -0.04176256060600281
+        ],
+        [
+          0.040448062121868134,
+          0.020567674189805984,
+          0.023198449984192848
+        ]
+      ],
+      "file": "ccl_orchid_phalaenopsis_high.glb",
+      "bytes": 438508,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 2370,
+      "triangles": 4688,
+      "primitives": 5,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Lip",
+        "Pollen",
+        "Column"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.039545465260744095,
+          0.0,
+          -0.04172837361693382
+        ],
+        [
+          0.04045264795422554,
+          0.02053813263773918,
+          0.02299807220697403
+        ]
+      ],
+      "file": "orchid_web.glb",
+      "bytes": 147056,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

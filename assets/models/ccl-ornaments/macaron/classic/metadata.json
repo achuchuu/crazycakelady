@@ -1,0 +1,80 @@
+{
+  "assetId": "macaron.classic",
+  "familyId": "macaron",
+  "variantId": "classic",
+  "category": "ornaments",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.03888654251122814,
+    0.03,
+    0.03914675982946357
+  ],
+  "bounds": [
+    [
+      -0.01944327125561407,
+      0.0,
+      -0.019573379914731785
+    ],
+    [
+      0.01944327125561407,
+      0.03,
+      0.019573379914731785
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.01944327125561407,
+      0.0,
+      -0.019573379914731785
+    ],
+    "max": [
+      0.01944327125561407,
+      0.03,
+      0.019573379914731785
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "macaron_web.json",
+  "glb": "macaron_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3120,
+    "vertices": 1999,
+    "glbBytes": 118472,
+    "materialGroups": 3,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified"
+}

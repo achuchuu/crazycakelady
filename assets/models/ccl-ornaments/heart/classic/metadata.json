@@ -1,0 +1,86 @@
+{
+  "assetId": "heart.classic",
+  "familyId": "heart",
+  "variantId": "classic",
+  "category": "ornaments",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.035,
+    0.033,
+    0.0092
+  ],
+  "bounds": [
+    [
+      -0.0175,
+      0.0,
+      -0.0046
+    ],
+    [
+      0.0175,
+      0.033,
+      0.0046
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.0175,
+      0.0,
+      -0.0046
+    ],
+    "max": [
+      0.0175,
+      0.033,
+      0.0046
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "heart_web.json",
+  "glb": "heart_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 2700,
+    "vertices": 1545,
+    "glbBytes": 91856,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "sidePlacementHint": {
+    "supportDirection": "-Z",
+    "presentationDirection": "+Z",
+    "contactPlaneZ": -0.0046,
+    "requiresSurfaceClearanceCheck": true
+  }
+}

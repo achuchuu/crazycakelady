@@ -1,0 +1,118 @@
+{
+  "assetId": "blackberry.single",
+  "familyId": "blackberry",
+  "variantId": "single",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.01096092,
+      0.0,
+      -0.01113333
+    ],
+    [
+      0.01096092,
+      0.02506555,
+      0.01113333
+    ]
+  ],
+  "dimensionsM": [
+    0.02192184,
+    0.02506555,
+    0.02226666
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.010960920577197933,
+      0.0,
+      -0.011133328536852352
+    ],
+    "max": [
+      0.010960920577197933,
+      0.025065545299411768,
+      0.011133328536852352
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "filler",
+  "mesh": "blackberry_web.json",
+  "glb": "blackberry_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3984,
+    "vertices": 3222,
+    "materialGroups": 4,
+    "glbBytes": 666380,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 0,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 4800,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.00168971,
+    0.0,
+    -5.152e-05
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Rubus, commercial blackberry",
+  "textures": [
+    {
+      "path": "../textures/skin_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

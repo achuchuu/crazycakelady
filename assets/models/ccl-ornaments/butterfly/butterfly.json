@@ -1,0 +1,21 @@
+{
+  "assetId": "butterfly",
+  "displayName": "Butterfly",
+  "category": "ornaments",
+  "defaultVariant": "open",
+  "variants": [
+    {
+      "id": "open",
+      "metadata": "open/metadata.json",
+      "mesh": "open/butterfly_web.json",
+      "thumbnail": "open/thumbnail.png"
+    },
+    {
+      "id": "lifted",
+      "metadata": "lifted/metadata.json",
+      "mesh": "lifted/butterfly_web.json",
+      "thumbnail": "lifted/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

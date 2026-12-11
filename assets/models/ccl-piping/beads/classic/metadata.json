@@ -1,0 +1,84 @@
+{
+  "assetId": "beads.classic",
+  "familyId": "beads",
+  "variantId": "classic",
+  "category": "piping",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.007918571535047462,
+    0.008,
+    0.007918571535047462
+  ],
+  "bounds": [
+    [
+      -0.003959285767523731,
+      0.0,
+      -0.003959285767523731
+    ],
+    [
+      0.003959285767523731,
+      0.008,
+      0.003959285767523731
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.003959285767523731,
+      0.0,
+      -0.003959285767523731
+    ],
+    "max": [
+      0.003959285767523731,
+      0.008,
+      0.003959285767523731
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "beads_web.json",
+  "glb": "beads_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 400,
+    "vertices": 250,
+    "glbBytes": 15908,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "patternRole": "repeat_unit",
+  "repeatAxis": "+X",
+  "nominalRepeatSpanM": 0.007918571535047462,
+  "note": "static reference mesh; perimeter fitting requires procedural path generation"
+}

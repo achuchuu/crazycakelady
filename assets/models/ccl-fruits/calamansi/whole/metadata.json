@@ -1,0 +1,118 @@
+{
+  "assetId": "calamansi.whole",
+  "familyId": "calamansi",
+  "variantId": "whole",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.01397767,
+      0.0,
+      -0.01384874
+    ],
+    [
+      0.01397767,
+      0.0269016,
+      0.01384874
+    ]
+  ],
+  "dimensionsM": [
+    0.02795534,
+    0.0269016,
+    0.02769748
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.013977667466845244,
+      0.0,
+      -0.013848740989337928
+    ],
+    "max": [
+      0.013977667466845244,
+      0.026901600000000005,
+      0.013848740989337928
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "calamansi_web.json",
+  "glb": "calamansi_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 1034,
+    "vertices": 627,
+    "materialGroups": 3,
+    "glbBytes": 287720,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 1,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 1200,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    1.473e-05,
+    0.0,
+    -0.00010501
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Citrus \u00d7 microcarpa, Philippine calamansi",
+  "textures": [
+    {
+      "path": "../textures/rind_base.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_normal.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

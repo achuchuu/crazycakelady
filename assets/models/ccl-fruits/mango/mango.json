@@ -1,0 +1,29 @@
+{
+  "assetId": "mango",
+  "displayName": "Mango",
+  "category": "fruit",
+  "reference": "Mangifera indica, Carabao flesh",
+  "defaultVariant": "slice",
+  "variants": [
+    {
+      "id": "slice",
+      "metadata": "slice/metadata.json",
+      "mesh": "slice/mango_web.json",
+      "thumbnail": "slice/thumbnail.png"
+    },
+    {
+      "id": "cube",
+      "metadata": "cube/metadata.json",
+      "mesh": "cube/mango_web.json",
+      "thumbnail": "cube/thumbnail.png"
+    },
+    {
+      "id": "rose",
+      "metadata": "rose/metadata.json",
+      "mesh": "rose/mango_web.json",
+      "thumbnail": "rose/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

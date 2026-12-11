@@ -1,0 +1,29 @@
+{
+  "assetId": "calamansi",
+  "displayName": "Calamansi",
+  "category": "fruit",
+  "reference": "Citrus \u00d7 microcarpa, Philippine calamansi",
+  "defaultVariant": "whole",
+  "variants": [
+    {
+      "id": "whole",
+      "metadata": "whole/metadata.json",
+      "mesh": "whole/calamansi_web.json",
+      "thumbnail": "whole/thumbnail.png"
+    },
+    {
+      "id": "half",
+      "metadata": "half/metadata.json",
+      "mesh": "half/calamansi_web.json",
+      "thumbnail": "half/thumbnail.png"
+    },
+    {
+      "id": "branch_cluster",
+      "metadata": "branch_cluster/metadata.json",
+      "mesh": "branch_cluster/calamansi_web.json",
+      "thumbnail": "branch_cluster/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

@@ -1,0 +1,15 @@
+{
+  "assetId": "swirl",
+  "displayName": "Swirl",
+  "category": "piping",
+  "defaultVariant": "classic",
+  "variants": [
+    {
+      "id": "classic",
+      "metadata": "classic/metadata.json",
+      "mesh": "classic/swirl_web.json",
+      "thumbnail": "classic/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

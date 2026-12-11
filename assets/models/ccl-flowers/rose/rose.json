@@ -1,0 +1,124 @@
+{
+  "assetId": "rose",
+  "version": "2.0",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 8,
+  "petals": 43,
+  "dimensionsWebXYZ": [
+    0.07095128297805786,
+    0.030502652749419212,
+    0.07997826486825943
+  ],
+  "boundsWeb": [
+    [
+      -0.03479304537177086,
+      0.0,
+      -0.039404477924108505
+    ],
+    [
+      0.036158237606287,
+      0.030502652749419212,
+      0.040573786944150925
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterial": "Sepal",
+  "placement": {
+    "role": "primary_focal",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "contactRadiusMeters": 0.006670042478106597,
+    "suggestedSpacingMeters": 0.065,
+    "suggestedScaleRange": [
+      0.6,
+      1.3
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "ellipsoid",
+      "center": [
+        0.0006825961172580719,
+        0.015251326374709606,
+        0.0005846545100212097
+      ],
+      "radii": [
+        0.03547564148902893,
+        0.015251326374709606,
+        0.039989132434129715
+      ]
+    }
+  },
+  "stats": {
+    "high": {
+      "vertices": 33658,
+      "triangles": 67116,
+      "primitives": 50,
+      "bounds": [
+        [
+          -0.0352146290242672,
+          0.0,
+          -0.03941657394170761
+        ],
+        [
+          0.036462195217609406,
+          0.030535517260432243,
+          0.040583424270153046
+        ]
+      ],
+      "file": "ccl_rose_garden_high.glb",
+      "bytes": 1288364,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 4598,
+      "triangles": 8996,
+      "primitives": 2,
+      "bounds": [
+        [
+          -0.03479304537177086,
+          0.0,
+          -0.039404477924108505
+        ],
+        [
+          0.036158237606287,
+          0.030502652749419212,
+          0.040573786944150925
+        ]
+      ],
+      "file": "rose_web.glb",
+      "bytes": 276188,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural interpretation; not botanical scan.",
+    "Native Blender file requires local Blender.",
+    "Browser integration untested; JSON and vertex tint require renderer support.",
+    "No baked normal or roughness maps. Placement suggestions are not bakery specifications."
+  ],
+  "displayName": "Rose"
+}

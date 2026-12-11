@@ -1,0 +1,118 @@
+{
+  "assetId": "fig.whole",
+  "familyId": "fig",
+  "variantId": "whole",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.02281509,
+      0.0,
+      -0.0221692
+    ],
+    [
+      0.02281509,
+      0.06194335,
+      0.0221692
+    ]
+  ],
+  "dimensionsM": [
+    0.04563018,
+    0.06194335,
+    0.0443384
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.022815085785549423,
+      0.0,
+      -0.022169204940462196
+    ],
+    "max": [
+      0.022815085785549423,
+      0.0619433504098483,
+      0.022169204940462196
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "fig_web.json",
+  "glb": "fig_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 1294,
+    "vertices": 763,
+    "materialGroups": 3,
+    "glbBytes": 715740,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 0,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 1800,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.0,
+    0.0,
+    -0.00023375
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Ficus carica, purple common fig",
+  "textures": [
+    {
+      "path": "../textures/skin_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

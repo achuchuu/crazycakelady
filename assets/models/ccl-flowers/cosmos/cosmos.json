@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "cosmos",
+  "displayName": "Cosmos",
+  "botanicalReference": "Cosmos bipinnatus single cultivar",
+  "morphology": "eight broad wedge-shaped ray florets, scalloped tips and golden disk",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 5.0,
+  "dimensionsWebXYZ": [
+    0.04860859736800194,
+    0.00794269423931837,
+    0.04991350509226322
+  ],
+  "boundsWeb": [
+    [
+      -0.02445564605295658,
+      0.0,
+      -0.02487989142537117
+    ],
+    [
+      0.024152951315045357,
+      0.00794269423931837,
+      0.02503361366689205
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal",
+    "Pollen"
+  ],
+  "defaultBaseColorLinear": [
+    0.86,
+    0.35,
+    0.55
+  ],
+  "placement": {
+    "role": "supporting",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.042426479328423736,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        -0.00015134736895561218,
+        0.003971347119659185,
+        7.686112076044083e-05
+      ],
+      "dimensions": [
+        0.04860859736800194,
+        0.00794269423931837,
+        0.04991350509226322
+      ]
+    }
+  },
+  "triangleBudgetMax": 3000,
+  "stats": {
+    "high": {
+      "vertices": 10378,
+      "triangles": 20404,
+      "primitives": 88,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Pollen"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.02446061559021473,
+          0.0,
+          -0.02488219179213047
+        ],
+        [
+          0.02417314425110817,
+          0.00794269423931837,
+          0.02511780709028244
+        ]
+      ],
+      "file": "ccl_cosmos_high.glb",
+      "bytes": 489720,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 1662,
+      "triangles": 2972,
+      "primitives": 3,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Pollen"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.02445564605295658,
+          0.0,
+          -0.02487989142537117
+        ],
+        [
+          0.024152951315045357,
+          0.00794269423931837,
+          0.02503361366689205
+        ]
+      ],
+      "file": "cosmos_web.glb",
+      "bytes": 99508,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

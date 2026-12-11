@@ -1,0 +1,29 @@
+{
+  "assetId": "cherry",
+  "displayName": "Cherry",
+  "category": "fruit",
+  "reference": "Prunus avium",
+  "defaultVariant": "single",
+  "variants": [
+    {
+      "id": "single",
+      "metadata": "single/metadata.json",
+      "mesh": "single/cherry_web.json",
+      "thumbnail": "single/thumbnail.png"
+    },
+    {
+      "id": "paired",
+      "metadata": "paired/metadata.json",
+      "mesh": "paired/cherry_web.json",
+      "thumbnail": "paired/thumbnail.png"
+    },
+    {
+      "id": "stemless",
+      "metadata": "stemless/metadata.json",
+      "mesh": "stemless/cherry_web.json",
+      "thumbnail": "stemless/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

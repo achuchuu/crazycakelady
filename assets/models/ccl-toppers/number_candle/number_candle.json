@@ -1,0 +1,69 @@
+{
+  "assetId": "number_candle",
+  "displayName": "Number Candle",
+  "category": "toppers",
+  "defaultVariant": "0",
+  "variants": [
+    {
+      "id": "0",
+      "metadata": "0/metadata.json",
+      "mesh": "0/number_candle_web.json",
+      "thumbnail": "0/thumbnail.png"
+    },
+    {
+      "id": "1",
+      "metadata": "1/metadata.json",
+      "mesh": "1/number_candle_web.json",
+      "thumbnail": "1/thumbnail.png"
+    },
+    {
+      "id": "2",
+      "metadata": "2/metadata.json",
+      "mesh": "2/number_candle_web.json",
+      "thumbnail": "2/thumbnail.png"
+    },
+    {
+      "id": "3",
+      "metadata": "3/metadata.json",
+      "mesh": "3/number_candle_web.json",
+      "thumbnail": "3/thumbnail.png"
+    },
+    {
+      "id": "4",
+      "metadata": "4/metadata.json",
+      "mesh": "4/number_candle_web.json",
+      "thumbnail": "4/thumbnail.png"
+    },
+    {
+      "id": "5",
+      "metadata": "5/metadata.json",
+      "mesh": "5/number_candle_web.json",
+      "thumbnail": "5/thumbnail.png"
+    },
+    {
+      "id": "6",
+      "metadata": "6/metadata.json",
+      "mesh": "6/number_candle_web.json",
+      "thumbnail": "6/thumbnail.png"
+    },
+    {
+      "id": "7",
+      "metadata": "7/metadata.json",
+      "mesh": "7/number_candle_web.json",
+      "thumbnail": "7/thumbnail.png"
+    },
+    {
+      "id": "8",
+      "metadata": "8/metadata.json",
+      "mesh": "8/number_candle_web.json",
+      "thumbnail": "8/thumbnail.png"
+    },
+    {
+      "id": "9",
+      "metadata": "9/metadata.json",
+      "mesh": "9/number_candle_web.json",
+      "thumbnail": "9/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

@@ -1,0 +1,131 @@
+{
+  "assetId": "mango.slice",
+  "familyId": "mango",
+  "variantId": "slice",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "edge_upright",
+      "position": [
+        -0.03948935575072759,
+        0.003246067086153013,
+        0.00011328181061552123
+      ],
+      "supportNormal": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.03948936,
+      0.0,
+      -0.01668139
+    ],
+    [
+      0.03948936,
+      0.01417249,
+      0.01668139
+    ]
+  ],
+  "dimensionsM": [
+    0.07897872,
+    0.01417249,
+    0.03336278
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.03948935575072759,
+      0.0,
+      -0.016681392017833502
+    ],
+    "max": [
+      0.03948935575072759,
+      0.01417249435458708,
+      0.016681392017833502
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "slice_accent",
+  "mesh": "mango_web.json",
+  "glb": "mango_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 608,
+    "vertices": 306,
+    "materialGroups": 1,
+    "glbBytes": 557612,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 0,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 1500,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.03835464,
+    5.31e-05,
+    0.00039149
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Mangifera indica, Carabao flesh",
+  "textures": [
+    {
+      "path": "../textures/skin_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

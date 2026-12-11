@@ -1,0 +1,118 @@
+{
+  "assetId": "lime.whole",
+  "familyId": "lime",
+  "variantId": "whole",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.02042117,
+      0.0,
+      -0.02027175
+    ],
+    [
+      0.02042117,
+      0.0441584,
+      0.02027175
+    ]
+  ],
+  "dimensionsM": [
+    0.04084234,
+    0.0441584,
+    0.0405435
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.020421171906708918,
+      0.0,
+      -0.02027175467591341
+    ],
+    "max": [
+      0.020421171906708918,
+      0.0441584,
+      0.02027175467591341
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "lime_web.json",
+  "glb": "lime_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 1316,
+    "vertices": 777,
+    "materialGroups": 3,
+    "glbBytes": 296196,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 1,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 1400,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.00026709,
+    0.0,
+    7.74e-06
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Citrus aurantiifolia, Philippine dayap",
+  "textures": [
+    {
+      "path": "../textures/rind_base.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_normal.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

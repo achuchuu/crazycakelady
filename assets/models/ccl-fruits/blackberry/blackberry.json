@@ -1,0 +1,23 @@
+{
+  "assetId": "blackberry",
+  "displayName": "Blackberry",
+  "category": "fruit",
+  "reference": "Rubus, commercial blackberry",
+  "defaultVariant": "single",
+  "variants": [
+    {
+      "id": "single",
+      "metadata": "single/metadata.json",
+      "mesh": "single/blackberry_web.json",
+      "thumbnail": "single/thumbnail.png"
+    },
+    {
+      "id": "cluster",
+      "metadata": "cluster/metadata.json",
+      "mesh": "cluster/blackberry_web.json",
+      "thumbnail": "cluster/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

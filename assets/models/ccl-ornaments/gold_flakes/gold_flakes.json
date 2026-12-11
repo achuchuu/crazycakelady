@@ -1,0 +1,15 @@
+{
+  "assetId": "gold_flakes",
+  "displayName": "Gold Flakes",
+  "category": "ornaments",
+  "defaultVariant": "cluster",
+  "variants": [
+    {
+      "id": "cluster",
+      "metadata": "cluster/metadata.json",
+      "mesh": "cluster/gold_flakes_web.json",
+      "thumbnail": "cluster/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

@@ -1,0 +1,152 @@
+{
+  "assetId": "lemon.slice",
+  "familyId": "lemon",
+  "variantId": "slice",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "edge_upright",
+      "position": [
+        -0.025400880573977658,
+        0.0022170405569716975,
+        -0.0002074115530388082
+      ],
+      "supportNormal": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.02540088,
+      0.0,
+      -0.0251547
+    ],
+    [
+      0.02540088,
+      0.0069607,
+      0.0251547
+    ]
+  ],
+  "dimensionsM": [
+    0.05080176,
+    0.0069607,
+    0.0503094
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.025400880573977658,
+      0.0,
+      -0.025154704708095207
+    ],
+    "max": [
+      0.025400880573977658,
+      0.0069606950509108236,
+      0.025154704708095207
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "slice_accent",
+  "mesh": "lemon_web.json",
+  "glb": "lemon_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 2736,
+    "vertices": 2331,
+    "materialGroups": 5,
+    "glbBytes": 1196308,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 11,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 2800,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    0.00487856,
+    5.798e-05,
+    0.00825949
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Citrus limon, Eureka/Lisbon-like",
+  "textures": [
+    {
+      "path": "../textures/cut_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/rind_base.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_normal.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

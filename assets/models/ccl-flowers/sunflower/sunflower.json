@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "sunflower",
+  "displayName": "Sunflower",
+  "botanicalReference": "Helianthus annuus ornamental type",
+  "morphology": "30 elongated ray florets and spiral disk with green bracts",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 8.0,
+  "dimensionsWebXYZ": [
+    0.07981596887111664,
+    0.012307877652347088,
+    0.07977422699332237
+  ],
+  "boundsWeb": [
+    [
+      -0.03981122374534607,
+      0.0,
+      -0.039984505623579025
+    ],
+    [
+      0.04000474512577057,
+      0.012307877652347088,
+      0.03978972136974335
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal",
+    "Disk_Dark"
+  ],
+  "defaultBaseColorLinear": [
+    0.99,
+    0.64,
+    0.065
+  ],
+  "placement": {
+    "role": "primary_focal",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.06784357354044913,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        9.676069021224976e-05,
+        0.006153938826173544,
+        -9.739212691783905e-05
+      ],
+      "dimensions": [
+        0.07981596887111664,
+        0.012307877652347088,
+        0.07977422699332237
+      ]
+    }
+  },
+  "triangleBudgetMax": 7000,
+  "stats": {
+    "high": {
+      "vertices": 25524,
+      "triangles": 50312,
+      "primitives": 184,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Disk_Dark"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.039863161742687225,
+          0.0,
+          -0.0399850457906723
+        ],
+        [
+          0.04013683646917343,
+          0.012307877652347088,
+          0.03981177136301994
+        ]
+      ],
+      "file": "ccl_sunflower_high.glb",
+      "bytes": 1108524,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 3452,
+      "triangles": 6168,
+      "primitives": 3,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Disk_Dark"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.03981122374534607,
+          0.0,
+          -0.039984505623579025
+        ],
+        [
+          0.04000474512577057,
+          0.012307877652347088,
+          0.03978972136974335
+        ]
+      ],
+      "file": "sunflower_web.glb",
+      "bytes": 202332,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

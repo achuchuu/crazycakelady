@@ -1,0 +1,80 @@
+{
+  "assetId": "sprinkles.cluster",
+  "familyId": "sprinkles",
+  "variantId": "cluster",
+  "category": "ornaments",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.03716950100739285,
+    0.0017330850254378962,
+    0.03591858623663644
+  ],
+  "bounds": [
+    [
+      -0.018584750503696425,
+      0.0,
+      -0.01795929311831822
+    ],
+    [
+      0.018584750503696425,
+      0.0017330850254378962,
+      0.01795929311831822
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.018584750503696425,
+      0.0,
+      -0.01795929311831822
+    ],
+    "max": [
+      0.018584750503696425,
+      0.0017330850254378962,
+      0.01795929311831822
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "sprinkles_web.json",
+  "glb": "sprinkles_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 896,
+    "vertices": 576,
+    "glbBytes": 39352,
+    "materialGroups": 5,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified"
+}

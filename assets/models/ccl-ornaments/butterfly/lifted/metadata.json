@@ -1,0 +1,86 @@
+{
+  "assetId": "butterfly.lifted",
+  "familyId": "butterfly",
+  "variantId": "lifted",
+  "category": "ornaments",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.08328411660962155,
+    0.052505688770699874,
+    0.03717385143268688
+  ],
+  "bounds": [
+    [
+      -0.041642058304810776,
+      0.0,
+      -0.01858692571634344
+    ],
+    [
+      0.041642058304810776,
+      0.052505688770699874,
+      0.018586925716343437
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.041642058304810776,
+      0.0,
+      -0.01858692571634344
+    ],
+    "max": [
+      0.041642058304810776,
+      0.052505688770699874,
+      0.018586925716343437
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "butterfly_web.json",
+  "glb": "butterfly_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 5744,
+    "vertices": 3177,
+    "glbBytes": 189656,
+    "materialGroups": 2,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "sidePlacementHint": {
+    "supportDirection": "-Z",
+    "presentationDirection": "+Z",
+    "contactPlaneZ": -0.01858692571634344,
+    "requiresSurfaceClearanceCheck": true
+  }
+}

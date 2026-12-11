@@ -1,0 +1,139 @@
+{
+  "assetId": "kiwi.wedge",
+  "familyId": "kiwi",
+  "variantId": "wedge",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.01144649,
+      0.0,
+      -0.03
+    ],
+    [
+      0.01144649,
+      0.02246444,
+      0.03
+    ]
+  ],
+  "dimensionsM": [
+    0.02289298,
+    0.02246444,
+    0.06
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.011446494234514203,
+      0.0,
+      -0.03
+    ],
+    "max": [
+      0.011446494234514203,
+      0.022464435897034226,
+      0.03
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "slice_accent",
+  "mesh": "kiwi_web.json",
+  "glb": "kiwi_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 2392,
+    "vertices": 1792,
+    "materialGroups": 3,
+    "glbBytes": 1538236,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 3,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 3500,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.00937669,
+    2.808e-05,
+    -0.00188372
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Actinidia deliciosa, Hayward-like",
+  "textures": [
+    {
+      "path": "../textures/cut_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/skin_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

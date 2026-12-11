@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "dahlia",
+  "displayName": "Dahlia",
+  "botanicalReference": "Dahlia hybrid informal decorative type",
+  "morphology": "81 overlapping folded ray florets in offset whorls",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 9.0,
+  "dimensionsWebXYZ": [
+    0.08975467085838318,
+    0.03649701923131943,
+    0.08877270668745041
+  ],
+  "boundsWeb": [
+    [
+      -0.046400006860494614,
+      0.0,
+      -0.0449303574860096
+    ],
+    [
+      0.043354663997888565,
+      0.03649701923131943,
+      0.04384234920144081
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal"
+  ],
+  "defaultBaseColorLinear": [
+    0.61,
+    0.3,
+    0.49
+  ],
+  "placement": {
+    "role": "primary_focal",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.0762914702296257,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        -0.0015226714313030243,
+        0.018248509615659714,
+        -0.0005440041422843933
+      ],
+      "dimensions": [
+        0.08975467085838318,
+        0.03649701923131943,
+        0.08877270668745041
+      ]
+    }
+  },
+  "triangleBudgetMax": 10000,
+  "stats": {
+    "high": {
+      "vertices": 51054,
+      "triangles": 101744,
+      "primitives": 91,
+      "materials": [
+        "Sepal",
+        "Petal_Primary"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.04657506197690964,
+          0.0,
+          -0.04502977803349495
+        ],
+        [
+          0.04342493787407875,
+          0.03653089702129364,
+          0.043957073241472244
+        ]
+      ],
+      "file": "ccl_dahlia_decorative_high.glb",
+      "bytes": 1953196,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 5136,
+      "triangles": 9908,
+      "primitives": 2,
+      "materials": [
+        "Sepal",
+        "Petal_Primary"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.046400006860494614,
+          0.0,
+          -0.0449303574860096
+        ],
+        [
+          0.043354663997888565,
+          0.03649701923131943,
+          0.04384234920144081
+        ]
+      ],
+      "file": "dahlia_web.glb",
+      "bytes": 306492,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

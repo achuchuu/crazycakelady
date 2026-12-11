@@ -1,0 +1,29 @@
+{
+  "assetId": "kiwi",
+  "displayName": "Kiwi",
+  "category": "fruit",
+  "reference": "Actinidia deliciosa, Hayward-like",
+  "defaultVariant": "slice",
+  "variants": [
+    {
+      "id": "slice",
+      "metadata": "slice/metadata.json",
+      "mesh": "slice/kiwi_web.json",
+      "thumbnail": "slice/thumbnail.png"
+    },
+    {
+      "id": "half_slice",
+      "metadata": "half_slice/metadata.json",
+      "mesh": "half_slice/kiwi_web.json",
+      "thumbnail": "half_slice/thumbnail.png"
+    },
+    {
+      "id": "wedge",
+      "metadata": "wedge/metadata.json",
+      "mesh": "wedge/kiwi_web.json",
+      "thumbnail": "wedge/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

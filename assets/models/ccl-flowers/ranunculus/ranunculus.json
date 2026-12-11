@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "ranunculus",
+  "displayName": "Ranunculus",
+  "botanicalReference": "Ranunculus asiaticus double cultivar",
+  "morphology": "67 nested round-edged petals, compact layered cup",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 6.5,
+  "dimensionsWebXYZ": [
+    0.06405225396156311,
+    0.038296960294246674,
+    0.06494437158107758
+  ],
+  "boundsWeb": [
+    [
+      -0.03268115967512131,
+      0.0,
+      -0.03269003704190254
+    ],
+    [
+      0.0313710942864418,
+      0.038296960294246674,
+      0.032254334539175034
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal"
+  ],
+  "defaultBaseColorLinear": [
+    0.96,
+    0.8,
+    0.46
+  ],
+  "placement": {
+    "role": "secondary_focal",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.05520271584391594,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        -0.0006550326943397522,
+        0.019148480147123337,
+        -0.00021785125136375427
+      ],
+      "dimensions": [
+        0.06405225396156311,
+        0.038296960294246674,
+        0.06494437158107758
+      ]
+    }
+  },
+  "triangleBudgetMax": 10000,
+  "stats": {
+    "high": {
+      "vertices": 41364,
+      "triangles": 82432,
+      "primitives": 74,
+      "materials": [
+        "Sepal",
+        "Petal_Primary"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.032719679176807404,
+          0.0,
+          -0.032708462327718735
+        ],
+        [
+          0.03144280984997749,
+          0.03847261890769005,
+          0.032291535288095474
+        ]
+      ],
+      "file": "ccl_ranunculus_double_high.glb",
+      "bytes": 1586156,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 5028,
+      "triangles": 9760,
+      "primitives": 2,
+      "materials": [
+        "Sepal",
+        "Petal_Primary"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.03268115967512131,
+          0.0,
+          -0.03269003704190254
+        ],
+        [
+          0.0313710942864418,
+          0.038296960294246674,
+          0.032254334539175034
+        ]
+      ],
+      "file": "ranunculus_web.glb",
+      "bytes": 300824,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

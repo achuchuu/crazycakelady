@@ -1,0 +1,84 @@
+{
+  "assetId": "swag.classic",
+  "familyId": "swag",
+  "variantId": "classic",
+  "category": "piping",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.05621708617304762,
+    0.025499377375017302,
+    0.0073388244831104205
+  ],
+  "bounds": [
+    [
+      -0.02810854308652381,
+      0.0,
+      -0.0036694122415552102
+    ],
+    [
+      0.02810854308652381,
+      0.025499377375017302,
+      0.0036694122415552102
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.02810854308652381,
+      0.0,
+      -0.0036694122415552102
+    ],
+    "max": [
+      0.02810854308652381,
+      0.025499377375017302,
+      0.0036694122415552102
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "swag_web.json",
+  "glb": "swag_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3136,
+    "vertices": 1626,
+    "glbBytes": 98416,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "patternRole": "repeat_unit",
+  "repeatAxis": "+X",
+  "nominalRepeatSpanM": 0.05621708617304762,
+  "note": "static reference mesh; perimeter fitting requires procedural path generation"
+}

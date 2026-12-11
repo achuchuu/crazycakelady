@@ -1,0 +1,152 @@
+{
+  "assetId": "guava.half",
+  "familyId": "guava",
+  "variantId": "half",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "cut_face_down",
+      "position": [
+        -0.00822563486612885,
+        0.02861478248009937,
+        0.026467350774514273
+      ],
+      "supportNormal": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.02947017,
+      0.0,
+      -0.03229506
+    ],
+    [
+      0.02947017,
+      0.02861478,
+      0.03229506
+    ]
+  ],
+  "dimensionsM": [
+    0.05894034,
+    0.02861478,
+    0.06459012
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.0294701748040706,
+      0.0,
+      -0.03229506409119888
+    ],
+    "max": [
+      0.0294701748040706,
+      0.02861478248009937,
+      0.03229506409119888
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "guava_web.json",
+  "glb": "guava_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3084,
+    "vertices": 2155,
+    "materialGroups": 3,
+    "glbBytes": 1188076,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 3,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 3800,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    0.00020405,
+    0.00012025,
+    0.00243391
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Psidium guajava, pink flesh",
+  "textures": [
+    {
+      "path": "../textures/cut_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/skin_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

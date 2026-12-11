@@ -1,0 +1,21 @@
+{
+  "assetId": "ribbon_bow",
+  "displayName": "Ribbon Bow",
+  "category": "ornaments",
+  "defaultVariant": "classic",
+  "variants": [
+    {
+      "id": "classic",
+      "metadata": "classic/metadata.json",
+      "mesh": "classic/ribbon_bow_web.json",
+      "thumbnail": "classic/thumbnail.png"
+    },
+    {
+      "id": "relaxed",
+      "metadata": "relaxed/metadata.json",
+      "mesh": "relaxed/ribbon_bow_web.json",
+      "thumbnail": "relaxed/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

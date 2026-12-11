@@ -1,0 +1,152 @@
+{
+  "assetId": "lime.half",
+  "familyId": "lime",
+  "variantId": "half",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "cut_face_down",
+      "position": [
+        0.004778854870864913,
+        0.021895343630930396,
+        -0.006742142437672825
+      ],
+      "supportNormal": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.02049489,
+      0.0,
+      -0.02036138
+    ],
+    [
+      0.02049489,
+      0.02189534,
+      0.02036138
+    ]
+  ],
+  "dimensionsM": [
+    0.04098978,
+    0.02189534,
+    0.04072276
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.020494888282139797,
+      0.0,
+      -0.020361382465399633
+    ],
+    "max": [
+      0.020494888282139797,
+      0.021895343630930396,
+      0.020361382465399633
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "lime_web.json",
+  "glb": "lime_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 2880,
+    "vertices": 2004,
+    "materialGroups": 5,
+    "glbBytes": 1227140,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 6,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 3400,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.00022631,
+    0.0,
+    4.67e-05
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Citrus aurantiifolia, Philippine dayap",
+  "textures": [
+    {
+      "path": "../textures/cut_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/rind_base.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_normal.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

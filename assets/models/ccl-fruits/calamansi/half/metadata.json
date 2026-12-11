@@ -1,0 +1,152 @@
+{
+  "assetId": "calamansi.half",
+  "familyId": "calamansi",
+  "variantId": "half",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "cut_face_down",
+      "position": [
+        0.00312252609845184,
+        0.013195736728938978,
+        0.00738578537208732
+      ],
+      "supportNormal": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.01398539,
+      0.0,
+      -0.01382966
+    ],
+    [
+      0.01398539,
+      0.01319574,
+      0.01382966
+    ]
+  ],
+  "dimensionsM": [
+    0.02797078,
+    0.01319574,
+    0.02765932
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.013985389186057965,
+      0.0,
+      -0.013829659271023143
+    ],
+    "max": [
+      0.013985389186057965,
+      0.013195736728938978,
+      0.013829659271023143
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "calamansi_web.json",
+  "glb": "calamansi_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 2560,
+    "vertices": 1784,
+    "materialGroups": 5,
+    "glbBytes": 1230872,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 6,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 3200,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    1.304e-05,
+    0.0,
+    -0.00012118
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Citrus \u00d7 microcarpa, Philippine calamansi",
+  "textures": [
+    {
+      "path": "../textures/cut_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/rind_base.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_normal.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

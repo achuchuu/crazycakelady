@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "babys_breath",
+  "displayName": "Baby’s Breath",
+  "botanicalReference": "Gypsophila paniculata single-flowered sprig",
+  "morphology": "nine five-petaled blossoms on branching stems plus buds",
+  "instanceUnit": "sprig",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 4.0,
+  "dimensionsWebXYZ": [
+    0.03937348909676075,
+    0.0526273746509105,
+    0.03993101418018341
+  ],
+  "boundsWeb": [
+    [
+      -0.018429435789585114,
+      -0.00011987355537712574,
+      -0.02044338546693325
+    ],
+    [
+      0.020944053307175636,
+      0.05250750109553337,
+      0.01948762871325016
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Stem",
+    "Pollen"
+  ],
+  "defaultBaseColorLinear": [
+    0.96,
+    0.93,
+    0.83
+  ],
+  "placement": {
+    "role": "filler",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.0339413620531559,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 15,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        0.0012573087587952614,
+        0.026193813770078123,
+        -0.0004778783768415451
+      ],
+      "dimensions": [
+        0.03937348909676075,
+        0.0526273746509105,
+        0.03993101418018341
+      ]
+    }
+  },
+  "triangleBudgetMax": 4000,
+  "stats": {
+    "high": {
+      "vertices": 27438,
+      "triangles": 54580,
+      "primitives": 74,
+      "materials": [
+        "Stem",
+        "Petal_Primary",
+        "Pollen"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.018519986420869827,
+          -0.000125316102639772,
+          -0.020455827936530113
+        ],
+        [
+          0.021070832386612892,
+          0.05251925811171532,
+          0.019544171169400215
+        ]
+      ],
+      "file": "ccl_babys_breath_high.glb",
+      "bytes": 1071684,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 1983,
+      "triangles": 3670,
+      "primitives": 3,
+      "materials": [
+        "Stem",
+        "Petal_Primary",
+        "Pollen"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.018429435789585114,
+          -0.00011987355537712574,
+          -0.02044338546693325
+        ],
+        [
+          0.020944053307175636,
+          0.05250750109553337,
+          0.01948762871325016
+        ]
+      ],
+      "file": "babys_breath_web.glb",
+      "bytes": 119620,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "tulip",
+  "displayName": "Tulip",
+  "botanicalReference": "Tulipa single pink-white cultivar",
+  "morphology": "six overlapping upright cupped tepals in two staggered whorls, six stamens and central pistil",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 5.5,
+  "dimensionsWebXYZ": [
+    0.054426975548267365,
+    0.07852765917778015,
+    0.054722175002098083
+  ],
+  "boundsWeb": [
+    [
+      -0.02644585818052292,
+      0.0,
+      -0.02731049619615078
+    ],
+    [
+      0.027981117367744446,
+      0.07852765917778015,
+      0.027411678805947304
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal",
+    "Stamen_Cream",
+    "Pollen",
+    "Center_Green"
+  ],
+  "defaultBaseColorLinear": [
+    0.82,
+    0.29,
+    0.44
+  ],
+  "placement": {
+    "role": "vertical_accent",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.04651384875178337,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        0.0007676295936107635,
+        0.039263829588890076,
+        5.0591304898262024e-05
+      ],
+      "dimensions": [
+        0.054426975548267365,
+        0.07852765917778015,
+        0.054722175002098083
+      ]
+    }
+  },
+  "triangleBudgetMax": 4000,
+  "stats": {
+    "high": {
+      "vertices": 19570,
+      "triangles": 39048,
+      "primitives": 23,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Stamen_Cream",
+        "Pollen",
+        "Center_Green"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.026583973318338394,
+          0.0,
+          -0.02738870680332184
+        ],
+        [
+          0.028416026383638382,
+          0.07853685319423676,
+          0.027456095442175865
+        ]
+      ],
+      "file": "ccl_tulip_classic_high.glb",
+      "bytes": 807180,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 1918,
+      "triangles": 3744,
+      "primitives": 5,
+      "materials": [
+        "Sepal",
+        "Petal_Primary",
+        "Stamen_Cream",
+        "Pollen",
+        "Center_Green"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.02644585818052292,
+          0.0,
+          -0.02731049619615078
+        ],
+        [
+          0.027981117367744446,
+          0.07852765917778015,
+          0.027411678805947304
+        ]
+      ],
+      "file": "tulip_web.glb",
+      "bytes": 120668,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ],
+  "assetVersion": "2.0.0",
+  "tintModel": {
+    "material": "Petal_Primary",
+    "ivoryLinear": [
+      0.99,
+      0.96,
+      0.9
+    ],
+    "defaultTintLinear": [
+      0.82,
+      0.29,
+      0.44
+    ],
+    "formula": "colorWeight * mix(ivoryLinear, selectedTintLinear, tintWeight)",
+    "glb": "Default pink/ivory vertex colors; tint mask in Web JSON for independent recoloring. Blender base-color multiplication alone does not preserve ivory."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "assetId": "chocolate_curls",
+  "displayName": "Chocolate Curls",
+  "category": "ornaments",
+  "defaultVariant": "curl",
+  "variants": [
+    {
+      "id": "curl",
+      "metadata": "curl/metadata.json",
+      "mesh": "curl/chocolate_curls_web.json",
+      "thumbnail": "curl/thumbnail.png"
+    },
+    {
+      "id": "spiral",
+      "metadata": "spiral/metadata.json",
+      "mesh": "spiral/chocolate_curls_web.json",
+      "thumbnail": "spiral/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

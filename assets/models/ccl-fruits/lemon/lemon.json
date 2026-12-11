@@ -1,0 +1,35 @@
+{
+  "assetId": "lemon",
+  "displayName": "Lemon",
+  "category": "fruit",
+  "reference": "Citrus limon, Eureka/Lisbon-like",
+  "defaultVariant": "whole",
+  "variants": [
+    {
+      "id": "whole",
+      "metadata": "whole/metadata.json",
+      "mesh": "whole/lemon_web.json",
+      "thumbnail": "whole/thumbnail.png"
+    },
+    {
+      "id": "half",
+      "metadata": "half/metadata.json",
+      "mesh": "half/lemon_web.json",
+      "thumbnail": "half/thumbnail.png"
+    },
+    {
+      "id": "slice",
+      "metadata": "slice/metadata.json",
+      "mesh": "slice/lemon_web.json",
+      "thumbnail": "slice/thumbnail.png"
+    },
+    {
+      "id": "wedge",
+      "metadata": "wedge/metadata.json",
+      "mesh": "wedge/lemon_web.json",
+      "thumbnail": "wedge/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

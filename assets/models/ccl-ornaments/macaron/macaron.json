@@ -1,0 +1,15 @@
+{
+  "assetId": "macaron",
+  "displayName": "Macaron",
+  "category": "ornaments",
+  "defaultVariant": "classic",
+  "variants": [
+    {
+      "id": "classic",
+      "metadata": "classic/metadata.json",
+      "mesh": "classic/macaron_web.json",
+      "thumbnail": "classic/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

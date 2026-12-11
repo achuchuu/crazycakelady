@@ -1,0 +1,152 @@
+{
+  "assetId": "kiwi.slice",
+  "familyId": "kiwi",
+  "variantId": "slice",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "edge_upright",
+      "position": [
+        -0.022873029702571167,
+        0.003740000000000002,
+        -2.83420372478259e-18
+      ],
+      "supportNormal": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.02287303,
+      0.0,
+      -0.02213675
+    ],
+    [
+      0.02287303,
+      0.00748,
+      0.02213675
+    ]
+  ],
+  "dimensionsM": [
+    0.04574606,
+    0.00748,
+    0.0442735
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.022873029702571167,
+      0.0,
+      -0.022136753254591402
+    ],
+    "max": [
+      0.022873029702571167,
+      0.0074800000000000005,
+      0.022136753254591402
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "slice_accent",
+  "mesh": "kiwi_web.json",
+  "glb": "kiwi_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3416,
+    "vertices": 2763,
+    "materialGroups": 3,
+    "glbBytes": 1591040,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 3,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 4000,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    -0.00335959,
+    5.126e-05,
+    0.00628664
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Actinidia deliciosa, Hayward-like",
+  "textures": [
+    {
+      "path": "../textures/cut_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/skin_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

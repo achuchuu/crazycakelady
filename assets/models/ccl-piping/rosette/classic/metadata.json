@@ -1,0 +1,84 @@
+{
+  "assetId": "rosette.classic",
+  "familyId": "rosette",
+  "variantId": "classic",
+  "category": "piping",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.027794037494024426,
+    0.010010740052082419,
+    0.028131097502974878
+  ],
+  "bounds": [
+    [
+      -0.013897018747012213,
+      0.0,
+      -0.014065548751487439
+    ],
+    [
+      0.013897018747012213,
+      0.010010740052082419,
+      0.014065548751487439
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.013897018747012213,
+      0.0,
+      -0.014065548751487439
+    ],
+    "max": [
+      0.013897018747012213,
+      0.010010740052082419,
+      0.014065548751487439
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "rosette_web.json",
+  "glb": "rosette_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3136,
+    "vertices": 1626,
+    "glbBytes": 98420,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "patternRole": "individual",
+  "repeatAxis": "+X",
+  "nominalRepeatSpanM": 0.027794037494024426,
+  "note": "static reference mesh; perimeter fitting requires procedural path generation"
+}

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "peony",
+  "displayName": "Peony",
+  "botanicalReference": "Paeonia lactiflora double cultivar",
+  "morphology": "65 broad guard, folded middle and narrow ruffled inner petals; double bloom",
+  "instanceUnit": "single_bloom",
+  "units": "meters",
+  "sourceOutwardAxis": [
+    0,
+    0,
+    1
+  ],
+  "exportOutwardAxis": [
+    0,
+    1,
+    0
+  ],
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "nominalDiameterCm": 11.0,
+  "dimensionsWebXYZ": [
+    0.10626770928502083,
+    0.059267908334732056,
+    0.10893168300390244
+  ],
+  "boundsWeb": [
+    [
+      -0.052545152604579926,
+      0.0,
+      -0.05340960994362831
+    ],
+    [
+      0.0537225566804409,
+      0.059267908334732056,
+      0.055522073060274124
+    ]
+  ],
+  "recolorableMaterial": "Petal_Primary",
+  "fixedMaterials": [
+    "Sepal"
+  ],
+  "defaultBaseColorLinear": [
+    0.88,
+    0.52,
+    0.62
+  ],
+  "placement": {
+    "role": "primary_focal",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedSpacingMeters": 0.09259193055331706,
+    "suggestedScaleRange": [
+      0.65,
+      1.25
+    ],
+    "suggestedTiltDegrees": 25,
+    "collisionProxy": {
+      "type": "box",
+      "center": [
+        0.0005887020379304886,
+        0.029633954167366028,
+        0.0010562315583229065
+      ],
+      "dimensions": [
+        0.10626770928502083,
+        0.059267908334732056,
+        0.10893168300390244
+      ]
+    }
+  },
+  "triangleBudgetMax": 12000,
+  "stats": {
+    "high": {
+      "vertices": 40224,
+      "triangles": 80160,
+      "primitives": 72,
+      "materials": [
+        "Sepal",
+        "Petal_Primary"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.05319099873304367,
+          0.0,
+          -0.05360362306237221
+        ],
+        [
+          0.05420690402388573,
+          0.05942390486598015,
+          0.056396376341581345
+        ]
+      ],
+      "file": "ccl_peony_double_high.glb",
+      "bytes": 1542868,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    },
+    "web": {
+      "vertices": 5664,
+      "triangles": 11040,
+      "primitives": 2,
+      "materials": [
+        "Sepal",
+        "Petal_Primary"
+      ],
+      "consistent_winding": true,
+      "valid_indices": true,
+      "bounds": [
+        [
+          -0.052545152604579926,
+          0.0,
+          -0.05340960994362831
+        ],
+        [
+          0.0537225566804409,
+          0.059267908334732056,
+          0.055522073060274124
+        ]
+      ],
+      "file": "peony_web.glb",
+      "bytes": 339084,
+      "finite": true,
+      "all_shells_closed": true,
+      "no_degenerate_faces": true
+    }
+  },
+  "limitations": [
+    "Procedural sugar-flower interpretation, not a botanical scan.",
+    "Native .blend must be created locally with Blender; script unexecuted here.",
+    "No baked normal/roughness textures; material and neutral vertex color carry tint/detail.",
+    "Native WebGL integration and performance untested.",
+    "Placement recommendations are artistic starting points, not verified bakery dimensions."
+  ]
+}

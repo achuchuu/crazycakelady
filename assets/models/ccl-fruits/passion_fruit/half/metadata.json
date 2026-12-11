@@ -1,0 +1,131 @@
+{
+  "assetId": "passion_fruit.half",
+  "familyId": "passion_fruit",
+  "variantId": "half",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "cut_face_down",
+      "position": [
+        0.02966905805298193,
+        0.0325,
+        -0.00017860009438079236
+      ],
+      "supportNormal": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.0297656,
+      0.0,
+      -0.02896403
+    ],
+    [
+      0.0297656,
+      0.0325,
+      0.02896403
+    ]
+  ],
+  "dimensionsM": [
+    0.0595312,
+    0.0325,
+    0.05792806
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.02976559739953753,
+      0.0,
+      -0.028964032917558034
+    ],
+    "max": [
+      0.02976559739953753,
+      0.0325,
+      0.028964032917558034
+    ],
+    "note": "broad-phase conservative bounds; fruit-body narrow-phase not implemented"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "passion_fruit_web.json",
+  "glb": "passion_fruit_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 6272,
+    "vertices": 4676,
+    "materialGroups": 6,
+    "glbBytes": 960368,
+    "reimportPassed": true,
+    "finiteAttributes": true,
+    "validIndices": true,
+    "nondegenerateTriangles": true,
+    "openComponentsBeforeMaterialBoundaryWeld": 3,
+    "inconsistentWindingComponents": 0
+  },
+  "webTriangleTarget": 6500,
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    0.00036076,
+    0.0,
+    -0.0001786
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "reference": "Passiflora edulis, purple fruit",
+  "textures": [
+    {
+      "path": "../textures/skin_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/skin_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "assetId": "pearls.single",
+  "familyId": "pearls",
+  "variantId": "single",
+  "category": "ornaments",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.008,
+    0.008,
+    0.007878462024097664
+  ],
+  "bounds": [
+    [
+      -0.004,
+      0.0,
+      -0.003939231012048832
+    ],
+    [
+      0.004,
+      0.008,
+      0.003939231012048832
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.004,
+      0.0,
+      -0.003939231012048832
+    ],
+    "max": [
+      0.004,
+      0.008,
+      0.003939231012048832
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "pearls_web.json",
+  "glb": "pearls_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 324,
+    "vertices": 207,
+    "glbBytes": 13360,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified"
+}

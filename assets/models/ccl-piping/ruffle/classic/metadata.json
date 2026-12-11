@@ -1,0 +1,84 @@
+{
+  "assetId": "ruffle.classic",
+  "familyId": "ruffle",
+  "variantId": "classic",
+  "category": "piping",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.04631514281411622,
+    0.012451744611690713,
+    0.015298524390464955
+  ],
+  "bounds": [
+    [
+      -0.023157571407058108,
+      0.0,
+      -0.0076492621952324764
+    ],
+    [
+      0.02315757140705811,
+      0.012451744611690713,
+      0.007649262195232478
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.023157571407058108,
+      0.0,
+      -0.0076492621952324764
+    ],
+    "max": [
+      0.02315757140705811,
+      0.012451744611690713,
+      0.007649262195232478
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "ruffle_web.json",
+  "glb": "ruffle_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 1788,
+    "vertices": 896,
+    "glbBytes": 55288,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "patternRole": "repeat_unit",
+  "repeatAxis": "+X",
+  "nominalRepeatSpanM": 0.04631514281411622,
+  "note": "static reference mesh; perimeter fitting requires procedural path generation"
+}

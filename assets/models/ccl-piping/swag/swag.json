@@ -1,0 +1,15 @@
+{
+  "assetId": "swag",
+  "displayName": "Swag",
+  "category": "piping",
+  "defaultVariant": "classic",
+  "variants": [
+    {
+      "id": "classic",
+      "metadata": "classic/metadata.json",
+      "mesh": "classic/swag_web.json",
+      "thumbnail": "classic/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

@@ -1,0 +1,23 @@
+{
+  "assetId": "raspberry",
+  "displayName": "Raspberry",
+  "category": "fruit",
+  "reference": "Rubus idaeus",
+  "defaultVariant": "single",
+  "variants": [
+    {
+      "id": "single",
+      "metadata": "single/metadata.json",
+      "mesh": "single/raspberry_web.json",
+      "thumbnail": "single/thumbnail.png"
+    },
+    {
+      "id": "cluster",
+      "metadata": "cluster/metadata.json",
+      "mesh": "cluster/raspberry_web.json",
+      "thumbnail": "cluster/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

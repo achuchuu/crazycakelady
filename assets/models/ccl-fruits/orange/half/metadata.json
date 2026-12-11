@@ -1,0 +1,149 @@
+{
+  "assetId": "orange.half",
+  "familyId": "orange",
+  "variantId": "half",
+  "category": "fruit",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "cut_face_flat",
+      "position": [
+        0,
+        0.03504934854542671,
+        0
+      ],
+      "supportNormal": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "bounds": [
+    [
+      -0.03414188,
+      0.0,
+      -0.03353646
+    ],
+    [
+      0.03416244,
+      0.03504935,
+      0.03419043
+    ]
+  ],
+  "dimensionsM": [
+    0.06830432,
+    0.03504935,
+    0.06772689
+  ],
+  "scaleRange": [
+    0.85,
+    1.15
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.0341418813411568,
+      0.0,
+      -0.03353645989510745
+    ],
+    "max": [
+      0.034162438484794166,
+      0.03504934854542671,
+      0.03419042660946924
+    ],
+    "note": "conservative broad-phase only"
+  },
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge",
+    "base_cluster"
+  ],
+  "recolorable": false,
+  "arrangementRole": "supporting_fruit",
+  "mesh": "orange_web.json",
+  "glb": "orange_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3200,
+    "vertices": 2224,
+    "bodyWatertight": true,
+    "bodyWindingConsistent": true,
+    "glbBytes": 1240312,
+    "reimportPassed": true,
+    "materialGroups": 5
+  },
+  "status": "generated_offline_prototype_renderer_unverified",
+  "supportSampleM": [
+    0.0,
+    0.0,
+    -0.0
+  ],
+  "supportNormalConvention": "points from object toward supporting surface; maps to negative cake outward normal",
+  "webTriangleTarget": 4000,
+  "reference": "Citrus sinensis, sweet orange",
+  "textures": [
+    {
+      "path": "../textures/cut_base.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_normal.png",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "../textures/cut_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "../textures/rind_base.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_normal.png",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "../textures/rind_orm.png",
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  ]
+}

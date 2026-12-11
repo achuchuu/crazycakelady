@@ -1,0 +1,84 @@
+{
+  "assetId": "bow.classic",
+  "familyId": "bow",
+  "variantId": "classic",
+  "category": "piping",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.03706579515084284,
+    0.026161791972644746,
+    0.006793016421531069
+  ],
+  "bounds": [
+    [
+      -0.01853289757542142,
+      0.0,
+      -0.0033965082107655347
+    ],
+    [
+      0.01853289757542142,
+      0.026161791972644746,
+      0.0033965082107655347
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.01853289757542142,
+      0.0,
+      -0.0033965082107655347
+    ],
+    "max": [
+      0.01853289757542142,
+      0.026161791972644746,
+      0.0033965082107655347
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "bow_web.json",
+  "glb": "bow_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 4842,
+    "vertices": 2566,
+    "glbBytes": 153720,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "patternRole": "individual",
+  "repeatAxis": "+X",
+  "nominalRepeatSpanM": 0.03706579515084284,
+  "note": "static reference mesh; perimeter fitting requires procedural path generation"
+}

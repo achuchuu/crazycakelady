@@ -1,0 +1,23 @@
+{
+  "assetId": "grapes",
+  "displayName": "Grapes",
+  "category": "fruit",
+  "reference": "Vitis vinifera, table grapes",
+  "defaultVariant": "single",
+  "variants": [
+    {
+      "id": "single",
+      "metadata": "single/metadata.json",
+      "mesh": "single/grapes_web.json",
+      "thumbnail": "single/thumbnail.png"
+    },
+    {
+      "id": "cluster",
+      "metadata": "cluster/metadata.json",
+      "mesh": "cluster/grapes_web.json",
+      "thumbnail": "cluster/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

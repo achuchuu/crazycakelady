@@ -1,0 +1,35 @@
+{
+  "assetId": "orange",
+  "displayName": "Orange",
+  "category": "fruit",
+  "reference": "sweet orange, Citrus sinensis",
+  "defaultVariant": "whole",
+  "variants": [
+    {
+      "id": "whole",
+      "metadata": "whole/metadata.json",
+      "mesh": "whole/orange_web.json",
+      "thumbnail": "whole/thumbnail.png"
+    },
+    {
+      "id": "half",
+      "metadata": "half/metadata.json",
+      "mesh": "half/orange_web.json",
+      "thumbnail": "half/thumbnail.png"
+    },
+    {
+      "id": "slice",
+      "metadata": "slice/metadata.json",
+      "mesh": "slice/orange_web.json",
+      "thumbnail": "slice/thumbnail.png"
+    },
+    {
+      "id": "wedge",
+      "metadata": "wedge/metadata.json",
+      "mesh": "wedge/orange_web.json",
+      "thumbnail": "wedge/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}

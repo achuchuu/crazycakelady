@@ -1,0 +1,21 @@
+{
+  "assetId": "plaque",
+  "displayName": "Plaque",
+  "category": "ornaments",
+  "defaultVariant": "oval",
+  "variants": [
+    {
+      "id": "oval",
+      "metadata": "oval/metadata.json",
+      "mesh": "oval/plaque_web.json",
+      "thumbnail": "oval/thumbnail.png"
+    },
+    {
+      "id": "rectangle",
+      "metadata": "rectangle/metadata.json",
+      "mesh": "rectangle/plaque_web.json",
+      "thumbnail": "rectangle/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png"
+}

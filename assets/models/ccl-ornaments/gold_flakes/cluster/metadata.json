@@ -1,0 +1,80 @@
+{
+  "assetId": "gold_flakes.cluster",
+  "familyId": "gold_flakes",
+  "variantId": "cluster",
+  "category": "ornaments",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.03873502076756637,
+    0.004748361364413801,
+    0.028154746903700453
+  ],
+  "bounds": [
+    [
+      -0.019367510383783183,
+      0.0,
+      -0.014077373451850226
+    ],
+    [
+      0.019367510383783183,
+      0.004748361364413801,
+      0.014077373451850226
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.019367510383783183,
+      0.0,
+      -0.014077373451850226
+    ],
+    "max": [
+      0.019367510383783183,
+      0.004748361364413801,
+      0.014077373451850226
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "gold_flakes_web.json",
+  "glb": "gold_flakes_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 324,
+    "vertices": 360,
+    "glbBytes": 20776,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified"
+}

@@ -1,0 +1,94 @@
+{
+  "assetId": "number_candle.7",
+  "familyId": "number_candle",
+  "variantId": "7",
+  "category": "toppers",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "insertion_tip",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ],
+      "insertionDepthM": 0.008
+    }
+  ],
+  "dimensionsM": [
+    0.03,
+    0.0578122866894198,
+    0.006000000000000003
+  ],
+  "bounds": [
+    [
+      -0.009844143554361329,
+      0.0,
+      -0.0030000000000000035
+    ],
+    [
+      0.02015585644563867,
+      0.0578122866894198,
+      0.002999999999999999
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.009844143554361329,
+      0.0,
+      -0.0030000000000000035
+    ],
+    "max": [
+      0.02015585644563867,
+      0.0578122866894198,
+      0.002999999999999999
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge"
+  ],
+  "mesh": "number_candle_web.json",
+  "glb": "number_candle_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 64,
+    "vertices": 54,
+    "glbBytes": 5628,
+    "materialGroups": 2,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "presentationAxis": "+Z",
+  "insertionDepthM": 0.008
+}

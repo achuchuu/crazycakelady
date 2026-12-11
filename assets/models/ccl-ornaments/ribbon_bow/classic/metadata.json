@@ -1,0 +1,86 @@
+{
+  "assetId": "ribbon_bow.classic",
+  "familyId": "ribbon_bow",
+  "variantId": "classic",
+  "category": "ornaments",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.061229921603904704,
+    0.05220320291505141,
+    0.021490679725568305
+  ],
+  "bounds": [
+    [
+      -0.030614960801952352,
+      0.0,
+      -0.010745339862784151
+    ],
+    [
+      0.030614960801952352,
+      0.05220320291505141,
+      0.010745339862784153
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.030614960801952352,
+      0.0,
+      -0.010745339862784151
+    ],
+    "max": [
+      0.030614960801952352,
+      0.05220320291505141,
+      0.010745339862784153
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "ribbon_bow_web.json",
+  "glb": "ribbon_bow_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 2660,
+    "vertices": 1383,
+    "glbBytes": 83844,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "sidePlacementHint": {
+    "supportDirection": "-Z",
+    "presentationDirection": "+Z",
+    "contactPlaneZ": -0.010745339862784151,
+    "requiresSurfaceClearanceCheck": true
+  }
+}

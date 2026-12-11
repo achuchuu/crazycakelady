@@ -1,0 +1,94 @@
+{
+  "assetId": "candle.lit",
+  "familyId": "candle",
+  "variantId": "lit",
+  "category": "toppers",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "insertion_tip",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ],
+      "insertionDepthM": 0.003
+    }
+  ],
+  "dimensionsM": [
+    0.0074,
+    0.084,
+    0.0074
+  ],
+  "bounds": [
+    [
+      -0.003745679012345679,
+      0.0,
+      -0.0037
+    ],
+    [
+      0.003654320987654321,
+      0.084,
+      0.0037
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.003745679012345679,
+      0.0,
+      -0.0037
+    ],
+    "max": [
+      0.003654320987654321,
+      0.084,
+      0.0037
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "ledge"
+  ],
+  "mesh": "candle_web.json",
+  "glb": "candle_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 668,
+    "vertices": 506,
+    "glbBytes": 32144,
+    "materialGroups": 3,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "presentationAxis": "+Z",
+  "insertionDepthM": 0.003
+}

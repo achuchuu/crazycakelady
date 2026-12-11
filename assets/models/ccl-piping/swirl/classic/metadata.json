@@ -1,0 +1,84 @@
+{
+  "assetId": "swirl.classic",
+  "familyId": "swirl",
+  "variantId": "classic",
+  "category": "piping",
+  "units": "m",
+  "upAxis": "+Y",
+  "outwardAxis": "+Y",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "anchors": [
+    {
+      "id": "primary",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "supportNormal": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "dimensionsM": [
+    0.03413952617141895,
+    0.029,
+    0.03199500961259592
+  ],
+  "bounds": [
+    [
+      -0.017069763085709476,
+      0.0,
+      -0.01599750480629796
+    ],
+    [
+      0.017069763085709476,
+      0.029,
+      0.01599750480629796
+    ]
+  ],
+  "collision": {
+    "type": "aabb",
+    "min": [
+      -0.017069763085709476,
+      0.0,
+      -0.01599750480629796
+    ],
+    "max": [
+      0.017069763085709476,
+      0.029,
+      0.01599750480629796
+    ]
+  },
+  "scaleRange": [
+    0.65,
+    1.35
+  ],
+  "preferredSurfaces": [
+    "tier_top",
+    "side",
+    "ledge",
+    "base_cluster"
+  ],
+  "mesh": "swirl_web.json",
+  "glb": "swirl_web.glb",
+  "thumbnail": "thumbnail.png",
+  "statistics": {
+    "triangles": 3737,
+    "vertices": 2061,
+    "glbBytes": 122876,
+    "materialGroups": 1,
+    "reimportPassed": true
+  },
+  "status": "prototype_renderer_unverified",
+  "patternRole": "individual",
+  "repeatAxis": "+X",
+  "nominalRepeatSpanM": 0.03413952617141895,
+  "note": "static reference mesh; perimeter fitting requires procedural path generation"
+}

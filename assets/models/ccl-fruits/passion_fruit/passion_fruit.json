@@ -1,0 +1,29 @@
+{
+  "assetId": "passion_fruit",
+  "displayName": "Passion Fruit",
+  "category": "fruit",
+  "reference": "Passiflora edulis, purple fruit",
+  "defaultVariant": "whole",
+  "variants": [
+    {
+      "id": "whole",
+      "metadata": "whole/metadata.json",
+      "mesh": "whole/passion_fruit_web.json",
+      "thumbnail": "whole/thumbnail.png"
+    },
+    {
+      "id": "half",
+      "metadata": "half/metadata.json",
+      "mesh": "half/passion_fruit_web.json",
+      "thumbnail": "half/thumbnail.png"
+    },
+    {
+      "id": "stem_leaves",
+      "metadata": "stem_leaves/metadata.json",
+      "mesh": "stem_leaves/passion_fruit_web.json",
+      "thumbnail": "stem_leaves/thumbnail.png"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "status": "proposed studio quotation visualization"
+}
