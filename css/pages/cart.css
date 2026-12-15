@@ -85,12 +85,12 @@
   font-weight: 700;
 }
 
-.cart-empty__actions {
+.cart-empty .cart-empty__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-2) !important;
+  margin-top: var(--space-2);
 }
 
 /* ---------- Cart items ---------- */

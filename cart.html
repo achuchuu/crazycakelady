@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/cart.css">
+  <link rel="stylesheet" href="css/pages/cart.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -197,8 +197,8 @@
 
   <!-- Not deferred: the scripts sit after all the markup, and running them before the first paint
        shows the right empty/full cart at once instead of swapping it (layout shift). -->
-  <script src="js/cart-store.js"></script>
-  <script src="js/nav.js"></script>
-  <script src="js/cart.js"></script>
+  <script src="js/shared/cart-store.js"></script>
+  <script src="js/shared/nav.js"></script>
+  <script src="js/pages/cart.js"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/contact.css">
+  <link rel="stylesheet" href="css/pages/contact.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -86,7 +86,7 @@
       <div class="inquiry-layout">
       <div class="inquiry-main">
       <form id="inquiry-form" novalidate>
-        <div class="error-summary" tabindex="-1" hidden></div>
+        <div class="error-summary" aria-live="assertive" tabindex="-1" hidden></div>
         <p class="hint form-required">All fields are required unless marked optional.</p>
 
         <h3 class="form-group-title">About you</h3>
@@ -181,7 +181,7 @@
       </form>
 
       <!-- Shown by validation.js after a valid submit. Wording must never say "sent", "submitted" or "received". -->
-      <section class="form-success" id="form-success" tabindex="-1" aria-labelledby="success-heading" hidden>
+      <section class="form-success" id="form-success" aria-live="polite" tabindex="-1" aria-labelledby="success-heading" hidden>
         <h2 id="success-heading">Thank you!</h2>
         <p><strong>Demo: this page does not send or store your message.</strong></p>
         <div class="form-field">
@@ -243,9 +243,9 @@
 
   <button class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>
 
-  <script src="js/cart-store.js" defer></script>
-  <script src="js/nav.js" defer></script>
-  <script src="js/validation.js" defer></script>
+  <script src="js/shared/cart-store.js" defer></script>
+  <script src="js/shared/nav.js" defer></script>
+  <script src="js/pages/contact.js" defer></script>
 
 </body>
 </html>
