@@ -873,7 +873,6 @@
 }
 
 /* studio awning */
-body.builder-page main:has(.cake-studio) { border-bottom:56px solid var(--color-cream); }
 .builder-page main:has(.cake-studio:is(.cake-studio--bounded,.cake-studio--compact)) {
   display:grid; grid-template-columns:minmax(0,1fr);
 }
@@ -890,21 +889,12 @@ body.builder-page main:has(.cake-studio) { border-bottom:56px solid var(--color-
 .builder-page .cake-studio--bounded .cake-builder__step-footer { grid-area:2 / 1 / 3 / -1; }
 @media (max-width:959px) {
   .builder-page #main .cake-studio.cake-studio--compact .cake-builder__workspace {
+    min-height:460px;
     grid-template-rows:clamp(220px,36vh,320px) minmax(0,1fr) auto;
     padding-bottom:0;
   }
-  .builder-page .cake-studio--compact #cake-preview-region { padding-top:var(--awning-height); }
-  .builder-page .cake-studio--compact .cake-builder__step-footer { position:static; grid-row:3; }
-}
-@media (max-width:900px) {
-  .builder-page #main .cake-studio.cake-studio--compact .cake-builder__workspace {
-    padding-bottom:var(--design-footer-height);
-  }
-  .builder-page .cake-studio--compact .cake-builder__step-footer { position:fixed; grid-row:auto; }
-
-  .builder-page .site-header.is-scrolled + main .cake-studio--compact .cake-builder__step-footer {
-    position:absolute;
-  }
+  .builder-page .cake-studio--compact #cake-preview-region { position:relative; padding-top:var(--awning-height); }
+  .builder-page .cake-studio--compact .cake-builder__step-footer { position:sticky; bottom:0; grid-row:3; }
 }
 
 /* step ribbon */
