@@ -1,9 +1,6 @@
-/* js/freebies.js (Danielle)
-   Freebies page: pick pastries, show them in the box, claim them into the cart.
-   DEMO ONLY: this is not a real promotion. The limit below is a placeholder
-   until the owner confirms the freebie rules.
-   Everything is inside one IIFE so we add no globals. */
-(function () {
+import { CartStore } from '../shared/cart-store.js';
+
+function setupPage() {
   "use strict";
 
   const FREEBIE_LIMIT = 3; // placeholder until the owner confirms
@@ -222,4 +219,5 @@
 
   // First draw: empty box, "0 of 3 picked", Claim disabled
   render();
-})();
+}
+setupPage();

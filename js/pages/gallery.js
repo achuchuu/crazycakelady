@@ -1,7 +1,7 @@
-// filter.js - Cakes page script (owner: Stacey).
-// 1) Filter buttons show one category at a time. 2) "Add to cart" buttons use CartStore.
+import { GalleryCakes } from '../builder/logic/gallery.js';
+import { CartStore } from '../shared/cart-store.js';
 
-(function () {
+function setupPage() {
   const filterButtons = document.querySelectorAll(".filter-buttons button");
   const cards = document.querySelectorAll(".cake-card");
   const status = document.querySelector(".filter-status");
@@ -9,7 +9,7 @@
 
   cards.forEach(card => {
     const id = card.querySelector("img").getAttribute("src").split("/").pop().replace(/\.webp$/, "");
-    const cake = window.GalleryCakes?.get(id);
+    const cake = GalleryCakes?.get(id);
     if (!cake) return;
     card.dataset.cakeId = id;
     const customize = card.querySelector("a[href='builder.html']");
@@ -78,4 +78,5 @@
     return button.dataset.filter === wanted;
   });
   applyFilter(known ? wanted : "all");
-})();
+}
+setupPage();

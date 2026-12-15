@@ -1,9 +1,4 @@
-/* js/validation.js (Danielle)
-   Contact page: validates the inquiry form in the browser.
-   This is a static site. Nothing is sent or stored anywhere, so the success
-   screen says "demo" and never claims the message went anywhere.
-   Everything is inside one IIFE so we add no globals. */
-(function () {
+function setupPage() {
   "use strict";
 
   const form = document.getElementById("inquiry-form");
@@ -357,4 +352,5 @@
     form.hidden = false;
     document.getElementById("first-name").focus();
   });
-})();
+}
+setupPage();

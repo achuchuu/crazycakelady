@@ -1,7 +1,6 @@
-// cart.js - Cart page script (owner: Stacey).
-// 1) Draws the cart items, 2) handles quantity / remove / clear, 3) builds the inquiry message.
+import { CartStore } from '../shared/cart-store.js';
 
-(function () {
+function setupPage() {
   const emptyBox = document.querySelector(".cart-empty");
   const fullBox = document.querySelector(".cart-full");
   const list = document.querySelector(".cart-list");
@@ -358,4 +357,5 @@
 
   document.addEventListener("cart:change", render);
   render();
-})();
+}
+setupPage();

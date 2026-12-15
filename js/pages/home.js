@@ -1,8 +1,4 @@
-/* =========================================================
-   home.js - photo zoom and occasion picker
-   owner: kate
-   ========================================================= */
-(function () {
+function setupPage() {
   "use strict";
 
   /* ---------- photo zoom ---------- */
@@ -44,4 +40,5 @@
       });
     });
   }
-})();
+}
+setupPage();
