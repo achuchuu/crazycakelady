@@ -24,7 +24,9 @@
   };
   const catalog = window.BuilderCatalog;
   const MAX_TIERS = catalog?.maxTiers || 3;
-  const MAX_DECORATIONS = 20;
+  // The v1 record ceiling is shared by import, export and CartStore.
+  // Isolated legacy hosts may omit the codec. Keep their transport bound.
+  const MAX_DECORATIONS = window.BuilderDesignCodec?.TRANSPORT_PIECES ?? 200;
   const WEIGHT_IDS = Object.freeze(['1kg', '2kg', '3kg']);
   const teamDataPresent = typeof SHAPES !== 'undefined' || typeof WEIGHTS !== 'undefined'
     || typeof FILLINGS !== 'undefined' || typeof COLORS !== 'undefined'
@@ -79,9 +81,14 @@
   let revision = 0, interactionSerial = 0, interaction = null, notifying = false;
   let priceCache = null;
   let renderer = null;
-  let customUI = null;
+  let customUI = null, composer = null;
+  // Session-only recipe membership travels with the existing history entry.
+  // Never attach it to state, exported snapshots, piece IDs or private notes.
+  const arrangementEdit = Symbol('arrangement');
+  function arrangements() { return history[historyIndex].arrangements || []; }
   let currentStep = 0;
   let previewUnavailable = false;
+  let showingPoster = false;
   let colorSelectExtra = '';
   function normalizeHex(value) {
     if (typeof value !== 'string' || !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value))
@@ -123,6 +130,7 @@
       options.push({
         id: item.id, name: typeof item.name === 'string' && item.name.trim()
           ? item.name.trim() : friendlyId(item.id),
+        image: item.image,
         description: typeof item.description === 'string' && !/^TODO/i.test(item.description.trim())
           ? item.description.trim().slice(0, 80) : '',
         extra: typeof item.extra === 'number' && Number.isFinite(item.extra) && item.extra >= 0 ? item.extra : null
@@ -169,8 +177,7 @@
   function renderShapeOptions() {
     fillSelect(controls.shape, shapeOptions.map(option => {
       const extra = data.prices?.square;
-      const price = option.id !== 'square' ? '' : !validPrice(extra) ? ' — Custom quote'
-        : extra > 0 ? ' — ' + (catalog ? 'Sample +' : '+') + formatPrice(extra) : '';
+      const price = option.id === 'square' && validPrice(extra) && extra > 0 ? ' — +' + formatPrice(extra) : '';
       return { value: option.id, label: option.name + price };
     }));
   }
@@ -186,8 +193,7 @@
   function renderFillingOptions() {
     fillSelect(controls.filling, fillingOptions.map(option => ({
       value: option.id,
-      label: option.name + ' — ' + (option.extra === null ? 'Custom quote'
-        : option.extra === 0 ? 'Included' : '+' + formatPrice(option.extra))
+      label: option.name + (option.extra > 0 ? ' — +' + formatPrice(option.extra) : '')
     })), 'No fillings available');
     setText(document.getElementById('cake-filling-help'), fillingOptions.length
       ? '' : 'Filling options are not available yet.');
@@ -206,6 +212,9 @@
   }
   // Loading an older design replaces missing fields with defaults, not old values.
   function requireDesignCapacity(source) {
+    const registry = window.DecorationCatalog;
+    if (Array.isArray(source.decorations) && registry?.foliageCount?.(source.decorations) > registry?.foliageLimit)
+      throw new RangeError('This design exceeds the greenery limit. No pieces were loaded.');
     if (Array.isArray(source.decorations) && source.decorations.length > MAX_DECORATIONS) {
       const error = new RangeError('This design exceeds the supported ' + MAX_DECORATIONS + '-piece limit. No pieces were loaded.');
       error.code = 'CAPACITY_EXCEEDED';
@@ -299,36 +308,41 @@
       renderColorOptions(extra);
     if (controls.color)
       controls.color.value = mixed?'__mixed__':selectedColor;
-    const chip = document.getElementById('cake-color-chip');
-    if (chip)
-      chip.style.backgroundColor = selectedColor;
-    if(chip)chip.hidden=mixed;
-    setText(document.getElementById('cake-current-color'), mixed ? 'Mixed tier colors. A new color applies to all tiers.' : color
-      ? 'Selected: ' + color.name : 'Selected: Custom color ' + selectedColor);
+    setText(document.getElementById('cake-current-color'), mixed ? 'Mixed tier colors' : color?.name ||
+      (selectedColor === catalog?.collectionPalette?.colors[0] ? 'Porcelain blue' : selectedColor));
     setText(document.getElementById('cake-filling-description'), fillingOptions.find(option => option.id === state.filling)?.description || '');
   }
-  function showStatus(message, isError = false) {
-    // Loading after context loss retains the sample until graphics are ready.
-    if (isError || message === '3D preview ready.') {
+  function showStatus(message, isError = false, phase) {
+    const poster = phase === 'poster';
+    const busy = poster || phase === 'pending';
+    const partial = phase === 'partial';
+    if (isError !== previewUnavailable || poster !== showingPoster) {
       previewUnavailable = isError;
+      showingPoster = poster;
       renderFallback();
     }
     if (status) {
-      status.textContent = previewUnavailable
-        ? message + ' Showing a reference image. You can still edit your design.' : message;
-      status.className = previewUnavailable ? 'cake-builder__status-error' : 'visually-hidden';
+      status.textContent = isError
+        ? message + ' This reference image does not show your design. You can still edit and save.'
+        : poster ? 'Loading 3D cake… Reference image only.' : message;
+      // Loading pieces have a separate live region with names and Retry.
+      status.className = isError ? 'cake-builder__status-error'
+        : poster || partial || message === 'Loading lettering…' ? 'cake-studio__preview-status' : 'visually-hidden';
     }
-    viewport.setAttribute('aria-busy', String(message.startsWith('Loading')));
+    const summary = document.getElementById('cake-current-summary');
+    if (summary) summary.hidden = !(isError || partial);
+    viewport.setAttribute('aria-busy', String(busy));
   }
   function renderFallback() {
+    const sample = previewUnavailable || showingPoster;
     if (fallback) {
-      fallback.hidden = !previewUnavailable;
-      if (previewUnavailable) {
+      fallback.hidden = !sample;
+      if (sample) {
         const gallery = window.GalleryCakes?.get(state.inspiredBy?.id);
         fallback.src = gallery?.previewImage || 'images/cake-bases/preview-' + state.shape + '-'
           + (state.heightProfile === 'tall' ? 'tall' : state.tiers) + '.png';
-        fallback.alt = gallery ? gallery.title + '. Original photo, without edits.' : 'Static sample rendering of a ' + state.shape + ', '
-          + state.tiers + '-tier cake in blush. Color, weight and view are illustrative.';
+        fallback.alt = gallery ? gallery.title + '. Original photo, without edits.' : 'Static rendering of a ' + state.shape + ', '
+          + state.tiers + '-tier cake in blush. Reference only.';
       }
     }
     cake.hidden = previewUnavailable;
@@ -339,20 +353,40 @@
       tip.hidden = previewUnavailable;
     viewport.classList.toggle('is-static', previewUnavailable);
     viewport.setAttribute('aria-label', previewUnavailable
-      ? 'Static sample cake preview. Use the customization steps to change your selections.' : interactiveLabel);
+      ? 'Static cake preview. Use the customization steps to change your selections.' : interactiveLabel);
   }
+  let letteringTimer;
   function renderCake(design = state) {
+    if (letteringTimer) window.clearTimeout(letteringTimer);
+    if (interaction?.field === 'message' && window.setTimeout &&
+        !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      letteringTimer = window.setTimeout(() => renderer?.update(design).catch(() => {}), 100);
+      return;
+    }
     // The renderer reports loading/errors. A failed request does not corrupt design state.
     renderer?.update(design).catch(() => { });
-    if (previewUnavailable)
+    if (previewUnavailable || showingPoster)
       renderFallback();
   }
   function setText(element, value) {
     if (element && element.textContent !== value)
       element.textContent = value;
   }
+  // Keep separate live-region destinations for existing consumers, but only
+  // one current action. Async completions can only replace their own message.
+  let feedbackVersion = 0;
+  function feedback(message, destination = 'cake-tools-status') {
+    const version = ++feedbackVersion;
+    for (const id of ['cake-tools-status', 'tools-status', 'cake-decoration-placement-status'])
+      setText(document.getElementById(id), id === destination ? message : '');
+    return text => { if (version === feedbackVersion) setText(document.getElementById(destination), text); };
+  }
+  window.BuilderFeedback = feedback;
   function renderSummary() {
     const weight = weightOptions.find(option => option.id === state.weight).name;
+    const count = state.decorations.length;
+    setText(document.getElementById('cake-summary-details'), count + (count === 1 ? ' decoration.' : ' decorations.')
+      + (state.message ? ' Message reads “' + state.message + '”.' : ' No message.'));
     const gallery = window.GalleryCakes?.get(state.inspiredBy?.id);
     setText(document.getElementById('cake-summary-shape'), gallery?.shapeLabel || shapeOptions.find(option => option.id === state.shape).name);
     setText(document.getElementById('cake-summary-tiers'), String(state.tiers));
@@ -370,26 +404,82 @@
     setText(document.getElementById('cake-summary-color'), sameColor
       ? colorOptions.find(option => option.hex === visibleColors[0])?.name || 'Custom color'
       : 'Mixed tier colors');
-    setText(document.getElementById('cake-summary-finish'), extras.frostings.find(o => o.id === state.frosting)?.name || 'Smooth');
+    const finish = extras.frostings.find(o => o.id === state.frosting)?.name || 'Smooth';
+    setText(document.getElementById('cake-summary-finish'), catalog?.finishName(finish) || finish);
+    setText(document.getElementById('cake-current-summary'), [
+      state.heightProfile === 'tall' ? 'Tall ' + state.shape : shapeOptions.find(o => o.id === state.shape).name,
+      state.tiers + (state.tiers === 1 ? ' tier' : ' tiers'), weight, finish,
+      sameColor ? visibleColors[0] : 'Mixed colors', count + (count === 1 ? ' piece' : ' pieces'),
+      state.message ? 'With lettering' : 'No lettering'
+    ].join(' · '));
   }
-  function formatPrice(value) {
-    return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(value);
+  const pesos = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  function formatPrice(value) { return pesos.format(value); }
+  // A display projection only. The builder's price owner supplies both numbers.
+  // No reference, including a fully itemized guide, establishes a payable price.
+  function presentEstimate(prices, total, pricing) {
+    const { kind, guideDate, knownSubtotal } = pricing;
+    const reference = amount => amount === 0 ? 'Included' : validPrice(amount) ? formatPrice(amount) : 'Custom quote';
+    const rows = prices.map((item, index) => ({
+      label: item.label + (item.quantity > 1 ? ' × ' + item.quantity : ''),
+      basis: item.amount > 0 ? (index === 0 && guideDate ? 'Starting guide' : 'Sample') : '',
+      unit: reference(item.unitPrice), amount: reference(item.amount), pending: item.amount === null
+    }));
+    const pending = rows.filter(row => row.pending).map(row => row.label);
+    const certainty = total > 0 ? 'reference' : knownSubtotal > 0 ? 'partial' : 'unestimated';
+    const heading = certainty === 'partial' ? 'Priced items so far'
+      : certainty === 'unestimated' ? 'Price to be confirmed'
+      : kind === 'starting' ? 'Starting-price guide' : 'Sample estimate';
+    const amount = certainty === 'unestimated' ? 'Custom quote' : formatPrice(total ?? knownSubtotal);
+    const samples = prices.some((row, i) => row.amount > 0 && (i > 0 || !guideDate));
+    const source = guideDate ? guideDate + ' guide' + (samples ? ' + samples' : '')
+      : samples ? 'Based on sample prices' : '';
+    const basis = !source ? 'The cake designer reviews your design before pricing it.'
+      : rows[0]?.pending ? source + ' · base needs a quote'
+      : pending.length ? source + ' · quote needed' : source;
+    const summary = certainty === 'unestimated' ? heading : heading + ' · ' + amount;
+    return { kind, guideDate, certainty, heading, amount, basis, summary, rows, pending };
   }
+  function getEstimate() { return presentEstimate(pricingRows(), getPrice(), getPriceInfo()); }
+  let lastPrice, chipTimer;
   function renderPrice() {
-    if (!priceLabel)
+    if (!priceLabel) return;
+    // An all-edible stack may have priced extras but no base to quote.
+    const value = pricingRows()[0].amount === null ? null : getPrice() ?? getPriceInfo().knownSubtotal;
+    setText(document.getElementById('cake-price-heading'), value === null ? '' : 'From');
+    const quote = document.getElementById('cake-quote');
+    if (quote) quote.hidden = value === null || getPrice() !== null;
+    const previous = lastPrice;
+    lastPrice = value;
+    const chip = document.getElementById('cake-price-change');
+    if (previous === value) return;
+    window.BuilderMotion?.cancelPrice();
+    priceLabel.removeAttribute('aria-busy');
+    if (chipTimer) clearTimeout(chipTimer);
+    if (chip) chip.hidden = true;
+    if (value === null) {
+      setText(priceLabel, 'Ask us');
       return;
-    const price = getPrice();
-    const info = getPriceInfo();
-    const heading = price === null ? 'Pricing' : info.kind === 'starting' ? 'Starting price' : 'Design estimate';
-    const guide = info.guideDate ? info.guideDate + ' guide' : 'Studio guide';
-    setText(document.getElementById('cake-price-heading'), heading);
-    setText(priceLabel, price === null ? 'Custom quote' : formatPrice(price));
-    setText(document.getElementById('cake-price-basis'), price === null
-      ? 'The cake designer reviews your design before pricing it.'
-      : info.kind === 'starting' ? guide
-        : 'Includes sample prices');
+    }
+    if (!chip || previous == null || !window.BuilderMotion?.price || !window.setTimeout ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setText(priceLabel, formatPrice(value));
+      return;
+    }
+    chip.textContent = (value > previous ? '+' : '−') + formatPrice(Math.abs(value - previous));
+    chip.hidden = false;
+    chipTimer = setTimeout(() => { chip.hidden = true; }, 1500);
+    const start = performance.now();
+    priceLabel.setAttribute('aria-busy', 'true');
+    function tick(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / 300));
+      setText(priceLabel, formatPrice(Math.round(value + (previous - value) * (1 - t) ** 3)));
+      if (t >= 1) priceLabel.removeAttribute('aria-busy');
+      return t < 1;
+    }
+    window.BuilderMotion.price(tick);
   }
-  const visualFields = ['inspiredBy', 'shape', 'tiers', 'heightProfile', 'weight', 'color', 'tierColors',
+  const visualFields = ['inspiredBy', 'flavor', 'filling', 'ganache', 'shape', 'tiers', 'heightProfile', 'weight', 'color', 'tierColors',
     'frosting', 'decorations', 'message', 'messageStyle', 'messageLettering', 'messageColor'];
   const priceFields = ['shape', 'tiers', 'heightProfile', 'edibility', 'weight', 'filling', 'frosting'];
   const transformFields = new Set(['x', 'y', 'u', 'v', 'tier', 'surface', 'scale', 'rotation', 'tilt', 'variant', 'tint']);
@@ -465,8 +555,12 @@
       canUndo: Boolean(interaction) || historyIndex > 0,
       canRedo: Boolean(interaction) || historyIndex < history.length - 1 };
   }
+  function isDesignTransactionActive() {
+    return Boolean(interaction || customUI?.hasTextDraft?.());
+  }
   function getInteraction() {
     return interaction ? { token: interaction.token, ids: [...interaction.ids], label: interaction.label,
+      ...(interaction.mode ? { mode: interaction.mode } : {}),
       revision: interaction.revision, field: interaction.field || null, valid: !interaction.reason, reason: interaction.reason || null } : null;
   }
   function validSelection(id, design = state) { return design.decorations.some(piece => piece.id === id) ? id : null; }
@@ -482,16 +576,24 @@
     if (interaction) cancelInteraction(interaction.token, 'selection');
     const changes = describeChange(state, state, selectedId, nextId);
     selectedId = nextId;
+    feedback('');
     render(changes);
     publish(changes, options);
     return getState();
   }
   // Called with already-normalized, private data. History restoration deliberately
   // bypasses normalization and the placement search so exact transforms survive.
+  let lastTap;
   function commitDesign(next, nextId, options = {}, restoring = false) {
     nextId = validSelection(nextId, next);
     const changes = describeChange(state, next, selectedId, nextId);
-    if (!changes.fields.length) return selectDecoration(nextId, options);
+    if (!changes.fields.length) {
+      if (options[arrangementEdit] === null) {
+        history[historyIndex].arrangements = [];
+        composer?.refresh();
+      }
+      return selectDecoration(nextId, options);
+    }
     const previous = { design: state, selectedId, revision, priceCache };
     state = next; selectedId = nextId; revision++;
     if (changes.priceChanged) priceCache = null;
@@ -504,6 +606,11 @@
       try { render(); } catch (_) { /* Keep the original synchronous failure. */ }
       throw error;
     }
+    feedback('');
+    for (const id of ['cake-share-result', 'cake-share-json', 'cake-cart-link']) {
+      const element = document.getElementById(id);
+      if (element) element.hidden = true;
+    }
     if (!restoring) {
       history[historyIndex].selectedId = previous.selectedId;
       if (options.fromHistory) {
@@ -512,7 +619,19 @@
         history[historyIndex] = { design: copy(next), selectedId: nextId };
       } else {
         history = history.slice(0, historyIndex + 1);
-        history.push({ design: copy(next), selectedId: nextId });
+        const edit = options[arrangementEdit];
+        const retained = edit === null || changes.structural ? [] : arrangements().filter(group =>
+          !group.ids.some(id => changes.decorationIds.includes(id) || edit?.replace.includes(id)));
+        if (edit?.ids.length) retained.push({ ids:edit.ids, recipe:edit.recipe });
+        // Coalesce only adjacent taps in this browser session. History entries
+        // still hold complete designs and no timing data enters the codec.
+        const now = Date.now();
+        const merge = options.tile && lastTap?.type === options.tile &&
+          lastTap.revision === previous.revision && now - lastTap.time < 600;
+        const entry = { design: copy(next), selectedId: nextId, arrangements: retained };
+        if (merge) history[historyIndex] = entry;
+        else history.push(entry);
+        lastTap = options.tile ? { type:options.tile, revision, time:now } : null;
         if (history.length > MAX_HISTORY) history.shift();
         historyIndex = history.length - 1;
       }
@@ -539,30 +658,65 @@
     }
     return commitDesign(next, normalizedId, options);
   }
+  function correctMessage() {
+    writable();
+    if (interaction) return { ok: false, reason: 'busy' };
+    const proposal = window.DecorationPlacement.clearMessage(state, extras.decorations);
+    if (!proposal.decorations) return { ok: false, reason: proposal.reason };
+    commitDesign({ ...state, decorations: proposal.decorations }, selectedId, { label: 'Clear message area' });
+    return { ok: true };
+  }
   function switchToCustomCake() {
     if (!state.inspiredBy) return;
     const {shape, tiers, heightProfile, weight, edibility} = DEFAULT_STATE;
     const {inspiredBy, ...custom} = getState();
     setState({...custom, shape, tiers, heightProfile, weight, edibility}, {label:'Switch to a custom cake'});
   }
-  // The legacy reader uses the same pure migration path as the rest of Builder.
+  // Only interactive sizing uses this preflight. Import and history restore
+  // exact coordinates, including older arrangements with overlapping pieces.
+  function changeStructure(patch) {
+    writable();
+    if (state.inspiredBy) return;
+    // Validate the authored anchors. Legacy normalization would clamp a
+    // removed tier or project a covered piece onto the new exposed ledge.
+    const { shape, tiers, heightProfile } = normalizeState({ ...state, ...patch, decorations: [] });
+    const next = { ...state, shape, tiers, ...(catalog ? { heightProfile } : {}) };
+    if (next.decorations.length && window.DecorationPlacement?.validateAll) {
+      const result = window.DecorationPlacement.validateAll(next, extras.decorations, true);
+      if (!result.ok) {
+        renderControls();
+        customUI?.render();
+        const piece = next.decorations.find(item => item.id === result.id);
+        const name = window.DecorationCatalog?.get(piece?.type)?.name || 'A decoration';
+        const problem = result.reason === 'tier' ? ' is on tier ' + piece.tier : ' won’t fit this size';
+        feedback(name + problem + '. Move it in Decorate first. Your cake is unchanged.');
+        return;
+      }
+    }
+
+    if (interaction) cancelInteraction(interaction.token, 'state-replaced');
+    commitDesign(next, selectedId, { label: 'Change cake size' });
+
+  }
   function normalizeDesign(input) { return copy(normalizeState(input)); }
   function applyDesign(document, options = {}) {
     writable();
     if (!window.BuilderDesignCodec) throw Error('The design codec is not installed.');
-    if (interaction) {
+    if ((interaction && !interaction.mode) || customUI?.hasTextDraft?.()) {
       const error = Error('Finish or cancel the current edit before restoring a design.');
       error.code = 'ACTIVE_EDIT';
       throw error;
     }
     const { selectedId: restoredSelection, ...design } = window.BuilderDesignCodec.toState(document, { capacity: MAX_DECORATIONS });
+    if (interaction) cancelInteraction(interaction.token, 'restore');
     // Old reference cards could have unrelated sizing. Only those need the
     // existing size conversion. Canonical designs retain exact coordinates.
     const sized = withGallerySize(design);
-    if (sized !== design) return setState(sized, {...options, label: options.label || 'Restore Gallery cake'});
-    return commitDesign(design, restoredSelection, { ...options, label: options.label || 'Restore design' });
+    if (sized !== design) return setState(sized, {...options, [arrangementEdit]: null, label: options.label || 'Restore Gallery cake'});
+    return commitDesign(design, restoredSelection, { ...options, [arrangementEdit]: null, label: options.label || 'Restore design' });
   }
   function undo() {
+    lastTap = null;
     writable();
     if (interaction) { cancelInteraction(interaction.token, 'undo'); return true; }
     if (!historyIndex) return false;
@@ -572,6 +726,7 @@
     return true;
   }
   function redo() {
+    lastTap = null;
     writable();
     if (interaction) { cancelInteraction(interaction.token, 'redo'); return true; }
     if (historyIndex >= history.length - 1) return false;
@@ -585,13 +740,125 @@
     if (!options || typeof options !== 'object' || Array.isArray(options)) return null;
     const { field = null, ids = field ? [] : selectedId ? [selectedId] : [],
       label = field ? 'Edit ' + field : 'Transform decoration' } = options;
-    if (interaction || !Array.isArray(ids) || (field ? !['message', 'notes'].includes(field) || ids.length : !ids.length)
+    if (!Array.isArray(ids) || (field ? !['message', 'notes'].includes(field) || ids.length : !ids.length)
       || new Set(ids).size !== ids.length || ids.some(id => !validSelection(id))) return null;
-    interaction = { token: 'interaction-' + (++interactionSerial), ids: [...ids],
-      label: String(label).slice(0, 80), field, revision, preview: state, reason: null,
-      previewMode: !field && options.previewMode === 'transform' ? 'transform' : 'full' };
+    return startInteraction({ ids, label, field, previewMode: options.previewMode });
+  }
+  function startInteraction({ ids = [], label, field = null, mode = null, previewMode }) {
+    writable();
+    if (interaction?.mode) cancelInteraction(interaction.token, 'superseded');
+    if (interaction) return null;
+    interaction = { token: 'interaction-' + (++interactionSerial), ids: [...ids], mode,
+      label: String(label).slice(0, 80), field, revision, preview: state, reason: mode ? 'pending' : null,
+      previewMode: !field && previewMode === 'transform' ? 'transform' : 'full' };
     emit('builder:interaction', { phase: 'begin', ...getInteraction() });
     return interaction.token;
+  }
+  // A proposal supplies the complete ordered list. Surviving IDs are explicit.
+  // New pieces omit id. Allocation is local to this sample, even on failure.
+  function beginDecorationProposal(expectedRevision) {
+    if (expectedRevision !== revision || !window.BuilderDesignCodec || !window.DecorationPlacement?.validateAll) return null;
+    return startInteraction({ mode: 'proposal', label: 'Edit decorations' });
+  }
+  function proposalIds(count) {
+    const reserved = new Set(state.decorations.map(piece => piece.id));
+    let serial = 0;
+    return Array.from({ length: count }, () => {
+      let id;
+      do { id = 'proposal-' + (++serial); } while (reserved.has(id));
+      return id;
+    });
+  }
+  // A reviewed layout owns its token through session validation. Other callers
+  // may cancel it, but cannot substitute a preview or bypass the session's Apply.
+  const layoutPort = Object.freeze({
+    begin(baseRevision) {
+      const token = beginDecorationProposal(baseRevision);
+      if (token) interaction.owner = layoutPort;
+      return token;
+    },
+    reserve(token, count) {
+      if (interaction?.owner !== layoutPort || interaction.token !== token || !Number.isInteger(count) ||
+        count < 1 || count + state.decorations.length > MAX_DECORATIONS) return [];
+      return proposalIds(count);
+    },
+    preview: (token, pieces) => previewDecorationProposal(token, pieces, layoutPort),
+    clear(token) {
+      writable();
+      if (interaction?.owner !== layoutPort || interaction.token !== token) return { ok: false };
+      showDraft(interaction, state, 'invalid');
+      return { ok: true };
+    },
+    arrangements: () => copy(arrangements()),
+    applyRecipe(token, recipe, replace, tile) {
+      if (interaction?.owner !== layoutPort || interaction.token !== token || interaction.reason ||
+          (replace.length && !same(state.decorations.map(p => p.id), replace) && !arrangements().some(group => same(group.ids, replace)))) return { ok:false };
+      const fixed = state.decorations.filter(p => !replace.includes(p.id));
+      const ids = new Set(fixed.map(p => p.id));
+      const preview = interaction.preview;
+      if (!same(fixed, preview.decorations.filter(p => ids.has(p.id))) ||
+          !window.DecorationPlacement.readingCheck(preview, extras.decorations).ok) return { ok:false };
+      // A private preview can only record a recipe matching every member.
+      const pending = preview.decorations.filter(p => !ids.has(p.id));
+      const recipes = window.DecorationRecipes;
+      const requested = recipes.create(extras.decorations).resolve(state, recipe, replace);
+      if (!requested.ok || !same(requested.items.map(t => recipes.key(t.piece)).sort(),
+          pending.map(recipes.key).sort())) return { ok:false, reason:'recipe' };
+      const members = pending.map(p => p.id);
+      interaction[arrangementEdit] = copy({ recipe, replace, ids:members });
+      interaction.label = 'Arrange decorations';
+      interaction.tile = tile;
+      return commitInteraction(token, layoutPort);
+    },
+    commit: token => commitInteraction(token, layoutPort)
+  });
+  function validateProposal(pieces, allocate) {
+    if (!Array.isArray(pieces)) return { ok: false, reason: 'invalid' };
+    if (pieces.length > MAX_DECORATIONS) return { ok: false, reason: 'capacity' };
+    try {
+      const decorations = window.CCLDesignJSON.clone(pieces);
+      if (allocate) {
+        const existing = state.decorations;
+        const fresh = proposalIds(decorations.length);
+        let last = -1, serial = 0;
+        for (const piece of decorations) {
+          if (Object.hasOwn(piece, 'id')) {
+            const index = existing.findIndex(original => original.id === piece.id && original.type === piece.type);
+            if (index <= last) return { ok: false, reason: 'identity' };
+            last = index;
+          } else {
+            piece.id = fresh[serial++];
+          }
+        }
+      }
+      const checked = window.BuilderDesignCodec.capture({ ...state, decorations });
+      const design = { ...state, decorations: checked.design.decorations };
+      const result = window.DecorationPlacement.validateAll(design, extras.decorations);
+      return result.ok ? { ok: true, design } : { ok: false, reason: result.reason, detail: result.detail };
+    } catch (_) { return { ok: false, reason: 'invalid' }; }
+  }
+  function showDraft(current, draft, reason = null) {
+    const changes = describeChange(current.preview, draft, selectedId, selectedId);
+    current.reason = reason;
+    current.preview = draft;
+    if (changes.fields.length) {
+      try { render(changes, true); }
+      catch (error) {
+        cancelInteraction(current.token, 'render-failed');
+        throw error;
+      }
+      emit('builder:preview', { token: current.token, revision, changes });
+    }
+    return reason ? { ok: false, reason } : { ok: true, changed: Boolean(changes.fields.length) };
+  }
+  function previewDecorationProposal(token, pieces, owner) {
+    writable();
+    const current = interaction;
+    if (current?.mode !== 'proposal' || current.token !== token) return { ok: false, reason: 'expired' };
+    if (current.owner && current.owner !== owner) return { ok: false, reason: 'session' };
+    if (current.revision !== revision) return showDraft(current, state, 'stale');
+    const result = validateProposal(pieces, true);
+    return result.ok ? showDraft(current, result.design) : showDraft(current, state, result.reason || 'invalid');
   }
   function withoutTint(piece) { const { tint, ...pose } = piece; return pose; }
   function validateDraft(draft, ids) {
@@ -604,8 +871,8 @@
         accepted.set(id, piece);
         continue;
       }
-      const result = window.DecorationPlacement?.validate(draft, piece, { exceptId: id, options: extras.decorations });
-      if (!result?.piece) return { ok: false, reason: result?.reason || 'unavailable' };
+      const result = window.DecorationPlacement?.validate(draft, piece, { exceptId: id, options: extras.decorations, allowCoverage: true });
+      if (!result?.piece) return { ok: false, reason: result?.reason || 'unavailable', detail: result?.detail };
       accepted.set(id, result.piece);
     }
     return { ok: true, design: { ...draft, decorations: draft.decorations.map(piece => accepted.get(piece.id) || piece) } };
@@ -642,6 +909,9 @@
       const definition = window.DecorationCatalog?.get(candidate.type);
       if ('variant' in patch && (!definition || !Object.hasOwn(definition.variants, patch.variant))) return reject('unsupported');
       const variant = definition && window.DecorationCatalog.variant(definition, candidate.variant);
+      if (('rotation' in patch && (!Number.isInteger(patch.rotation) || patch.rotation < 0 || patch.rotation >= 360)) ||
+        ('tilt' in patch && (!variant || !Number.isInteger(patch.tilt) || Math.abs(patch.tilt) > variant.behavior.manualTiltDegrees)))
+        return reject('orientation');
       if ('scale' in patch && (!variant || patch.scale < variant.placement.suggestedScaleRange[0] ||
         patch.scale > variant.placement.suggestedScaleRange[1])) return reject('invalid');
       if ('tint' in patch) {
@@ -653,7 +923,7 @@
     }
     const draft = { ...current.preview, decorations: current.preview.decorations.map(piece => changes.get(piece.id) || piece) };
     const validated = validateDraft(draft, current.ids);
-    if (!validated.ok) return reject(validated.reason);
+    if (!validated.ok) return { ...reject(validated.reason), detail: validated.detail };
     current.reason = null;
     const change = describeChange(current.preview, validated.design, selectedId, selectedId);
     if (!change.fields.length) return { ok: true, changed: false };
@@ -670,14 +940,13 @@
     if (!current || current.token !== token) return { ok: false, reason: 'expired' };
     if (!current.field || typeof value !== 'string') { current.reason = 'invalid'; return { ok: false, reason: 'invalid' }; }
     if (current.revision !== revision) return { ok: false, reason: 'stale' };
-    const draft = { ...current.preview, [current.field]: value.slice(0, current.field === 'message' ? 30 : 300) };
-    const changes = describeChange(current.preview, draft, selectedId, selectedId);
-    current.reason = null;
-    if (!changes.fields.length) return { ok: true, changed: false };
-    current.preview = draft;
-    render(changes, true);
-    emit('builder:preview', { token, revision, changes });
-    return { ok: true, changed: true };
+    const limit = current.field === 'message' ? 30 : 300;
+    if (value.length > limit) return showDraft(current, state, 'too-long');
+    // Count UTF-16 units exactly as v1 does. A paired surrogate is valid with /u.
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ud800-\udfff]/u.test(value)
+      || (current.field === 'message' && /[\t\r\n\u2028\u2029]/.test(value)))
+      return showDraft(current, state, 'unsupported-text');
+    return showDraft(current, { ...state, [current.field]: value });
   }
   function cancelInteraction(token, reason = 'cancelled') {
     writable();
@@ -687,25 +956,40 @@
     renderer?.clearDecorationPreview?.();
     const changes = describeChange(previous.preview, state, selectedId, selectedId);
     changes.interactionClosed = true;
-    changes.decorationIds = [...previous.ids];
-    render(changes, true);
-    emit('builder:interaction', { phase: 'cancel', token, ids: [...previous.ids], reason, revision });
+    if (!previous.mode) changes.decorationIds = [...previous.ids];
+    try { render(changes, true); }
+    finally { emit('builder:interaction', { phase: 'cancel', token, ids: [...previous.ids], reason, revision }); }
     return true;
   }
-  function commitInteraction(token) {
+  function commitInteraction(token, owner) {
     writable();
     if (!interaction || interaction.token !== token) return { ok: false, reason: 'expired' };
     const current = interaction;
+    if (current.owner && current.owner !== owner) return { ok: false, reason: 'session' };
     if (current.reason) return { ok: false, reason: current.reason };
     if (current.revision !== revision) return { ok: false, reason: 'stale' };
+    if (current.mode === 'proposal') {
+      const result = validateProposal(current.preview.decorations, false);
+      if (!result.ok) return showDraft(current, state, result.reason || 'invalid');
+      return finishInteraction(current, result.design, selectedId);
+    }
     const validated = validateDraft(current.preview, current.ids);
     if (!validated.ok) { current.reason = validated.reason; return validated; }
-    const changed = !same(state, current.preview);
+    return finishInteraction(current, current.preview, selectedId);
+  }
+  function finishInteraction(current, design, nextId) {
+    const { token } = current;
+    const changed = !same(state, design);
     interaction = null;
-    if (changed) commitDesign(current.preview, selectedId, { label: current.label });
-    else {
-      renderer?.clearDecorationPreview?.();
-      render({ ...describeChange(state, state, selectedId, selectedId), interactionClosed: true }, true);
+    try {
+      if (changed) commitDesign(design, nextId, { label: current.label, tile: current.tile, [arrangementEdit]: current[arrangementEdit] });
+      else {
+        renderer?.clearDecorationPreview?.();
+        render({ ...describeChange(state, state, selectedId, selectedId), interactionClosed: true }, true);
+      }
+    } catch (error) {
+      emit('builder:interaction', { phase: 'cancel', token, ids: [...current.ids], reason: 'render-failed', revision });
+      throw error;
     }
     emit('builder:interaction', { phase: changed ? 'commit' : 'no-op', token, ids: [...current.ids], revision });
     return { ok: true, changed, revision };
@@ -758,7 +1042,7 @@
       const key = JSON.stringify([piece.type, variant?.id]);
       const existing = pieces.get(key);
       if (existing) existing.count++;
-      else pieces.set(key, { label, price: option?.price, count: 1 });
+      else pieces.set(key, { label, price: variant?.included ? 0 : option?.price, count: 1 });
     }
     for (const { label, price, count } of pieces.values())
       add(label, price, count);
@@ -785,9 +1069,10 @@
     };
   }
   // Preserve any other features teammates may have registered on window.Builder.
-  window.Builder = Object.assign(window.Builder || {}, { getState, setState, getPrice, getPriceBreakdown, getPriceInfo,
-    getCommittedState, getPresentationState, getRevision, getLimits, getHistoryStatus,
-    normalizeDesign, applyDesign, switchToCustomCake, getStep: () => currentStep, getDesignCapacity: () => MAX_DECORATIONS,
+  window.Builder = Object.assign(window.Builder || {}, { getState, setState, getPrice, getPriceBreakdown, getPriceInfo, presentEstimate,
+    getCommittedState, getPresentationState, getRevision, getLimits, getHistoryStatus, isDesignTransactionActive,
+    beginDecorationProposal, previewDecorationProposal,
+    normalizeDesign, applyDesign, switchToCustomCake, changeStructure, correctMessage, getStep: () => currentStep, getDesignCapacity: () => MAX_DECORATIONS,
     selectDecoration, undo, redo, beginInteraction, previewInteraction, invalidateInteraction, previewTextInteraction, commitInteraction, cancelInteraction, getInteraction });
   Object.entries(controls).forEach(([key, control]) => {
     control?.addEventListener('change', () => {
@@ -795,8 +1080,10 @@
         return;
       if (key === 'color' && customUI)
         customUI.chooseColor(control.value);
+      else if (key === 'shape' || key === 'tiers')
+        changeStructure({ [key]: key === 'tiers' ? Number(control.value) : control.value });
       else
-        setState({ ...state, selectedId, [key]: key === 'tiers' ? Number(control.value) : control.value });
+        setState({ ...state, selectedId, [key]: control.value });
     });
   });
   renderShapeOptions();
@@ -804,43 +1091,45 @@
   renderWeightOptions();
   renderFillingOptions();
   renderColorOptions();
-  setText(document.getElementById('cake-menu-status'), usingDemo
-    ? 'Demo menu · Sample prices.'
-    : catalog ? 'Studio reference · Guide and sample prices.' : 'Sample menu · Sample prices.');
+  // Keep the legacy Review id and route old Message actions into Personalize.
+  const stepIds = [0, 1, 2, 3, 5];
+  let reviewEdit = false;
   function showStep(index, moveFocus = true) {
     if (interaction) cancelInteraction(interaction.token, 'step-changed');
-    const total = root.querySelectorAll('[data-builder-panel]').length;
-    currentStep = clamp(index, 0, total - 1);
+    const wasMessage = index === 4;
+    const returning = reviewEdit && index === 5;
+    reviewEdit = Boolean(root.querySelector?.('.cake-studio__edit[data-return]'));
+    index = index === 4 ? 3 : clamp(index, 0, 5);
+    const active = stepIds.indexOf(index);
+    if (currentStep !== index) feedback('');
+    currentStep = index;
     const panels = root.querySelectorAll('[data-builder-panel]');
-    panels.forEach((panel, i) => { panel.hidden = i !== currentStep; });
+    panels.forEach((panel, i) => { panel.hidden = i !== active; });
+    customUI?.setStep(currentStep, panels[active]);
+    composer?.step(currentStep, wasMessage);
     renderer?.setStep?.(currentStep);
     root.querySelectorAll('[data-builder-step]').forEach((button, i) => {
-      if (i === currentStep)
-        button.setAttribute('aria-current', 'step');
-      else
-        button.removeAttribute('aria-current');
+      if (i === active) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
     });
     const back = document.getElementById('cake-step-back');
     const next = document.getElementById('cake-step-next');
     if (back)
-      back.hidden = currentStep === 0;
-    if (next) {
-      next.hidden = currentStep === total - 1;
-      const labels = ['Inside', 'Look', 'Decorate', 'Message', 'Review'];
-      next.textContent = 'Next: ' + (labels[currentStep] || 'Review');
-    }
-    setText(document.getElementById('cake-step-progress'), `Step ${currentStep + 1} of ${total}`);
+      back.hidden = currentStep === 0 && !reviewEdit;
+    if (next) { next.hidden = currentStep === 5; setText(next, 'Next'); }
+    setText(document.getElementById('cake-step-progress'), `Step ${active + 1} of ${stepIds.length}`);
     const cartAction = document.getElementById('cake-cart-action');
     if (cartAction)
-      cartAction.hidden = currentStep !== total - 1;
+      cartAction.hidden = currentStep !== 5;
     if (moveFocus) {
-      const heading = document.getElementById(panels[currentStep]?.getAttribute?.('aria-labelledby')) || panels[currentStep]?.querySelector('h3');
+      const heading = document.getElementById(panels[active]?.getAttribute?.('aria-labelledby')) || panels[active]?.querySelector('h3');
       if (!window.BuilderWorkspace?.focusStep(heading))
         heading?.focus();
+      if (returning) root.dispatchEvent?.(new Event('builder:return-review'));
     }
   }
   root.querySelectorAll('[data-builder-step]').forEach((button, i) => {
-    button.addEventListener('click', () => showStep(i));
+    button.addEventListener('click', () => showStep(stepIds[i]));
   });
   const onClick = (id, callback) => {
     document.getElementById(id)?.addEventListener('click', callback);
@@ -852,10 +1141,20 @@
   onClick('cake-tilt-down', () => renderer?.rotatePitch(ROTATE_STEP));
   onClick('cake-zoom-in', () => renderer?.adjustZoom(.08));
   onClick('cake-zoom-out', () => renderer?.adjustZoom(-.08));
-  onClick('cake-reset-view', () => renderer?.resetView());
-  onClick('cake-fit-view', () => renderer?.fitView());
-  onClick('cake-step-back', () => showStep(currentStep - 1));
-  onClick('cake-step-next', () => showStep(currentStep + 1));
+  onClick('cake-fit-view', () => renderer?.resetView());
+  onClick('cake-reset-view', () => renderer?.fitView());
+  const preset = pitch => {
+    if (!renderer) return;
+    const view = renderer.getView();
+    renderer.rotateYaw(-view.yaw);
+    renderer.rotatePitch(pitch - view.pitch);
+    viewControls.open = false;
+    viewControls.querySelector('summary').focus();
+  };
+  onClick('cake-front-view', () => preset(.08));
+  onClick('cake-top-view', () => preset(Math.PI / 2));
+  onClick('cake-step-back', () => showStep(reviewEdit ? 5 : currentStep === 5 ? 3 : currentStep - 1));
+  onClick('cake-step-next', () => showStep(currentStep === 3 ? 5 : currentStep + 1));
   const viewControls = document.getElementById('cake-view-controls');
   viewControls?.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !viewControls.open)
@@ -885,20 +1184,24 @@
   catch (error) {
     showStatus(error.message, true);
   }
-  customUI = window.BuilderCustomization?.mount({ getState, setState, getPrice, getPriceBreakdown, getPriceInfo,
+  customUI = window.BuilderCustomization?.mount({ sizeLevel: () => composer?.level(), choosePiece: (...args) => composer?.choose(...args), getState, setState, getPrice, getPriceBreakdown, getPriceInfo, getEstimate,
     getCommittedState, getPresentationState, getRevision, getLimits, getInteraction, selectDecoration,
-    beginInteraction, previewInteraction, invalidateInteraction, previewTextInteraction, commitInteraction, cancelInteraction, menu: { ...extras, shapes: shapeOptions, weights: weightOptions, fillings: fillingOptions, colors: colorOptions }, data, renderer, refreshControls: renderControls }) || null;
+    beginInteraction, previewInteraction, invalidateInteraction, previewTextInteraction, commitInteraction, cancelInteraction,
+    showStep, changeStructure, correctMessage, feedback, menu: { ...extras, shapes: shapeOptions, weights: weightOptions, fillings: fillingOptions, colors: colorOptions }, data, renderer, refreshControls: renderControls }) || null;
+  window.BuilderArrangements?.mount({ api: window.Builder, port: layoutPort, renderer, options: extras.decorations });
+  composer = window.BuilderComposer?.mount({ api: window.Builder, port: layoutPort, renderer,
+    colors: colorOptions, options: extras.decorations, price: customUI?.variantPrice, priceNote: customUI?.priceNote });
   window.Builder.snapshot = async (size = 240, options = {}) => {
-    if (interaction) throw Error('Finish or cancel the current edit before taking a snapshot.');
+    if (isDesignTransactionActive()) throw Error('Finish or cancel the current edit before taking a snapshot.');
     if (!renderer)
       throw Error('Snapshots need the live 3D preview.');
-    const design = state, snapshotRevision = revision;
+    const design = state, snapshotRevision = revision, generation = renderer.generation;
     const checkSnapshot = () => {
       if (options.signal?.aborted)
         throw options.signal.reason || Error('Snapshot cancelled.');
-      if (renderer.contextLost || renderer.disposed)
+      if (renderer.contextLost || renderer.disposed || generation !== renderer.generation)
         throw Error('The graphics preview is unavailable. Download JSON to keep the exact design.');
-      if (revision !== snapshotRevision || interaction)
+      if (revision !== snapshotRevision || isDesignTransactionActive())
         throw Error('The design changed while preparing the preview. Try again.');
     };
     checkSnapshot();
@@ -929,6 +1232,10 @@
       event.preventDefault();
     }
   });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && interaction) cancelInteraction(interaction.token, 'page-hidden');
+  });
+  window.BuilderMotion?.mount(renderer, root);
   showStep(0, false);
   render();
 })();

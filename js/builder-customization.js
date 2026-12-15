@@ -27,7 +27,7 @@
     if (global.DecorationCatalog) {
       decorations.unshift(...global.DecorationCatalog.entries.map(asset => ({
         type: asset.id, name: asset.name, kind: 'asset', category: asset.category,
-        thumbnail: asset.thumbnail, price: amount(suppliedDecorations.find(item =>
+        thumbnail: asset.thumbnail, price: global.DecorationCatalog.variant(asset).included ? 0 : amount(suppliedDecorations.find(item =>
           item?.type === global.DecorationCatalog.variant(asset).priceSource)?.price)
       })));
     }
@@ -147,11 +147,15 @@
       || !renderer?.pickDecoration || !renderer.getPickingRay || !renderer.projectPoint
       || !renderer.getInstanceTransform || !renderer.getView || !renderer.setCameraInteractionEnabled) return null;
     const listeners = [], pointers = new Map();
-    let gesture = null, forwarding = false, frame = null, disposed = false;
+    let emptyTap = null, gesture = null, forwarding = false, frame = null, disposed = false;
     const listen = (node, type, fn, options) => {
       node.addEventListener(type, fn, options); listeners.push([node, type, fn, options]);
     };
     const say = text => feedback(text);
+    const describeDrop = reason => {
+      gesture.problem = reason;
+      say(global.DecorationPlacement.explain(reason) + ' Release to restore the original position.');
+    };
     const local = event => {
       const r = canvas.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
@@ -168,6 +172,7 @@
     function release() {
       if (!gesture) return null;
       const previous = gesture; gesture = null; cancelFrame();
+      context.describe?.();
       input.removeAttribute('data-manipulation');
       input.classList.remove('is-dragging');
       input.style.cursor = previous.cursor;
@@ -181,13 +186,13 @@
       const previous = release();
       if (!previous) return;
       if (previous.token) context.cancelInteraction(previous.token, reason);
-      if (announce) say('Move cancelled. The original position is restored.');
+      if (announce) say(previous.tool ? 'Edit cancelled.' : 'Move cancelled. The original position is restored.');
     }
     function invalid(reason) {
       gesture.valid = false;
       context.invalidateInteraction(gesture.token, reason);
       input.setAttribute('data-manipulation', 'invalid');
-      say(global.DecorationPlacement.explain(reason) + ' Release to restore the original position.');
+      describeDrop(reason === 'surface' ? 'outside' : reason);
     }
     function sample(event) {
       if (!gesture?.token) return;
@@ -196,6 +201,25 @@
         cancel('view-changed'); return;
       }
       const at = local(event), current = gesture;
+      // Handle travel may extend outside the viewport under capture. The
+      // attachment stays fixed. Only a move needs a new on-cake ray hit.
+      if (at && current.adjust) {
+        const patch=current.adjust(at);
+        const result=context.previewInteraction(current.token,[{ id:current.id, ...patch }]);
+        current.valid=result.ok;
+        input.setAttribute('data-manipulation',result.ok ? current.tool : 'invalid');
+        if (!result.ok) {
+          current.problem=result.detail || result.reason;
+          context.describe?.('Doesn’t fit');
+          say(global.DecorationPlacement.explain(current.problem));
+        } else {
+          if (current.problem) { say(''); current.problem=null; }
+          current.caption=current.tool==='resize' ? 'Size '+global.DecorationSizes.level({...current.piece,...patch})
+            : (current.tool==='tilt' ? 'Tilt '+patch.tilt : 'Turn '+patch.rotation)+'°';
+          context.describe?.(current.caption);
+        }
+        return;
+      }
       // Both the physical pointer and the offset anchor must remain on canvas.
       if (!at || at.x < 0 || at.y < 0 || at.x > canvas.clientWidth || at.y > canvas.clientHeight) {
         invalid('surface'); return;
@@ -209,7 +233,7 @@
         surface: original.surface || 'top', x: original.x, y: original.y,
         ...(original.surface === 'side' ? { u: original.u, v: original.v } : {}) }
         : dragSurface(current.design, ray);
-      if (!target || (target.surface === 'side' && (target.v < .18 || target.v > .82))) {
+      if (!target) {
         invalid('surface'); return;
       }
       const patch = { id: current.id, ...target,
@@ -217,9 +241,9 @@
       const result = context.previewInteraction(current.token, [patch]);
       current.valid = result.ok;
       input.setAttribute('data-manipulation', result.ok ? 'dragging' : 'invalid');
-      say(result.ok ? 'Moving on tier ' + target.tier + (target.surface === 'top' ? ' top' : ' side')
-        + '. Release to place; Escape cancels.'
-        : global.DecorationPlacement.explain(result.reason) + ' Release to restore the original position.');
+      if (result.ok) say('Moving on tier ' + target.tier + (target.surface === 'top' ? ' top' : ' side')
+        + '. Release to place. Escape cancels.');
+      else describeDrop(result.detail || result.reason);
     }
     function guardedSample(event) {
       try { sample(event); }
@@ -229,11 +253,21 @@
       clientX: event.clientX, clientY: event.clientY, isPrimary: event.isPrimary, button: 0, buttons: 1 });
     listen(input, 'pointerdown', event => {
       if (disposed || forwarding || event.button !== 0) return;
+      if (context.canEdit?.() === false) {
+        const at = local(event);
+        if (at && context.getInteraction()?.mode==='proposal' && renderer.pickDecoration(at.x,at.y))
+          say('Apply or cancel the arrangement before editing pieces.');
+        return;
+      }
       if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
-      // Existing control/keyboard handlers keep ownership. A selected marker is
-      // an explicit movement aid, never evidence of an unoccluded mesh hit.
-      const marker = event.target.closest?.('.cake-builder__handle');
-      if (event.target.closest?.('button, input, textarea, select, a') && !marker) return;
+      const tool = event.target.closest?.('[data-tool]')?.dataset.tool;
+      if (!tool && event.target.closest?.('button, input, textarea, select, a, #cake-color-popover')) {
+        if (gesture && gesture.pointerId!==event.pointerId) {
+          cancel('second-pointer'); event.preventDefault(); event.stopPropagation();
+        }
+        return;
+      }
+      emptyTap = null;
       pointers.set(event.pointerId, point(event));
       if (gesture && event.pointerId !== gesture.pointerId) {
         const first = pointers.get(gesture.pointerId);
@@ -254,9 +288,11 @@
       const at = local(event);
       if (!at) return;
       const selected = context.getState().selectedId;
-      const hit = marker && marker.getAttribute('data-decoration-id') === selected
-        ? { id: selected } : renderer.pickDecoration(at.x, at.y);
-      if (!hit?.id) return; // Empty space, cake and conservative message blockers orbit normally.
+      const hit = tool ? { id:selected } : renderer.pickDecoration(at.x,at.y);
+      if (!hit?.id) {
+        if (selected) emptyTap=point(event);
+        return; // The renderer owns empty-space orbit.
+      }
       const instance = renderer.getInstanceTransform(hit.id);
       const anchor = instance?.ready && renderer.projectPoint(Array.from(instance.point));
       if (!anchor || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y)) { context.selectDecoration(hit.id); return; }
@@ -266,7 +302,10 @@
       context.selectDecoration(hit.id);
       const design = context.getCommittedState(), piece = design.decorations.find(p => p.id === hit.id);
       if (!piece) return;
-      gesture = { pointerId: event.pointerId, pointerType: event.pointerType, id: piece.id, piece, design,
+      const box=tool && renderer.projectDecoration(piece,{selectedHandle:true})?.outline;
+      if (tool && !box) return;
+      const adjust=tool && global.BuilderCanvas.begin(tool,piece,at,anchor,box,event.pointerType==='touch');
+      gesture = { tool, adjust, pointerId: event.pointerId, pointerType: event.pointerType, id: piece.id, piece, design,
         start: point(event), latest: point(event), offset: { x: at.x-anchor.x, y: at.y-anchor.y },
         layout: layout(), view: pose(), token: null, valid: true, cursor: input.style.cursor,
         cameraEnabled: renderer.cameraInteractionEnabled !== false };
@@ -275,10 +314,10 @@
       catch (_) { cancel('capture-failed'); return; }
       input.setAttribute('data-manipulation', 'selected');
       input.style.cursor = 'grab';
-      say('Decoration selected. Drag to move it; Escape cancels.');
       event.preventDefault();
     }, true);
     listen(input, 'pointermove', event => {
+      if (emptyTap && Math.hypot(event.clientX-emptyTap.clientX,event.clientY-emptyTap.clientY)>4) emptyTap=null;
       if (pointers.has(event.pointerId)) pointers.set(event.pointerId, point(event));
       if (!gesture || event.pointerId !== gesture.pointerId) return;
       if (event.pointerType !== 'touch' && event.buttons === 0) { cancel('buttons-released'); return; }
@@ -287,7 +326,7 @@
       if (!current.token) {
         const distance = Math.hypot(event.clientX-current.start.clientX, event.clientY-current.start.clientY);
         if (distance < (current.pointerType === 'touch' ? 9 : 5)) return;
-        current.token = context.beginInteraction({ ids: [current.id], label: 'Move decoration', previewMode: 'transform' });
+        current.token = context.beginInteraction({ ids: [current.id], label: ({resize:'Resize',rotate:'Rotate',tilt:'Tilt'}[current.tool] || 'Move')+' decoration', previewMode: 'transform' });
         if (!current.token) { cancel('busy'); return; }
         input.classList.add('is-dragging'); input.style.cursor = 'grabbing';
       }
@@ -298,19 +337,29 @@
     }, true);
     listen(input, 'pointerup', event => {
       pointers.delete(event.pointerId);
+      if (emptyTap?.pointerId===event.pointerId) {
+        if (Math.hypot(event.clientX-emptyTap.clientX,event.clientY-emptyTap.clientY)<=4)
+          context.selectDecoration(null);
+        emptyTap=null;
+      }
       if (!gesture || event.pointerId !== gesture.pointerId) return;
       cancelFrame();
       // Do not trust the last animation frame: the final drop may be invalid.
       if (gesture.token) guardedSample(event);
       const previous = release();
-      if (!previous) return;
-      if (!previous.token) { say('Decoration selected. Use its controls or drag it to move.'); return; }
+      if (!previous?.token) return;
       try {
         const result = previous.valid && context.commitInteraction(previous.token);
         if (!result?.ok) {
           context.cancelInteraction(previous.token, 'invalid-drop');
-          say('That drop is not valid. The original position is restored.');
-        } else say(result.changed ? 'Decoration moved. Undo restores its previous position.' : 'Position unchanged.');
+          const reason=global.DecorationPlacement.explain(previous.problem || result?.reason);
+          say(previous.tool==='resize' ? 'That size does not fit. '+reason :
+            reason + (previous.tool ? ' Edit cancelled.' : ' The original position is restored.'));
+        } else if (previous.tool) {
+          const success={rotate:'Decoration turned.', tilt:'Decoration tilted.', resize:previous.caption};
+          say(result.changed ? success[previous.tool] : '');
+        }
+        else say(result.changed ? 'Decoration moved. Undo restores its previous position.' : 'Position unchanged.');
       } catch (_) {
         context.cancelInteraction(previous.token, 'commit-failed');
         say('The move could not be saved. The original position is kept. Try again.');
@@ -318,6 +367,7 @@
     }, true);
     for (const type of ['pointercancel', 'lostpointercapture']) listen(input, type, event => {
       pointers.delete(event.pointerId);
+      emptyTap=null;
       if (gesture?.pointerId === event.pointerId) cancel(type);
     }, true);
     listen(input, 'keydown', event => {
@@ -327,7 +377,7 @@
       if (gesture.token && (event.ctrlKey || event.metaKey) && !event.altKey
         && ['z', 'y'].includes(event.key.toLowerCase())) return;
       cancel('keyboard');
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); }
+      if (['Escape','Delete','Backspace'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); }
     }, true);
     listen(document, 'builder:interaction', event => {
       if (gesture?.token === event.detail?.token && event.detail.phase !== 'begin') {
@@ -337,11 +387,18 @@
     listen(document, 'builder:change', event => {
       if (gesture && (event.detail.designChanged || event.detail.changes?.selectionChanged)) release();
     });
-    const interrupt = () => { cancel('interrupted'); pointers.clear(); };
+    const interrupt = () => { emptyTap=null; cancel('interrupted'); pointers.clear(); };
     listen(global, 'blur', interrupt);
     listen(global, 'resize', interrupt);
-    listen(global, 'scroll', interrupt, true);
-    listen(canvas, 'webglcontextlost', interrupt, true);
+    // Catalog scrolling (including layout adjustments when a status clears)
+    // cannot change the ray. Only cancel if the viewport itself moved.
+    listen(global, 'scroll', () => {
+      if (gesture && !equal(gesture.layout, layout())) interrupt();
+    }, true);
+    listen(document, 'focusin', event => {
+      if (gesture && event.target!==input) interrupt();
+    });
+    listen(canvas, 'webglcontextlost', () => { interrupt(); context.hideOverlay?.(); }, true);
     listen(document, 'visibilitychange', () => { if (document.hidden) interrupt(); });
     const observer = global.ResizeObserver ? new global.ResizeObserver(() => {
       if (gesture && !equal(gesture.layout, layout())) interrupt();
@@ -352,7 +409,7 @@
       listeners.forEach(([node, type, fn, options]) => node.removeEventListener(type, fn, options));
     }
     listen(global, 'pagehide', event => { if (event.persisted) interrupt(); else dispose(); });
-    return { cancel, dispose };
+    return { cancel, dispose, interrupt };
   }
 
   function mount(context) {
@@ -361,17 +418,25 @@
     if (!$('cake-frosting'))
       return null;
     const listen = (id, type, fn) => $(id)?.addEventListener(type, fn);
-    const say = text => {
-      if ($('cake-tools-status'))
-        $('cake-tools-status').textContent = text;
-    };
+    const say = text => context.feedback(text);
     const placement = global.DecorationPlacement;
-    const placementStatus = text => {
-      if ($('cake-decoration-placement-status'))
-        $('cake-decoration-placement-status').textContent = text;
-      else
-        say(text);
-    };
+    const placementStatus = text => context.feedback(text,
+      $('cake-decoration-placement-status') ? 'cake-decoration-placement-status' : 'cake-tools-status');
+    const messageCheck = global.BuilderMessage?.mount(context, decorationName);
+    let reviewing = false, decorating = false, cutaway = false;
+    function setStep(index, panel) {
+      direct?.interrupt();
+      reviewing = index === 5;
+      cutaway = index === 1;
+      decorating = index === 3;
+      const instructions = $('cake-preview-instructions-summary');
+      if (instructions) instructions.textContent = reviewing
+        ? 'Review mode. Drag to turn the cake or use arrow keys. Plus and minus zoom. Return to Decorate to move pieces.'
+        : 'Drag to turn or move a decoration. Arrow keys turn the cake. Plus and minus zoom.';
+      messageCheck?.moveTo(panel);
+      if (reviewing) reviewLayout(getState());
+      positionHandles();
+    }
     function button(text, onClick) {
       const element = document.createElement('button');
       element.type = 'button';
@@ -386,28 +451,27 @@
       select.appendChild(element);
     }
     let target = 'all', tierCount = 0, reviewKey = '', serial = 0, lastState = null;
-    const handles = new Map(), rowsById = new Map();
+    const rowsById = new Map();
     let piecesById = new Map(), listOrder = null, emptyList = null, controlInteraction = null;
-    const maxDecorations = context.getLimits?.().decorations || 20;
+    const maxDecorations = context.getLimits().decorations;
     const cancelledControls = new WeakSet();
     let reviewRows = [];
-    let addTier = 'top';
+    let addTier = 'auto';
     let textInteraction = null;
     const swatches = new Map();
     // View re-renders must not unlock a cart request that is still running.
     let addingToCart = false;
-    const direct = createDirectManipulation({ ...context,
+    const direct = createDirectManipulation({ ...context, canEdit: () => !reviewing && !cutaway && context.getInteraction()?.mode !== 'proposal',
+      describe: text => overlay?.describe(text), hideOverlay: () => overlay?.position(null),
       input: $('cake-viewport'), canvas: $('cake-scene'), feedback: placementStatus });
     function renderCartAction() {
-      const ready = typeof global.CartStore?.addDesign === 'function';
+      const ready = typeof global.CartStore?.addDesign === 'function' && (!global.BuilderPersistence || typeof global.BuilderDelivery?.addToCart === 'function');
       $('cake-add-cart').disabled = !ready || addingToCart;
       $('cake-add-cart').setAttribute('aria-busy', String(addingToCart));
-      $('cake-cart-help').textContent = ready
-        ? 'Add your design to the cart to prepare an inquiry.'
-        : 'The cart is not available. You can still download your design.';
+      $('cake-cart-help').textContent = ready ? '' : 'Inquiry unavailable. Save your design to try again later.';
     }
-    menu.frostings.forEach(o => option($('cake-frosting'), o.id, o.name + (o.extra === null ? ' — price on inquiry' : o.extra ? ' (+₱' + o.extra + ')' : '')));
     const catalog = global.BuilderCatalog;
+    menu.frostings.forEach(o => option($('cake-frosting'), o.id, o.name + ' — ' + priceNote(o.extra)));
     if (catalog) {
       for (const [id, key, choices] of [
         ['cake-height-profile', 'heightProfile', catalog.profiles],
@@ -423,7 +487,9 @@
           option(select, key === 'edibility' ? 'unspecified' : '', 'Not specified');
         for (const choice of choices)
           option(select, choice.id, choice.name);
-        select.addEventListener('change', () => setState({ ...getState(), [key]: select.value }));
+        select.addEventListener('change', () => key === 'heightProfile'
+          ? context.changeStructure({ heightProfile: select.value })
+          : setState({ ...getState(), [key]: select.value }));
       }
       listen('cake-decoration-tier', 'change', event => {
         addTier = event.target.value;
@@ -432,34 +498,9 @@
           changeDecorationTier(event);
       });
       listen('cake-decoration-selected-tier', 'change', changeDecorationTier);
-      for (const reference of catalog.references) {
-        if (!$('cake-reference-starts'))
-          break;
-        const start = button('', () => {
-          const state = getState();
-          setState({
-            ...state, ...reference.state, edibility: 'bottom-only', tierColors: Array(catalog.maxTiers).fill(null),
-            message: '', notes: '', messageStyle: 'plaque', selectedId: null
-          });
-          say(reference.name + ' applied.');
-        });
-        start.className = 'cake-builder__reference';
-        const photo = document.createElement('img');
-        photo.src = reference.image;
-        photo.alt = '';
-        photo.width = 96;
-        photo.height = 120;
-        photo.loading = 'lazy';
-        const name = document.createElement('strong');
-        name.textContent = reference.name;
-        const caption = document.createElement('span');
-        caption.textContent = reference.caption;
-        start.append(photo, name, caption);
-        $('cake-reference-starts').appendChild(start);
-      }
       if ($('cake-collection-colors')) {
         const palette = catalog.collectionPalette;
-        const use = button('Apply ' + palette.name + ' to all tiers', () => {
+        const use = button(palette.name, () => {
           target = 'all';
           $('cake-color-target').value = 'all';
           const state = getState();
@@ -478,34 +519,41 @@
     }
     const choiceGroups = [];
     function priceNote(amount) {
-      return amount === null ? 'Custom quote' : amount > 0 ? '+₱' + amount.toLocaleString('en-PH') : '';
+      return amount > 0 ? '+₱' + amount.toLocaleString('en-PH') : '';
     }
     function visualChoices(id, selectId, items, key, kind) {
       const host = $(id), select = $(selectId);
       if (!host || !select) return;
       const choices = [];
+      const sync = global.BuilderChoices?.group(host);
       for (const item of items) {
         const value = item.id;
-        const control = button('', () => setState({...getState(),[key]:value}));
-        control.className = 'cake-builder__choice';
-        const art = document.createElement('img'); art.alt=''; art.width=64; art.height=64;
-        if (global.BuilderPreviews) art.src=global.BuilderPreviews.source(kind,value);
-        const title = document.createElement('strong'); title.textContent=item.name;
-        const caption = document.createElement('span');
-        caption.className = 'cake-studio__option-note';
+        const action = () => setState({...getState(),[key]:value});
+        const name = kind === 'finish' && catalog ? catalog.finishName(item.name) : item.name;
         const extra = kind === 'flavor' ? '' : priceNote(item.extra);
-        control.append(art, title);
-        if (extra) {
-          caption.textContent = extra;
-          control.appendChild(caption);
+        let artwork;
+        if (kind === 'finish') {
+          const art = document.createElement('img');
+          art.alt = ''; art.width = 320; art.height = 178; art.loading = 'lazy';
+          art.setAttribute('data-finish', value); // builder-thumbnails owns the entire source and fallback chain.
+          artwork = document.createElement('span');
+          artwork.className = 'cake-studio__sample';
+          artwork.appendChild(art);
+        } else if (global.BuilderChoices) {
+          artwork = global.BuilderChoices.flavor(kind, item);
         }
-        host.appendChild(control);
+        const control = global.BuilderChoices
+          ? global.BuilderChoices.card(host, value, name, action, artwork, extra) : button(name, action);
+        control.className = 'cake-builder__choice';
+        if (!global.BuilderChoices) host.appendChild(control);
         choices.push({ value, control });
       }
-      if (choices.length) { select.hidden=true; choiceGroups.push({key,choices}); }
+      if (choices.length) { select.hidden=true; choiceGroups.push({key,choices,sync}); }
     }
     visualChoices('cake-flavor-choices','cake-flavor',catalog?.flavors || [],'flavor','flavor');
-    visualChoices('cake-filling-choices','cake-filling-options',menu.fillings || [],'filling','filling');
+    // Keep the two standard fillings together without reordering the source menu.
+    const fillingCards = [...(menu.fillings || [])].sort((a, b) => a.extra - b.extra);
+    visualChoices('cake-filling-choices','cake-filling-options',fillingCards,'filling','filling');
     visualChoices('cake-finish-choices','cake-frosting',menu.frostings,'frosting','finish');
     if ($('cake-coating-spec')) {
       $('cake-coating').hidden = true;
@@ -522,8 +570,7 @@
       const state=getState();setState({...state,tierColors:Array(catalog?.maxTiers || 3).fill(null)});
       say('All tiers now use the whole-cake solid color.');
     });
-    function hasMixedColors() {
-      const state=getState();
+    function hasMixedColors(state = getState()) {
       return target==='all' && new Set(Array.from({length:state.tiers},(_,i)=>hex(state.tierColors[i] || state.color))).size>1;
     }
     $('cake-frosting').disabled = !menu.frostings.length;
@@ -544,7 +591,7 @@
         setState({ ...s, tierColors: colors });
       }
     }
-    function selectedColor() { const s = getState(); return target === 'all' ? s.color : s.tierColors[Number(target)] || s.color; }
+    function selectedColor(s = getState()) { return target === 'all' ? s.color : s.tierColors[Number(target)] || s.color; }
     for (const color of menu.colors || []) {
       if (!$('cake-color-swatches'))
         break;
@@ -560,11 +607,18 @@
       $('cake-color-swatches').appendChild(swatch);
       swatches.set(color.hex, swatch);
     }
+    const swatchGroup = global.BuilderChoices?.group($('cake-color-swatches'), 'Color', 'design-swatches');
     const assetCatalog = global.DecorationCatalog;
     const categoryHost = $('cake-decoration-categories');
     const palette = $('cake-decoration-palette');
     const categoryButtons = new Map(), quoteOnlyCategories = new Set(), cards = [];
     const categoryOf = piece => piece.category || (catalog?.decorationGroups[1]?.types.includes(piece.type) ? 'toppers' : 'accents');
+    const variantPrice = variant => variant.included ? 0 : amount(Array.isArray(data.decorations)
+      ? data.decorations.find(item => item?.type === variant.priceSource)?.price : null);
+    function quoteOnly(piece) {
+      const asset = assetCatalog.get(piece.type);
+      return piece.price === null && (!asset || Object.values(asset.variants).every(item => variantPrice(item) === null));
+    }
     function showCategory(id) {
       for (const [key, control] of categoryButtons)
         control.setAttribute('aria-pressed', String(id === key));
@@ -573,12 +627,10 @@
       const requiresQuote = quoteOnlyCategories.has(id);
       if (requiresQuote) palette.setAttribute('data-quote-only', '');
       else palette.removeAttribute('data-quote-only');
-      const quote = $('cake-category-quote');
-      if (quote) quote.textContent = requiresQuote ? 'The cake designer will quote these decorations after reviewing your design.' : '';
     }
     if (categoryHost && assetCatalog) {
       for (const category of assetCatalog.categories.filter(group => menu.decorations.some(piece => categoryOf(piece) === group.id))) {
-        if (menu.decorations.filter(piece => categoryOf(piece) === category.id).every(piece => piece.price === null))
+        if (menu.decorations.filter(piece => categoryOf(piece) === category.id).every(quoteOnly))
           quoteOnlyCategories.add(category.id);
         const labels = { toppers: 'Toppers', piping: 'Piping' };
         const control = button(labels[category.id] || category.name, () => showCategory(category.id));
@@ -600,26 +652,56 @@
         for (const type of group.types) oldGroups.set(type, host);
       }
     menu.decorations.forEach(choice => {
-      const price = priceNote(choice.price);
+      const family = assetCatalog?.get(choice.type);
+      const varying = family && new Set(Object.values(family.variants).map(variantPrice)).size > 1;
+      const price = varying ? '' : priceNote(choice.price);
       const card = button(choice.name + (price ? ' · ' + price : ''), () => {
+        if (!context.choosePiece?.(choice, card, addPiece)) addPiece();
+      });
+      card.setAttribute('data-family', choice.type);
+      function addPiece(variant) {
         const state = getState();
-        if (state.decorations.length >= maxDecorations) {
-          placementStatus('Remove a piece to add another.');
+        if (family?.category === 'foliage' && assetCatalog.foliageCount(state.decorations) >= assetCatalog.foliageLimit) {
+          placementStatus('You can add up to ' + assetCatalog.foliageLimit + ' greenery pieces.');
           return;
         }
-        const tier = addTier === 'top' ? null : Number(addTier);
+        if (state.decorations.length >= maxDecorations) {
+          placementStatus(placement.limitMessage(maxDecorations));
+          return;
+        }
+        const tier = Number(addTier) || undefined;
         let id;
         do { id = 'd-' + Date.now().toString(36) + '-' + (++serial); }
         while (state.decorations.some(piece => piece.id === id));
-        const input = { id, type: choice.type, ...(tier ? { tier, surface: 'top' } : {}) };
-        const result = placement.find(state, input, { options: menu.decorations });
+        const scale=global.DecorationSizes?.scale(choice.type,variant,context.sizeLevel?.());
+        const input = { id, type: choice.type, ...(scale ? {scale} : {}), ...(variant ? { variant } : {}), ...(tier ? { tier } : {}) };
+        if (family?.category === 'foliage') {
+          // Stable variation for individual additions. Arrangements choose
+          // their own rotations and keep exact recipe sizes.
+          const seed = (state.decorations.length + 1) * 2.399963;
+          const v = assetCatalog.variant(family,variant);
+          input.rotation = (360 + Math.round(16*Math.sin(seed))) % 360;
+          input.tilt = Math.round(v.placement.suggestedTiltDegrees*(1+Math.cos(seed))/2);
+          const [min,max] = v.placement.suggestedScaleRange;
+          input.scale = Math.min(max,Math.max(min,(scale || 1)*(1+.025*Math.sin(seed))));
+        }
+        const result = placement.suggest(state, input, menu.decorations, addTier === 'auto');
         if (!result.piece) {
-          placementStatus(placement.explain(result.reason));
+          placementStatus(result.feedback);
           return;
         }
-        setState({ ...state, decorations: [...state.decorations, result.piece], selectedId: id });
-        placementStatus(choice.name + ' added.');
-      });
+        try {
+          setState({ ...state, decorations: [...state.decorations, result.piece], selectedId: id }, { tile: choice.type });
+        } catch (error) {
+          if (getState().decorations.some(d => d.id === id)) throw error;
+          placementStatus('Couldn’t update the preview. Your cake is unchanged. Try again.');
+          return;
+        }
+        const piece = result.piece;
+        placementStatus(choice.name + ' added' + (piece.surface === 'side' ? ' to the side' : '') +
+          (piece.tier ? ' on tier ' + piece.tier : '') + '.');
+        return true;
+      }
       if (visualPalette) {
         card.textContent = '';
         card.className = 'cake-builder__decoration-choice';
@@ -639,6 +721,7 @@
         card.append(art, title);
         if (price) {
           label.textContent = price;
+          if (family && quoteOnly(choice)) label.dataset.quoteOnly = '';
           card.appendChild(label);
         }
       }
@@ -665,22 +748,38 @@
         return;
       }
       let next = { ...piece, ...changes };
+      const definition = assetCatalog?.get(next.type);
+      const variant = definition && assetCatalog.variant(definition, next.variant);
+      if (variant) {
+        if (changes.variant && global.DecorationSizes) {
+          const previous=global.DecorationSizes.level(piece);
+          next.scale=global.DecorationSizes.scale(next.type,next.variant,previous) ?? piece.scale;
+        }
+        const { suggestedScaleRange: [min, max] } = variant.placement;
+        const limit = variant.behavior.manualTiltDegrees;
+        if (next.scale < min || next.scale > max || Math.abs(next.tilt) > limit || !Number.isInteger(next.tilt)
+          || !Number.isInteger(next.rotation) || next.rotation < 0 || next.rotation > 359) {
+          placementStatus(placement.explain('orientation'));
+          renderInspector(state, false);
+          return;
+        }
+      }
       const affectsPlacement = Object.keys(changes).some(key => key !== 'tint');
       if (affectsPlacement) {
-        const options = { exceptId: piece.id, nearby: true, options: menu.decorations };
+        const options = { exceptId: piece.id, nearby: true, options: menu.decorations, allowCoverage: true };
         const result = relocate ? placement.find(state, next, options) : placement.validate(state, next, options);
         if (!result.piece) {
-          placementStatus(placement.explain(result.reason));
+          placementStatus(placement.explain(result.detail || result.reason));
           render();
           return;
         }
         next = result.piece;
       }
       setState({ ...state, decorations: state.decorations.map(item => item === piece ? next : item) });
-      placementStatus('');
+      placementStatus('Decoration updated.');
     }
     function interactionMessage(reason) {
-      return ['surface', 'occupied', 'unsupported'].includes(reason) ? placement.explain(reason)
+      return ['surface', 'occupied', 'unsupported', 'geometry', 'outside', 'orientation', 'tier', 'collision', 'message'].includes(reason) ? placement.explain(reason)
         : 'Enter a valid value. The original design is kept until you finish the edit.';
     }
     function previewControl(element, key, numeric) {
@@ -700,7 +799,7 @@
       }
       const value = numeric ? (element.value.trim() === '' ? NaN : Number(element.value)) : element.value;
       const result = context.previewInteraction(controlInteraction.token, [{ id: selected, [key]: value }]);
-      placementStatus(result.ok ? '' : interactionMessage(result.reason));
+      placementStatus(result.ok ? '' : interactionMessage(result.detail || result.reason));
       return result;
     }
     function finishControl(element) {
@@ -722,10 +821,10 @@
       placementStatus('Edit cancelled.');
     }
     for (const [control, key, numeric, continuous] of [
-      ['surface', 'surface'], ['tint', 'tint', false, true], ['scale', 'scale', true],
+      ['surface', 'surface'], ['tint', 'tint', false, true], ['custom-tint', 'tint', false, true],
       ['rotation', 'rotation', true, true], ['tilt', 'tilt', true, true]
     ]) {
-      const id = 'cake-flower-' + control;
+      const id = control==='custom-tint' ? 'cake-custom-tint' : 'cake-flower-' + control;
       if (continuous) {
         listen(id, 'input', event => { cancelledControls.delete(event.target); previewControl(event.target, key, numeric); });
         listen(id, 'blur', event => finishControl(event.target));
@@ -758,11 +857,31 @@
         return;
       const { loading, failed } = status;
       const filePreview = global.location?.protocol === 'file:';
-      live.textContent = [loading.length ? 'Loading ' + loading.join(', ') + '…' : '',
+      const text = [loading.length ? 'Loading ' + loading.join(', ') + '…' : '',
         failed.length ? (filePreview ? 'Open the site through a local web server to preview the decorations.'
           : 'Preview unavailable for ' + failed.join(', ') + '. Your pieces are still in the design.') : '']
         .filter(Boolean).join(' ');
+      if (live.textContent !== text) live.textContent = text;
       $('cake-decoration-retry').hidden = failed.length === 0 || filePreview;
+    }
+    function moveOnWall(state, piece, dx, dy) {
+      const surface = global.CakeGeometry.getStack(state.shape, state.heightProfile)[piece.tier || state.tiers];
+      const point = (u, v) => renderer?.projectPoint?.(global.CakeGeometry.side(surface, u, v).position);
+      const left = point(piece.u - .005, piece.v), right = point(piece.u + .005, piece.v);
+      const top = point(piece.u, piece.v + .02), bottom = point(piece.u, piece.v - .02);
+      const horizontal = left && right && right.x < left.x ? -1 : 1;
+      const vertical = top && bottom && top.y > bottom.y ? 1 : -1;
+      return { u: piece.u + dx * horizontal / 64, v: piece.v + dy * vertical * .05 };
+    }
+    // Only the distance preference is transient. Each button move still
+    // goes through the existing surface, support, message and collision checks.
+    let stride = 1;
+    const distances = $('cake-move-distance');
+    for (const choice of distances?.children || []) {
+      choice.addEventListener('click', () => {
+        stride = Number(choice.dataset.stride);
+        for (const option of distances.children) setAttribute(option, 'aria-pressed', choice === option);
+      });
     }
     for (const [id, dx, dy] of [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]]) {
       listen('cake-decoration-' + id, 'click', () => {
@@ -771,7 +890,7 @@
         if (!selected)
           return;
         const position = selected.surface === 'side'
-          ? { u: selected.u + dx / 32, v: selected.v - dy * .08 }
+          ? moveOnWall(state, selected, dx * stride, dy * stride)
           : renderer?.moveDecoration
             ? renderer.moveDecoration(selected.x, selected.y, dx, dy, selected.tier)
             : { x: selected.x + dx * 5, y: selected.y + dy * 5 };
@@ -779,49 +898,144 @@
           placementStatus('Turn the cake so you can see the top of the selected tier before positioning a piece.');
           return;
         }
+        if (stride !== 1 && selected.surface !== 'side') {
+          position.x = selected.x + (position.x - selected.x) * stride;
+          position.y = selected.y + (position.y - selected.y) * stride;
+        }
         editDecoration(position);
       });
     }
-    listen('cake-decoration-remove', 'click', () => { const s = getState(); setState({ ...s, decorations: s.decorations.filter(d => d.id !== s.selectedId), selectedId: null }); placementStatus('Piece removed.'); });
-    function finishText(element) {
-      if (textInteraction?.element !== element) return;
-      const { token } = textInteraction;
-      textInteraction = null;
-      if (!context.previewTextInteraction(token, element.value).ok || !context.commitInteraction(token).ok)
-        context.cancelInteraction(token, 'invalid-text');
+    listen('cake-deselect', 'click', () => {
+      context.selectDecoration(null);
+      $('cake-editor')?.close();
+    });
+    function removeSelected() {
+      const s=getState();
+      if (!s.selectedId || reviewing || context.getInteraction()) return;
+      setState({ ...s, decorations:s.decorations.filter(d=>d.id!==s.selectedId), selectedId:null });
+      placementStatus('Piece removed. Undo to restore it.');
     }
+    listen('cake-decoration-remove', 'click', removeSelected);
+    // The textareas own unresolved text, even across step changes and renders.
+    // Only the field names escape the editor. No raw draft goes into history.
+    const drafts = new Set();
+    const hasTextDraft = () => drafts.size > 0;
+    function syncText(field, design) {
+      const element = $('cake-' + field);
+      if (!drafts.has(field) && textInteraction?.field !== field && element.value !== design[field])
+        element.value = design[field];
+      $('cake-' + field + '-count').textContent = element.value.length + (field === 'message' ? ' / 30' : ' / 300');
+    }
+    function draftFeedback(field, reason) {
+      const id = 'cake-' + field, limit = field === 'message' ? 30 : 300;
+      const error = $(id + '-error'), discard = $(id + '-discard');
+      if (reason) {
+        drafts.add(field);
+        for (const result of [$('cake-share-result'), $('cake-share-json')]) if (result) result.hidden = true;
+      } else drafts.delete(field);
+      if (error) {
+        const hint = reason === 'too-long' ? 'Shorten to ' + limit + ' characters.'
+          : reason === 'composing' ? 'Finish entering your text.'
+          : field === 'message' ? 'Use one line without tabs or control characters.' : 'Remove unsupported control characters.';
+        error.textContent = reason ? 'Draft only. ' + hint : '';
+        if (reason && reason !== 'composing') $(id).setAttribute('aria-invalid', 'true');
+        else $(id).removeAttribute('aria-invalid');
+        discard.hidden = !reason;
+      }
+      const status = $('cake-draft-status');
+      if (status) {
+        status.textContent = drafts.size ? 'Unapplied ' + [...drafts].join(' and ') + ' draft. Edit or discard before saving or sharing.' : '';
+        $('cake-edit-draft').hidden = !drafts.size;
+      }
+    }
+    function startText(field) {
+      if (textInteraction?.field === field) return textInteraction;
+      const token = context.beginInteraction({ field });
+      if (!token) return null;
+      textInteraction = { token, field, composing: false, blurred: false, edited: drafts.has(field) };
+      return textInteraction;
+    }
+    function previewText(edit) {
+      const { token, field } = edit;
+      const result = context.previewTextInteraction(token, $('cake-' + field).value);
+      draftFeedback(field, result.reason);
+      syncText(field, context.getPresentationState());
+      return result.ok;
+    }
+    function finishText(field, blur = false) {
+      const edit = textInteraction;
+      if (edit?.field !== field) return;
+      if (edit.composing) { if (blur) edit.blurred = true; return; }
+      // An untouched editor may display normalized line endings from a legacy file.
+      if (!edit.edited) return context.cancelInteraction(edit.token, 'unchanged-text');
+      if (!previewText(edit) || !context.commitInteraction(edit.token).ok)
+        context.cancelInteraction(edit.token, 'invalid-text');
+    }
+    function discardText(field) {
+      draftFeedback(field);
+      if (textInteraction?.field === field) context.cancelInteraction(textInteraction.token, 'cancelled-text');
+      syncText(field, getState());
+    }
+    listen('cake-edit-draft', 'click', () => {
+      const [field] = drafts;
+      if (!field) return;
+      context.showStep(field === 'message' ? 4 : 5);
+      $('cake-' + field).focus();
+    });
     for (const field of ['message', 'notes']) {
       const id = 'cake-' + field;
-      listen(id, 'focus', event => {
-        const token = context.beginInteraction({ field });
-        if (token) textInteraction = { token, element: event.target };
+      listen(id, 'focus', () => startText(field));
+      listen(id, 'compositionstart', () => {
+        const edit = startText(field);
+        if (edit) {
+          edit.composing = true;
+          context.invalidateInteraction(edit.token);
+        }
+      });
+      listen(id, 'compositionend', () => {
+        const edit = textInteraction;
+        if (edit?.field !== field || !edit.composing) return;
+        edit.composing = false;
+        edit.edited = true;
+        if (edit.blurred) finishText(field);
+        else previewText(edit);
       });
       listen(id, 'input', event => {
-        // Real focused typing is one draft. Legacy synthetic/programmatic input
-        // without a focus lifecycle remains an immediate public setState action.
-        if (!textInteraction && document.activeElement === event.target) {
-          const token = context.beginInteraction({ field });
-          if (token) textInteraction = { token, element: event.target };
-        }
-        if (textInteraction?.element === event.target)
-          context.previewTextInteraction(textInteraction.token, event.target.value);
-        else setState({ ...getState(), [field]: event.target.value });
+        const edit = startText(field);
+        if (!edit) return;
+        edit.edited = true;
+        if (edit.composing || event.isComposing) {
+          edit.composing = true;
+          context.invalidateInteraction(edit.token);
+          draftFeedback(field, 'composing');
+          syncText(field, getState());
+        } else if (document.activeElement === event.target) previewText(edit);
+        else finishText(field);
       });
-      listen(id, 'change', event => finishText(event.target));
-      listen(id, 'blur', event => finishText(event.target));
+      listen(id, 'change', () => finishText(field));
+      listen(id, 'blur', () => finishText(field, true));
+      listen(id + '-discard', 'click', () => {
+        discardText(field);
+        $(id).focus();
+      });
       listen(id, 'keydown', event => {
-        if (event.key === 'Escape' && textInteraction?.element === event.target) {
-          const { token } = textInteraction; textInteraction = null;
-          context.cancelInteraction(token, 'cancelled-text'); event.preventDefault();
+        if (event.key === 'Escape' && !event.isComposing && (textInteraction?.field === field || drafts.has(field))) {
+          discardText(field);
+          event.preventDefault();
         }
       });
     }
     document.addEventListener('builder:interaction', event => {
-      if (event.detail?.token === textInteraction?.token && event.detail.phase !== 'begin') textInteraction = null;
+      if (!textInteraction || event.detail?.token !== textInteraction.token || event.detail.phase === 'begin') return;
+      const { field } = textInteraction;
+      textInteraction = null;
+      if (event.detail.reason === 'escape') draftFeedback(field);
+      syncText(field, getState());
     });
     listen('cake-message-style', 'change', e => setState({ ...getState(), messageStyle: e.target.value }));
     listen('cake-share', 'click', () => {
       try {
+        if (global.Builder.isDesignTransactionActive()) throw Error('Finish or discard your current edit before sharing.');
         if (global.BuilderPersistence) {
           global.BuilderPersistence.showShare(global.Builder);
           return;
@@ -835,12 +1049,14 @@
         return;
       }
       const url = new URL(global.location.href);
+      url.search = '';
       url.hash = encode(getState());
       $('cake-share-link').value = url.href;
       $('cake-share-result').hidden = false;
       $('cake-share-link').focus();
       $('cake-share-link').select();
-      say(url.protocol === 'file:' ? 'Link ready below. To share it with another device, use the hosted website.' : 'Link ready below. Copy it to share your design; notes are excluded.');
+      say((url.protocol === 'file:' ? 'Use the hosted website to share with another device.' : 'Link ready below.') +
+        ' Notes are excluded. Anyone with the link can read your cake message.');
     });
     const loadHash = () => {
       if (!global.location.hash.startsWith('#design='))
@@ -862,22 +1078,8 @@
       }
     };
     global.addEventListener('hashchange', loadHash);
-    listen('cake-preset', 'change', e => {
-      if (!e.target.value)
-        return;
-      const s = getState(), colors = Array.isArray(data.colors) ? data.colors : [];
-      const color = id => hex(colors.find(o => o.name === id)?.hex) || s.color;
-      const next = { ...s, decorations: [], selectedId: null, message: '', notes: '', tierColors: [null, null, null] };
-      if (e.target.value === 'celebration')
-        Object.assign(next, { tiers: 2, color: color('Cream'), message: 'Celebrate', messageStyle: 'topper' });
-      else
-        Object.assign(next, { tiers: 1, messageStyle: 'plaque' });
-      setState(next);
-      e.target.value = '';
-      say('Starter applied. Your view is unchanged.');
-    });
     async function capture(size = 240, options = {}, allowStatic = false) {
-      if (context.getInteraction()) throw Error('Finish or cancel the current edit before taking a snapshot.');
+      if (global.Builder.isDesignTransactionActive()) throw Error('Finish or cancel the current edit before taking a snapshot.');
       if (!renderer || renderer.contextLost) {
         if (allowStatic) {
           const state = getState();
@@ -891,7 +1093,7 @@
         const design = getState(), revision = context.getRevision();
         await renderer.update(design);
         await renderer.waitForDecorationAssets?.(design.decorations);
-        if (context.getRevision() !== revision || context.getInteraction())
+        if (context.getRevision() !== revision || global.Builder.isDesignTransactionActive())
           throw Error('Your design changed. Try again.');
         return renderer.snapshot(size, options);
       }
@@ -908,25 +1110,26 @@
         return;
       control.disabled = true;
       control.setAttribute('aria-busy', 'true');
+      const report = say('Preparing your design sheet…');
       try {
-        say('Preparing your design sheet…');
         if (global.BuilderDelivery) {
           const result = await global.BuilderDelivery.exportSheet(global.Builder);
-          global.BuilderDelivery.downloadSheet(result);
-          say('Design sheet ready. Open the HTML file to save its PNG or editable JSON. The sheet includes private notes.');
+          await global.BuilderDelivery.downloadSheet(result, global.Builder);
+          report('Design sheet download requested. The HTML file includes private notes, a PNG and editable JSON.');
           return;
         }
+        if (global.BuilderPersistence) throw Error('Design sheet unavailable. Download the editable JSON file instead.');
         const state = getState(), revision = context.getRevision();
         const specifications = reviewRows.map(([label, lines]) => [label, [...lines]]);
         const prices = context.getPriceBreakdown?.() || [];
         const total = context.getPrice();
         const pricing = context.getPriceInfo?.();
         const image = await capture(1200, { highResolution: true });
-        if (context.getRevision() !== revision || context.getInteraction())
+        if (context.getRevision() !== revision || global.Builder.isDesignTransactionActive())
           throw Error('Your design changed. Please download it again.');
         const url = global.CakeDesignSheet
           ? await global.CakeDesignSheet.create(image, { state, specifications, prices, total, pricing }) : image;
-        if (context.getRevision() !== revision || context.getInteraction())
+        if (context.getRevision() !== revision || global.Builder.isDesignTransactionActive())
           throw Error('Your design changed. Please download it again.');
         const link = document.createElement('a');
         link.href = url;
@@ -934,10 +1137,10 @@
         document.body?.appendChild(link);
         link.click();
         link.remove?.();
-        say('Design sheet ready to download. Notes are included.');
+        report('Design sheet ready. It contains your notes.');
       }
       catch (error) {
-        say(error.message);
+        report(error.message);
       }
       finally {
         control.disabled = false;
@@ -949,27 +1152,30 @@
         return;
       const cart = global.CartStore;
       if (typeof cart?.addDesign !== 'function') {
-        say('Ordering is not available in this preview. Your design stays here.');
+        say('Inquiry unavailable. Save your design to try again later.');
         return;
       }
+      $('cake-cart-link').hidden = true;
       addingToCart = true;
       renderCartAction();
-      say('Preparing your design…');
+      const report = say('Preparing your design…');
       try {
         if (global.BuilderDelivery) {
           const saved = await global.BuilderDelivery.addToCart(global.Builder);
-          say(saved.previewKind === 'reference'
-            ? 'Exact design saved to the cart with a static reference image. You can reopen it from the cart.'
+          report(saved.previewKind === 'reference'
+            ? 'Design saved locally. The cart image is a static reference only. Reopen the design for your exact choices.'
             : 'Design added to the cart. You can reopen a copy or prepare your inquiry there.');
           $('cake-cart-link').hidden = false;
+          global.BuilderMotion?.success();
           return;
         }
+        if (global.BuilderPersistence) throw Error('Cart adapter unavailable.');
         // Capture a stable design/price pair before awaiting; thumbnail is optional metadata.
         const state = getState(), price = context.getPrice(), revision = context.getRevision();
         const image = await capture(240, {}, true);
-        if (context.getRevision() !== revision || context.getInteraction())
+        if (context.getRevision() !== revision || global.Builder.isDesignTransactionActive())
           throw Error('Your design changed. Please add it again.');
-        say('Adding your design…');
+        report('Adding your design…');
         const details = reviewRows.map(([label, lines]) => label + ': ' + lines.join('; '));
         if (state.notes)
           details.push('Notes: ' + state.notes);
@@ -980,53 +1186,86 @@
         const saved = await cart.addDesign(state, price, { image, details: details.join(' · '), pricing, silent: true });
         if (saved === false)
           throw Error('Your design could not be saved to the cart. Free some browser storage and try again.');
-        say('Design added to cart.');
+        report('Design added to cart.');
         $('cake-cart-link').hidden = false;
+        global.BuilderMotion?.success();
       }
       catch (error) {
-        say(error.message || 'The design could not be added. Please try again.');
+        const message = error.message || 'The design could not be added.';
+        report(message + (/download/i.test(message) ? '' :
+          ' Your design stays here. Save your design to try again later.'));
       }
       finally {
         addingToCart = false;
         renderCartAction();
       }
     });
-    function positionHandles() {
-      for (const [id, b] of handles) {
-        const d = piecesById.get(id);
-        const selected = id === lastState?.selectedId;
-        if (direct && !selected) { b.hidden = true; continue; }
-        const p = d && (renderer?.projectDecoration ? renderer.projectDecoration(d, { selectedHandle: selected })
-          : renderer?.projectTop(d.x, d.y, d.id, d.tier));
-        b.hidden = !p?.visible;
-        if (p) {
-          b.style.left = p.x + 'px';
-          b.style.top = p.y + 'px';
-        }
+    const sizeMap=global.DecorationSizes;
+    const viewport=$('cake-viewport');
+    const overlay=global.BuilderCanvas?.mount({
+      inDecorate:()=>decorating, colors:menu.colors || [], resize:resizePiece, edit:editDecoration,
+      canEdit:()=>!reviewing && !cutaway && !context.getInteraction() && !viewport.hasAttribute('data-manipulation'),
+      remove:()=>{ removeSelected(); viewport.focus({preventScroll:true}); },
+      deselect:()=>{ context.selectDecoration(null); viewport.focus({preventScroll:true}); }
+    });
+    function syncSizeButtons(piece) {
+      if (!sizeMap || !piece) return;
+      const name=sizeMap.level(piece);
+      const target=$('cake-piece-level');
+      if (target && target.textContent!==name) target.textContent=name;
+      for (const [id,delta] of sizeButtons) {
+        const b=$(id);
+        if (b) b.disabled=sizeMap.step(piece,delta)===undefined;
       }
     }
-    function renderSlice(state) {
-      const canvas = $('cake-filling-slice');
-      if (!canvas)
-        return;
-      const filling = (Array.isArray(data.fillings) ? data.fillings : []).find(o => o.id === state.filling);
-      const ctx = canvas.getContext('2d');
-      if (!ctx)
-        return;
-      const sponge=catalog?.flavors.find(item=>item.id===state.flavor);
-      const ganache=catalog?.ganaches.find(item=>item.id===state.ganache);
-      const coating=state.tierColors?.[0] || state.color;
-      ctx.clearRect(0,0,640,300);
-      ctx.fillStyle=hex(coating)||'#F6E1DC';ctx.fillRect(24,24,240,240);
-      ctx.fillStyle=state.ganache==='chocolate'?'#654330':'#EAD9B8';ctx.fillRect(32,32,224,224);
-      ctx.fillStyle=sponge?.sliceColor || '#E8C99E';ctx.fillRect(40,40,208,208);
-      ctx.fillStyle=hex(filling?.sliceColor)||catalog?.fillingIllustrations[state.filling]||'#B9957B';
-      ctx.fillRect(40,104,208,14);ctx.fillRect(40,177,208,14);
-      ctx.fillStyle='#3B2418';ctx.font='18px Inter, Arial, sans-serif';
-      const labels=[['Coating',state.coating?catalog?.coating.name:'Not specified'],['Ganache',ganache?.name || 'Not specified'],
-        ['Sponge',sponge?.name || 'Not specified'],['Filling',filling?.name || 'Not selected']];
-      labels.forEach(([label,name],index)=>{ctx.fillText?.(label,300,54+index*54);ctx.fillText?.(name,300,77+index*54);});
-      $('cake-slice-caption').textContent=(filling?.name || 'Selected filling')+' · Illustrative layers: '+(sponge?.name || 'Selected')+' sponge; '+(ganache?.name || 'selected')+' ganache.';
+    function resizePiece(delta) {
+      const state=getState(), piece=state.decorations.find(p=>p.id===state.selectedId);
+      if (!piece || !sizeMap || reviewing || context.getInteraction()) return;
+      const scale=sizeMap.step(piece,delta);
+      if (scale===undefined) return;
+      const label=decorationName(piece), level=sizeMap.level({...piece,scale});
+      const token=context.beginInteraction({ids:[piece.id],label:'Resize '+label,previewMode:'transform'});
+      if (!token) return;
+      try {
+        const result=context.previewInteraction(token,[{id:piece.id,scale}]);
+        if (result.ok && context.commitInteraction(token).ok) {
+          placementStatus(label+' · Size '+level);
+          return;
+        }
+        context.cancelInteraction(token,'invalid-resize');
+        placementStatus(level+' does not fit here. '+placement.explain(result.detail || result.reason));
+      } catch (_) {
+        context.cancelInteraction(token,'resize-failed');
+        placementStatus('Could not resize this piece. Its original size is kept.');
+      }
+    }
+    const sizeButtons=[['cake-piece-smaller',-1],['cake-piece-larger',1]];
+    for (const [id,delta] of sizeButtons) listen(id,'click',()=>resizePiece(delta));
+    document.addEventListener('builder:interaction',event=>{
+      if (event.detail?.phase!=='begin' || event.detail.mode) {
+        const list=$('cake-piece-list');
+        if (list) list.inert=context.getInteraction()?.mode==='proposal';
+        positionHandles();
+      }
+    });
+    function positionHandles() {
+      messageCheck?.syncView();
+      const piece = !reviewing && !cutaway && context.getInteraction()?.mode!=='proposal'
+        && piecesById.get(lastState?.selectedId);
+      const box = piece && renderer?.projectDecoration?.(piece,{selectedHandle:true})?.outline;
+      overlay?.position(piece,box,box && decorationName(piece));
+    }
+    // Existing message advice travels with the step. Check piece spacing
+    // separately, without correcting stored anchors or requiring a resolution.
+    function reviewLayout(state) {
+      const warning = $('cake-layout-warning');
+      if (!warning || !placement?.validateAll) return;
+      const check = placement.validateAll(state, menu.decorations, true);
+      warning.hidden = Boolean(check.ok);
+      const piece = state.decorations.find(item => item.id === check.id);
+      warning.textContent = check.ok ? '' : 'Check ' + (piece ? decorationName(piece) + ' on tier ' +
+        (piece.tier || state.tiers) : 'the layout') + '. ' + placement.explain(check.detail || check.reason) +
+        ' You can edit Decorations or keep this layout for studio review.';
     }
     // Use the Builder's validated menu names; keep the review out of the state.
     function renderReview(state) {
@@ -1047,7 +1286,7 @@
         const where = catalog ? ' · ' + (piece.tier ? 'Tier ' + piece.tier : 'Top tier') : '';
         const settings = [
           piece.surface === 'side' ? 'side' : '', piece.tint ? 'color ' + piece.tint : '',
-          piece.scale && piece.scale !== 1 ? Math.round(piece.scale * 100) + '% size' : '',
+          piece.scale && global.DecorationSizes ? 'Size '+global.DecorationSizes.level(piece) : '',
           piece.rotation ? piece.rotation + '° turn' : '', piece.tilt ? piece.tilt + '° tilt' : ''
         ].filter(Boolean);
         const key = JSON.stringify([name, where + (settings.length ? ' · ' + settings.join(', ') : '')]);
@@ -1061,13 +1300,14 @@
         ['Cake', [(gallery?.shapeLabel || name(menu.shapes, state.shape)) + ' · ' + state.tiers
           + (state.tiers === 1 ? ' tier' : ' tiers') + ' · ' + name(menu.weights, state.weight)]],
         ['Inside', ['Filling: ' + name(menu.fillings, state.filling, 'Not selected')]],
-        ['Finish', gallery ? [gallery.title] : [name(menu.frostings, state.frosting) + ' · ' + colorLines[0], ...colorLines.slice(1)]],
+        ['Finish', [name(menu.frostings, state.frosting) + ' · ' + colorLines[0], ...colorLines.slice(1)]],
         ['Decorations', decorationLines.length ? decorationLines : ['None']],
-        ['Message', state.message ? ['“' + state.message + '”',
+        ['Message', state.message ? [state.message,
           state.messageStyle === 'topper' ? 'Standing topper' : state.messageStyle === 'piped' ? 'Icing lettering' : 'Plaque'] : ['None']]
       ];
       if (catalog) {
-        if (state.heightProfile === 'tall') rows[0][1].push('Tall profile');
+        rows[0][1].push(name(catalog.profiles, state.heightProfile) + ' profile');
+        if (state.tiers === 1 && state.edibility === 'unspecified') rows[0][1].push('Edible tiers unspecified');
         if (state.tiers > 1) rows[0][1].push(state.edibility === 'all-edible' ? 'All tiers edible'
           : state.edibility === 'bottom-only' ? 'Bottom tier edible · display tiers above' : 'Edible tiers unspecified');
         rows[1][1].unshift('Sponge: ' + (catalog.flavors.find(item => item.id === state.flavor)?.name || 'Not specified'));
@@ -1085,14 +1325,35 @@
       reviewKey = key;
       const review = $('cake-design-review');
       review.replaceChildren();
-      rows.forEach(([label, values]) => {
+      // Keep detailed specifications for the baker. The panel is a short projection.
+      const count = state.decorations.length;
+      const sponge = catalog?.flavors.find(item => item.id === state.flavor)?.name;
+      const filling = name(menu.fillings, state.filling, 'Choose a filling');
+      const finish = name(menu.frostings, state.frosting);
+      const style = catalog?.finishName(finish) || finish;
+      const color = sameColor ? colorLines[0].replace('Custom #465562', 'Porcelain blue') : 'Mixed colors';
+      const size = rows[0][1][0];
+      const flavor = [sponge && sponge + ' sponge', filling.toLowerCase() + ' filling'].filter(Boolean).join(', ');
+      const look = gallery?.title || color + ', ' + style.toLowerCase();
+      const personal = [count && count + (count === 1 ? ' decoration' : ' decorations'),
+        state.message && '“' + state.message + '”'].filter(Boolean).join(' · ');
+      const concise = [
+        ['Size', [size + (state.heightProfile === 'tall' ? ' · Tall' : '') +
+          (state.tiers > 1 && state.edibility === 'all-edible' ? ' · All edible' : '')]],
+        ['Flavors', [flavor]], ['Look', [look]],
+        ['Personalize', [personal || 'Add decorations or a message']]
+      ];
+      concise.forEach(([label, values]) => {
         const row = document.createElement('div');
         const term = document.createElement('dt');
         term.textContent = label;
+        term.className = 'receipt__name';
         const description = document.createElement('dd');
         values.forEach(value => {
           const line = document.createElement('span');
           line.textContent = value;
+          if (label === 'Personalize' && state.message) line.className = 'cake-studio__dedication';
+          if (label === 'Personalize' && !personal) row.className = 'is-empty';
           description.appendChild(line);
         });
         row.append(term, description);
@@ -1101,24 +1362,23 @@
     }
     function renderEstimate() {
       const list = $('cake-price-breakdown');
-      if (!list || !context.getPriceBreakdown)
-        return;
+      if (!list || !context.getEstimate) return;
+      const estimate = context.getEstimate();
+      const summary = $('cake-review-pricing');
+      if (summary) {
+        summary.textContent = estimate.rows[0]?.pending ? 'Ask us'
+          : 'From ' + estimate.amount + (estimate.pending.length ? ' + custom quote' : '');
+      }
       list.replaceChildren();
-      const money = amount => amount === null ? 'Custom quote'
-        : amount === 0 ? 'Included' : '₱' + amount.toLocaleString('en-PH');
-      for (const item of context.getPriceBreakdown()) {
+      for (const item of estimate.rows) {
         const row = document.createElement('div');
         const name = document.createElement('dt');
-        name.textContent = item.label + (item.quantity > 1 ? ' × ' + item.quantity : '');
+        name.textContent = item.label;
         const price = document.createElement('dd');
-        price.textContent = money(item.amount);
+        price.textContent = item.amount;
         row.append(name, price);
         list.appendChild(row);
       }
-      const info = context.getPriceInfo?.();
-      const subtotal = $('cake-estimate-subtotal');
-      if (subtotal) subtotal.textContent = info?.kind === 'inquiry' && info.knownSubtotal > 0
-        ? 'Priced items so far: ' + money(info.knownSubtotal) + '.' : '';
     }
     function decorationName(piece) {
       const definition = assetCatalog?.get(piece.type);
@@ -1146,30 +1406,25 @@
         if (!row) {
           const id = d.id;
           const select = () => context.selectDecoration(id);
-          const control = button('', select), handle = button('', select);
+          const control = button('', select);
           control.setAttribute('data-decoration-id', id);
-          handle.className = 'cake-builder__handle';
-          handle.setAttribute('data-decoration-id', id);
-          row = { control, handle };
-          rowsById.set(id, row); handles.set(id, handle);
+          row = { control };
+          rowsById.set(id, row);
         }
         if (created || reordered || changes?.structural || affected.has(d.id)) {
           const name = decorationName(d), label = name + ' ' + number;
           if (row.control.textContent !== label) row.control.textContent = label;
           setAttribute(row.control, 'aria-label', label + ', ' + (d.tier ? 'tier ' + d.tier + ', ' : 'top tier, ')
             + (d.surface === 'side' ? 'side' : Math.round(d.x) + '% across, ' + Math.round(d.y) + '% from the back'));
-          setAttribute(row.handle, 'aria-label', direct ? 'Position handle for ' + name + '. Drag or use the decoration controls.' : 'Select ' + name);
         }
         setAttribute(row.control, 'aria-pressed', d.id === s.selectedId);
-        setAttribute(row.handle, 'aria-pressed', d.id === s.selectedId);
       }
-      for (const id of rowsById.keys()) if (!piecesById.has(id)) { rowsById.delete(id); handles.delete(id); }
+      for (const id of rowsById.keys()) if (!piecesById.has(id)) rowsById.delete(id);
       if (reordered) {
         const active = document.activeElement;
         const focused = active?.getAttribute('data-decoration-id');
         if (!emptyList) { emptyList = document.createElement('p'); emptyList.className = 'hint'; emptyList.textContent = 'No decorations yet.'; }
         $('cake-decoration-list').replaceChildren(...(order.length ? order.map(id => rowsById.get(id).control) : [emptyList]));
-        $('cake-decoration-handles').replaceChildren(...order.map(id => handles.get(id)));
         if (focused && rowsById.has(focused)) active.focus({ preventScroll: true });
         listOrder = order;
       }
@@ -1181,14 +1436,24 @@
           if ($(id))
             $(id).value = s[key];
         }
+        const note = $('cake-structure-note');
+        if (note) {
+          note.hidden = s.tiers === 1;
+          note.textContent = 'Multiple tiers use standard height. Tall is available for a single tier.';
+        }
         const profile = $('cake-height-profile');
         if (profile)
           for (const child of profile.children)
             if (child.value === 'tall')
               child.disabled = s.tiers !== 1;
       }
-      for (const group of choiceGroups) for(const choice of group.choices) choice.control.setAttribute('aria-pressed',String(s[group.key]===choice.value));
+      for (const group of choiceGroups) {
+        if (group.sync) group.sync(item => item.dataset.value === s[group.key]);
+        else for (const choice of group.choices) choice.control.setAttribute('aria-pressed', String(s[group.key] === choice.value));
+      }
 
+      if ($('cake-ganache-summary')) $('cake-ganache-summary').textContent =
+        catalog?.ganaches.find(g => g.id === s.ganache)?.name || 'Not specified';
       if($('cake-coating-spec'))$('cake-coating-spec').textContent=s.coating===catalog.coating.id?catalog.coating.name:'Not specified in this saved design';
       for(const [id,key] of [['cake-message-lettering','messageLettering'],['cake-message-color','messageColor']])if($(id))$(id).value=s[key];
       if($('cake-colors-reset'))$('cake-colors-reset').disabled=!s.tierColors.some(Boolean);
@@ -1198,6 +1463,7 @@
         $('cake-tier-color-summary').textContent=colors.map((color,i)=>'Tier '+(i+1)+': '+colorName(color)).join(' · ');
       }
       $('cake-frosting').value = s.frosting;
+      if ($('cake-finish-demo')) $('cake-finish-demo').hidden = menu.frostings.find(item => item.id === s.frosting)?.extra !== null;
       if (tierCount !== s.tiers) {
         tierCount = s.tiers;
         $('cake-color-target').replaceChildren();
@@ -1209,37 +1475,45 @@
         $('cake-color-target').value = target;
         for (const tierControl of [$('cake-decoration-tier'), $('cake-decoration-selected-tier')].filter(Boolean)) {
           tierControl.replaceChildren();
+          if (tierControl === $('cake-decoration-tier')) option(tierControl, 'auto', 'Automatic · any tier');
           option(tierControl, 'top', 'Top tier');
           for (let i = 1; i <= s.tiers; i++)
             option(tierControl, String(i), 'Tier ' + i + (i === 1 ? ' · bottom' : ''));
         }
-        if (addTier !== 'top' && Number(addTier) > s.tiers)
-          addTier = 'top';
+        if ($('cake-placement-choice')) $('cake-placement-choice').hidden = s.tiers === 1;
+        if (s.tiers === 1 || Number(addTier) > s.tiers)
+          addTier = 'auto';
         if ($('cake-decoration-tier'))
           $('cake-decoration-tier').value = addTier;
       }
       $('cake-tier-reset').hidden = target === 'all' || !s.tierColors[Number(target)];
-      for (const [color, swatch] of swatches)
-        swatch.setAttribute('aria-pressed', String(!hasMixedColors() && color === selectedColor()));
-      for (const [id, key] of [['cake-message', 'message'], ['cake-message-style', 'messageStyle'], ['cake-notes', 'notes']])
-        if ($(id).value !== s[key])
-          $(id).value = s[key];
-      $('cake-message-count').textContent = s.message.length + ' / 30';
-      $('cake-notes-count').textContent = s.notes.length + ' / 300';
+      if (swatchGroup) swatchGroup(item => !hasMixedColors(s) && swatches.get(selectedColor(s)) === item);
+      else for (const [color, swatch] of swatches)
+        swatch.setAttribute('aria-pressed', String(!hasMixedColors(s) && color === selectedColor(s)));
+      if (s.tiers === 1 && !s.tierColors.some(Boolean) && target !== 'all' && $('cake-color-scope')) {
+        target = 'all';
+        $('cake-color-target').value = target;
+      }
+      if ($('cake-message-style').value !== s.messageStyle) $('cake-message-style').value = s.messageStyle;
+      syncText('message', s);
+      syncText('notes', s);
     }
     function renderInspector(s, preview) {
+      if ($('cake-piece-list')) $('cake-piece-list').hidden = !s.decorations.length;
       if ($('cake-decoration-count'))
-        $('cake-decoration-count').textContent = s.decorations.length + ' / ' + maxDecorations;
+        $('cake-decoration-count').textContent = s.decorations.length + (s.decorations.length === 1 ? ' decoration' : ' decorations');
       const selected = s.decorations.find(d => d.id === s.selectedId);
       if (selected) {
         const value = selected.tier ? String(selected.tier) : 'top';
         const control = $('cake-decoration-selected-tier') || $('cake-decoration-tier');
         if (control) control.value = value;
+        if ($('cake-decoration-selected-tier')) control.parentElement.hidden=s.tiers===1;
       }
       $('cake-decoration-position').hidden = !selected;
       if ($('cake-flower-controls')) {
         const definition = selected && assetCatalog?.get(selected.type);
         $('cake-flower-controls').hidden = !definition;
+        if ($('cake-angle-controls')) $('cake-angle-controls').hidden = !definition;
         if (definition) {
           const variant = assetCatalog.variant(definition, selected.variant);
           const surface = $('cake-flower-surface');
@@ -1247,15 +1521,44 @@
           surface.value = selected.surface;
           surface.parentElement.hidden = !sides;
           const variations = $('cake-flower-variant');
-          if (variations && variations.dataset.family !== definition.id) {
+          const cards = $('cake-variant-choices');
+          if (variations && variations.dataset.pieceFamily !== definition.id) {
+            if (cards) {
+              const variants = Object.values(definition.variants);
+              cards.hidden = variants.length < 2 || variants.some(item => !item.thumbnail);
+              const uniform = new Set(variants.map(variantPrice)).size === 1;
+              const heading = $('cake-variant-label');
+              heading.hidden = cards.hidden;
+              heading.textContent = 'Change variant' + (uniform ? ' · ' + priceNote(variantPrice(variants[0])) : '');
+              cards.replaceChildren();
+              if (!cards.hidden) for (const item of variants) {
+                const choice = button('', () => editDecoration({ variant: item.id }));
+                choice.dataset.variant = item.id;
+                const image = document.createElement('img'), label = document.createElement('span');
+                image.alt = '';
+                image.src = item.thumbnail;
+                image.loading = 'lazy';
+                label.textContent = item.name || item.id;
+                choice.append(image, label);
+                if (!uniform) {
+                  const note = document.createElement('span');
+                  note.className = 'cake-studio__option-note';
+                  note.textContent = priceNote(variantPrice(item));
+                  choice.appendChild(note);
+                }
+                cards.appendChild(choice);
+              }
+            }
             variations.replaceChildren();
             for (const item of Object.values(definition.variants))
-              option(variations, item.id, item.name || item.id);
-            variations.dataset.family = definition.id;
+              option(variations, item.id, (item.name || item.id) + ' — ' + priceNote(variantPrice(item)));
+            variations.dataset.pieceFamily = definition.id;
           }
           if (variations) {
             variations.value = variant.id;
-            variations.parentElement.hidden = variations.options.length < 2;
+            variations.parentElement.hidden = variations.options.length < 2 || Boolean(cards && !cards.hidden);
+            if (cards) for (const choice of cards.children)
+              setAttribute(choice, 'aria-pressed', choice.dataset.variant === variant.id);
           }
           const tint = $('cake-flower-tint');
           const resetTint = $('cake-flower-reset-tint');
@@ -1263,25 +1566,25 @@
           if (variant.tintMaterial)
             syncInput(tint, selected.tint || global.CakeDecorationAssets.tintHex(variant), preview);
           resetTint.disabled = !selected.tint;
-          const scale = $('cake-flower-scale');
-          const [min, max] = variant.placement.suggestedScaleRange;
-          const values = [...new Set([min, .8, 1, 1.15, max, selected.scale])].filter(value => value >= min && value <= max).sort((a, b) => a - b);
-          const scaleKey = values.join(',');
-          if (scale.getAttribute('data-values') !== scaleKey) {
-            scale.replaceChildren();
-            for (const value of values) option(scale, String(value), Math.round(value * 100) + '%');
-            scale.setAttribute('data-values', scaleKey);
-          }
-          scale.value = String(selected.scale);
+          syncSizeButtons(selected);
           syncInput($('cake-flower-rotation'), String(selected.rotation), preview);
-          $('cake-flower-tilt').parentElement.hidden = !variant.placement.suggestedTiltDegrees;
-          $('cake-flower-tilt').min = -variant.placement.suggestedTiltDegrees;
-          $('cake-flower-tilt').max = variant.placement.suggestedTiltDegrees;
+          $('cake-flower-tilt').parentElement.hidden = !variant.behavior.manualTiltDegrees;
+          const fit = $('cake-flower-fit');
+          if (fit) {
+            const limit = variant.behavior.manualTiltDegrees;
+            fit.textContent = 'Turn 0–359°' + (limit ? ' · Tilt −' + limit + '° to ' + limit + '°' : '');
+          }
+          $('cake-flower-tilt').min = -variant.behavior.manualTiltDegrees;
+          $('cake-flower-tilt').max = variant.behavior.manualTiltDegrees;
           syncInput($('cake-flower-tilt'), String(selected.tilt), preview);
         }
         const side = selected?.surface === 'side';
+        const location = $('cake-piece-location');
+        if (location && selected) location.textContent = side
+          ? Math.round(selected.u * 100) + '% around, ' + Math.round(selected.v * 100) + '% up the side'
+          : Math.round(selected.x) + '% across, ' + Math.round(selected.y) + '% from the back';
         $('cake-decoration-move-help').textContent = side
-          ? 'Move up, down or around the tier.' : 'Directions follow the preview. Turn the cake to see the selected tier.';
+          ? 'Move up, down or around the tier.' : 'Directions follow the preview. Try a larger step to move past nearby pieces.';
         for (const [id, label] of [['left', 'Left'], ['right', 'Right'], ['up', 'Up'], ['down', 'Down']]) {
           const around = side && (id === 'left' || id === 'right');
           $('cake-decoration-' + id).textContent = around ? 'Around ' + id : label;
@@ -1290,30 +1593,37 @@
       }
       const selectedNumber = selected ? s.decorations.filter(piece => piece.type === selected.type)
         .findIndex(piece => piece.id === selected.id) + 1 : 0;
-      $('cake-decoration-selected').textContent = selected ? decorationName(selected) + ' ' + selectedNumber : '';
+      const name = selected ? decorationName(selected) + ' ' + selectedNumber : '';
+      if ($('cake-decoration-selected').textContent !== name) $('cake-decoration-selected').textContent = name;
+      if (!preview && lastState?.selectedId!==s.selectedId && $('cake-piece-announcement'))
+        $('cake-piece-announcement').textContent=selected ? name+' selected.' : 'Selection cleared.';
     }
     function render(changes = null, s = context.getPresentationState(), { preview = false } = {}) {
       const changed = (...fields) => !changes || changes.fields.some(field => fields.includes(field));
+      messageCheck?.render(s, changes, preview);
       const decorationChange = changed('decorations', 'shape', 'tiers', 'heightProfile');
       if (!lastState || decorationChange) piecesById = new Map(s.decorations.map(piece => [piece.id, piece]));
       const selectionChange = !changes || changes.selectionChanged;
-      if (!changes || changes.colorTarget || changes.fields.some(field => field !== 'decorations')) renderGeneralControls(s);
-      if (decorationChange || selectionChange) renderDecorationList(s, changes);
+      if (preview && changes?.fields.length === 1 && ['message', 'notes'].includes(changes.fields[0])) {
+        syncText(changes.fields[0], s);
+      } else if (!changes || changes.colorTarget || changes.fields.some(field => field !== 'decorations')) renderGeneralControls(s);
+      if (!preview && (decorationChange || selectionChange)) renderDecorationList(s, changes);
       const inspectorChanged = !changes || selectionChange || changes.interactionClosed || changes.structural
         || changes.addedIds?.length || changes.removedIds?.length || changes.decorationIds?.includes(s.selectedId);
-      if (inspectorChanged) renderInspector(s, preview);
+      if (inspectorChanged && (!preview || !viewport?.hasAttribute?.('data-manipulation'))) renderInspector(s, preview);
       if (!preview) {
         if (!changes || changes.fields.some(field => field !== 'notes')) renderReview(s);
+        if (reviewing && (!changes || decorationChange || changes.structural)) reviewLayout(s);
         if (!changes || changes.priceChanged) renderEstimate();
         if (!changes || changes.fields.length) renderCartAction();
-        if (changed('filling', 'flavor', 'ganache', 'coating', 'color', 'tierColors')) renderSlice(s);
+
       }
       lastState = s;
       if (decorationChange || selectionChange || changed('weight', 'message', 'messageStyle')) positionHandles();
     }
     render();
     loadHash();
-    return { render, chooseColor, selectedColor, hasMixedColors, positionHandles, showAssetStatus };
+    return { render, setStep, variantPrice, priceNote, hasTextDraft, chooseColor, selectedColor, hasMixedColors, positionHandles, showAssetStatus };
   }
   global.BuilderCustomization = { prepare, normalize, encode, decode, mount, dragSurface, createDirectManipulation };
 })(window);

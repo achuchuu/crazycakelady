@@ -23,7 +23,7 @@
   // One behavior contract for all categories. Keep the original export fields
   // intact; derived policies are additive and are not claims of physical scale.
   const coreFactors = {
-    flowers: [.81, .83, .81], fruit: [.86, .88, .86], toppers: [1, 1, 1],
+    flowers: [.81, .83, .81], foliage: [.64, .82, .64], fruit: [.86, .88, .86], toppers: [1, 1, 1],
     ornaments: [.94, .94, .94], piping: [.92, 1, .92]
   };
   function freezeTree(value) {
@@ -36,17 +36,20 @@
   function behavior(type, category, variant) {
     const data = global.DecorationBehaviorData?.[type + '/' + variant.id];
     const limit = data?.tilt ?? variant.placement.suggestedTiltDegrees;
+    // Keep the authored automatic pose limits separate from hand editing.
+    // Wider legacy ranges stay available. Greenery keeps its own stem frame.
     return freezeTree({
+      manualTiltDegrees: category === 'foliage' ? limit : Math.max(20, limit),
       version: 1,
       role: data?.role || variant.placement.role || variant.arrangementRole || variant.patternRole || category,
       localFrame: { units: 'meters', handedness: 'right', outward: variant.outward, origin: variant.origin },
       bounds: variant.bounds, intendedDimensions: variant.dimensions,
       scaleRange: variant.placement.suggestedScaleRange,
       supportedSurfaces: ['top', 'tier_ledge', ...(variant.placement.surfaces.includes('side') ? ['side'] : [])],
-      anchors: data?.anchors || [{ id: 'primary', position: variant.origin, supportNormal: [0, -1, 0] }],
+      anchors: data?.anchors || [{ id: 'primary', position: variant.origin, supportNormal: variant.outward.map(v=>-v || 0) }],
       insertionDepth: variant.insertionDepthM || 0,
       rotationDegrees: [0, 360], tiltDegrees: [limit ? -limit : 0, limit],
-      maximumSeatingDepth: category === 'flowers' ? .005 : .002,
+      maximumSeatingDepth: ['flowers','foliage'].includes(category) ? .005 : .002,
       measuredMaximumPenetration: data?.maximumPenetrationM ?? null,
       collisionProxy: variant.placement.collisionProxy || {
         type: 'box', center: variant.bounds[0].map((n, i) => (n + variant.bounds[1][i]) / 2), dimensions: variant.dimensions
@@ -87,17 +90,19 @@
   function variantLabel(id) {
     return id.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase());
   }
-  for (const pack of global.DecorationPackData || []) {
+  for (const pack of [...(global.DecorationPackData || []), ...(global.FoliagePackData || [])]) {
+    const greenery = pack.category === 'foliage';
     // The old Candle was lit. Keep its preview and price when opening existing designs.
     const defaultVariant = pack.id === 'candle' ? 'lit' : pack.defaultVariant;
     const variants = Object.fromEntries(pack.variants.map(item => {
       const derived = global.DecorationBehaviorData?.[pack.id + '/' + item.id];
       const value = {
-        ...item, name: variantLabel(item.id), outward: [0, 1, 0],
+        ...item, name: variantLabel(item.id), outward: item.outward || [0, 1, 0],
+        ...(greenery ? { included:true } : {}),
         mesh: pack.directory + item.mesh, glb: pack.directory + item.glb,
         metadata: pack.directory + item.metadata, thumbnail: pack.directory + item.thumbnail,
         priceSource: item.id === defaultVariant ? priceSources.get(pack.id) : undefined,
-        placement: {
+        placement: greenery ? { ...item.placement, suggestedTiltDegrees: 4 } : {
           surfaces: item.surfaces, suggestedScaleRange: item.scale,
           suggestedTiltDegrees: derived?.tilt || 0,
           role: derived?.role || item.arrangementRole || item.patternRole || pack.category,
@@ -109,13 +114,14 @@
       return [item.id, freezeTree(value)];
     }));
     definitions.set(pack.id, Object.freeze({
-      id: pack.id, name: pack.name, category: pack.category, price: null,
+      id: pack.id, name: pack.name, category: pack.category, price: greenery ? 0 : null,
       thumbnail: variants[defaultVariant].thumbnail,
       defaultVariant, variants: Object.freeze(variants)
     }));
   }
   const categories = Object.freeze([
     { id: 'flowers', name: 'Flowers' },
+    { id: 'foliage', name: 'Greenery' },
     { id: 'fruit', name: 'Fruit' },
     { id: 'toppers', name: 'Candles & toppers' },
     { id: 'ornaments', name: 'Ornaments' },
@@ -133,7 +139,12 @@
       return definition.name;
     return definition.name + ' · ' + variant(definition, id).name;
   }
+  const foliageLimit = 150;
+  function foliageCount(pieces) {
+    return pieces.reduce((n, p) => n + (get(p?.type)?.category === 'foliage' ? 1 : 0), 0);
+  }
   global.DecorationCatalog = Object.freeze({
+    foliageLimit, foliageCount,
     entries: Object.freeze([...definitions.values()]), get, variant, describe, categories
   });
 })(window);

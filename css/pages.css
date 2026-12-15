@@ -9,20 +9,6 @@
    shared
    ========================================================= */
 
-/* ribbon label above headings, notched ends with clip-path */
-.label {
-  display: inline-block;
-  margin-bottom: var(--space-3);
-  padding: 6px 24px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-white);
-  background: var(--color-accent-strong);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
-}
-
 .plain-list {
   list-style: none;
   margin: 0;
@@ -52,30 +38,8 @@ figcaption {
   font-size: 0.85rem;
 }
 
-/* ---------- awning ---------- */
-.awning {
-  position: relative;
-  height: 36px;
-  margin-bottom: 20px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--color-accent-strong) 0 40px,
-    var(--color-blush) 40px 80px
-  );
-}
 
-/* scalloped edge: same stripes, cut with a mask of circles */
-.awning::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 20px;
-  background: inherit;
-  -webkit-mask: radial-gradient(circle at 20px 0, black 19.5px, transparent 20px) 0 0 / 40px 20px repeat-x;
-  mask: radial-gradient(circle at 20px 0, black 19.5px, transparent 20px) 0 0 / 40px 20px repeat-x;
-}
+
 
 /* ---------- two columns ---------- */
 .split {
@@ -250,7 +214,7 @@ figcaption {
 /* polka dots. overflow hidden stops the polaroids from causing sideways scroll */
 .hero {
   overflow: hidden;
-  background: radial-gradient(var(--color-blush) 3px, transparent 3.5px) 0 0 / 28px 28px;
+  background: var(--studio-dots);
 }
 
 .hero-inner {

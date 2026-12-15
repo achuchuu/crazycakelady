@@ -1,0 +1,330 @@
+{
+  "assetId": "rose_leaves",
+  "displayName": "Rose Leaves",
+  "botanicalReference": "Rosa hybrid",
+  "morphology": "odd-pinnate, serrated ovate leaflets",
+  "units": "meters",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "outwardAxis": [
+    0,
+    0,
+    -1
+  ],
+  "growthAxis": [
+    0,
+    1,
+    0
+  ],
+  "defaultVariant": "spreading",
+  "variants": {
+    "compact": {
+      "assetId": "rose_leaves",
+      "variant": "compact",
+      "units": "meters",
+      "attachmentOrigin": [
+        0,
+        0,
+        0
+      ],
+      "exportOutwardAxis": [
+        0,
+        0,
+        -1
+      ],
+      "growthAxis": [
+        0,
+        1,
+        0
+      ],
+      "dimensionsWebXYZ": [
+        0.048241810873150826,
+        0.06572767974284943,
+        0.014609895646572113
+      ],
+      "boundsWeb": [
+        [
+          -0.02093786932528019,
+          -9.773553756531328e-05,
+          -0.014121470972895622
+        ],
+        [
+          0.027303941547870636,
+          0.06562994420528412,
+          0.0004884246736764908
+        ]
+      ],
+      "contactRadius": 0.001,
+      "placement": {
+        "role": "foliage",
+        "surfaces": [
+          "side",
+          "top",
+          "rim",
+          "tier_ledge"
+        ],
+        "suggestedScaleRange": [
+          0.65,
+          1.2
+        ],
+        "collisionProxy": {
+          "type": "box",
+          "center": [
+            0.0031830361112952232,
+            0.0327661043338594,
+            -0.006816523149609566
+          ],
+          "dimensions": [
+            0.048241810873150826,
+            0.06572767974284943,
+            0.014609895646572113
+          ]
+        }
+      },
+      "stats": {
+        "web": {
+          "vertices": 880,
+          "triangles": 1720,
+          "primitives": 2,
+          "materials": [
+            "Stem_rose_leaves",
+            "Leaf_rose_leaves"
+          ],
+          "consistent_winding": true,
+          "valid_indices": true,
+          "bounds": [
+            [
+              -0.02093786932528019,
+              -9.773553756531328e-05,
+              -0.014121470972895622
+            ],
+            [
+              0.027303941547870636,
+              0.06562994420528412,
+              0.0004884246736764908
+            ]
+          ],
+          "file": "rose_leaves_web.glb",
+          "bytes": 55196,
+          "finite": true,
+          "all_shells_closed": true,
+          "no_degenerate_faces": true
+        }
+      },
+      "mesh": "compact/rose_leaves_web.json",
+      "glb": "compact/rose_leaves_web.glb",
+      "thumbnail": "compact/thumbnail.png"
+    },
+    "spreading": {
+      "assetId": "rose_leaves",
+      "variant": "spreading",
+      "units": "meters",
+      "attachmentOrigin": [
+        0,
+        0,
+        0
+      ],
+      "exportOutwardAxis": [
+        0,
+        0,
+        -1
+      ],
+      "growthAxis": [
+        0,
+        1,
+        0
+      ],
+      "dimensionsWebXYZ": [
+        0.06377217639237642,
+        0.060016212228219956,
+        0.012648688309127465
+      ],
+      "boundsWeb": [
+        [
+          -0.009026587940752506,
+          -0.00011053419439122081,
+          -0.012161973863840103
+        ],
+        [
+          0.05474558845162392,
+          0.059905678033828735,
+          0.00048671444528736174
+        ]
+      ],
+      "contactRadius": 0.001,
+      "placement": {
+        "role": "foliage",
+        "surfaces": [
+          "side",
+          "top",
+          "rim",
+          "tier_ledge"
+        ],
+        "suggestedScaleRange": [
+          0.65,
+          1.2
+        ],
+        "collisionProxy": {
+          "type": "box",
+          "center": [
+            0.022859500255435705,
+            0.029897571919718757,
+            -0.005837629709276371
+          ],
+          "dimensions": [
+            0.06377217639237642,
+            0.060016212228219956,
+            0.012648688309127465
+          ]
+        }
+      },
+      "stats": {
+        "web": {
+          "vertices": 1200,
+          "triangles": 2344,
+          "primitives": 2,
+          "materials": [
+            "Stem_rose_leaves",
+            "Leaf_rose_leaves"
+          ],
+          "consistent_winding": true,
+          "valid_indices": true,
+          "bounds": [
+            [
+              -0.009026587940752506,
+              -0.00011053419439122081,
+              -0.012161973863840103
+            ],
+            [
+              0.05474558845162392,
+              0.059905678033828735,
+              0.00048671444528736174
+            ]
+          ],
+          "file": "rose_leaves_web.glb",
+          "bytes": 74216,
+          "finite": true,
+          "all_shells_closed": true,
+          "no_degenerate_faces": true
+        }
+      },
+      "mesh": "spreading/rose_leaves_web.json",
+      "glb": "spreading/rose_leaves_web.glb",
+      "thumbnail": "spreading/thumbnail.png"
+    },
+    "trailing": {
+      "assetId": "rose_leaves",
+      "variant": "trailing",
+      "units": "meters",
+      "attachmentOrigin": [
+        0,
+        0,
+        0
+      ],
+      "exportOutwardAxis": [
+        0,
+        0,
+        -1
+      ],
+      "growthAxis": [
+        0,
+        1,
+        0
+      ],
+      "dimensionsWebXYZ": [
+        0.06165181053802371,
+        0.044888317737786565,
+        0.01498957333387807
+      ],
+      "boundsWeb": [
+        [
+          -0.0026060822419822216,
+          -0.00011752933642128482,
+          -0.014498412609100342
+        ],
+        [
+          0.05904572829604149,
+          0.04477078840136528,
+          0.0004911607247777283
+        ]
+      ],
+      "contactRadius": 0.001,
+      "placement": {
+        "role": "foliage",
+        "surfaces": [
+          "side",
+          "top",
+          "rim",
+          "tier_ledge"
+        ],
+        "suggestedScaleRange": [
+          0.65,
+          1.2
+        ],
+        "collisionProxy": {
+          "type": "box",
+          "center": [
+            0.028219823027029634,
+            0.022326629532471998,
+            -0.007003625942161307
+          ],
+          "dimensions": [
+            0.06165181053802371,
+            0.044888317737786565,
+            0.01498957333387807
+          ]
+        }
+      },
+      "stats": {
+        "web": {
+          "vertices": 1200,
+          "triangles": 2344,
+          "primitives": 2,
+          "materials": [
+            "Stem_rose_leaves",
+            "Leaf_rose_leaves"
+          ],
+          "consistent_winding": true,
+          "valid_indices": true,
+          "bounds": [
+            [
+              -0.0026060822419822216,
+              -0.00011752933642128482,
+              -0.014498412609100342
+            ],
+            [
+              0.05904572829604149,
+              0.04477078840136528,
+              0.0004911607247777283
+            ]
+          ],
+          "file": "rose_leaves_web.glb",
+          "bytes": 74220,
+          "finite": true,
+          "all_shells_closed": true,
+          "no_degenerate_faces": true
+        }
+      },
+      "mesh": "trailing/rose_leaves_web.json",
+      "glb": "trailing/rose_leaves_web.glb",
+      "thumbnail": "trailing/thumbnail.png"
+    }
+  },
+  "placement": {
+    "role": "foliage",
+    "surfaces": [
+      "top",
+      "side",
+      "rim",
+      "tier_ledge"
+    ],
+    "suggestedScaleRange": [
+      0.65,
+      1.2
+    ],
+    "surfaceConformation": "Offline tangent-to-cylinder preview only; runtime untested"
+  }
+}

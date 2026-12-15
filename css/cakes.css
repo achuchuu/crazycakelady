@@ -30,7 +30,7 @@ main {
   z-index: -1;
   --bump: var(--color-white) 9.5px, transparent 10px;
   background:
-    radial-gradient(circle at 50% 100%, var(--bump)) top    / 20px 10px round no-repeat,
+    var(--lace-top),
     radial-gradient(circle at 50% 0,    var(--bump)) bottom / 20px 10px round no-repeat,
     radial-gradient(circle at 100% 50%, var(--bump)) left   / 10px 20px no-repeat round,
     radial-gradient(circle at 0 50%,    var(--bump)) right  / 10px 20px no-repeat round;

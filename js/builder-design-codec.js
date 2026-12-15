@@ -87,11 +87,11 @@
     if (surface === 'side') {
       if (!partial) check(own(p, 'u') && own(p, 'v'), 'MISSING_FIELD', 'Side attachment requires u and v.');
       if (own(p, 'u')) { range(p.u, 0, 1, 'Side u'); check(p.u < 1, 'INVALID_VALUE', 'Side u must be less than one.'); }
-      if (own(p, 'v')) range(p.v, .18, .82, 'Side v');
+      if (own(p, 'v')) range(p.v, 0, 1, 'Side v');
     } else check(!own(p, 'u') && !own(p, 'v'), 'INVALID_ATTACHMENT', 'Top attachments must not contain unused side coordinates.');
     if (own(p, 'scale')) range(p.scale, variant.placement.suggestedScaleRange[0], variant.placement.suggestedScaleRange[1], 'Requested scale');
     if (own(p, 'rotation')) range(p.rotation, 0, 359, 'Rotation', true);
-    if (own(p, 'tilt')) range(p.tilt, -variant.placement.suggestedTiltDegrees, variant.placement.suggestedTiltDegrees, 'Tilt', true);
+    if (own(p, 'tilt')) range(p.tilt, -variant.behavior.manualTiltDegrees, variant.behavior.manualTiltDegrees, 'Tilt', true);
     if (!partial && surface === 'top') validateTopAnchor(p, design);
     if (own(p, 'tint')) check(Boolean(variant.tintMaterial) && typeof p.tint === 'string' && /^#[0-9a-f]{6}$/i.test(p.tint),
       'INVALID_TINT', 'This tint or tint target is unsupported.');
@@ -131,6 +131,9 @@
       check(Array.isArray(pieces), 'INVALID_DECORATIONS', 'Decorations must be an array.');
       check(pieces.length <= capacity, 'CAPACITY_EXCEEDED', 'This design exceeds the supported ' + capacity + '-piece limit. No pieces were loaded.',
         { count: pieces.length, limit: capacity });
+      const registry = global.DecorationCatalog;
+      if (registry.foliageCount) check(registry.foliageCount(pieces) <= registry.foliageLimit,
+        'CAPACITY_EXCEEDED', 'Too many greenery pieces.');
       const ids = new Set(); pieces.forEach(piece => validatePiece(piece, value, partial, ids));
     });
     return value;

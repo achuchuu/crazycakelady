@@ -101,6 +101,59 @@
       bounds: center.map((n, i) => [n - extent[i], n + extent[i]]), backgroundColor, reason };
   }
 
+  // Share the 768 × 240 texture layout with placement. Only the most recent
+  // string is cached, so moving pieces does not repeatedly measure the font.
+  let measurement, lastLabel;
+  function letteringLayout(message, lettering, transparent, drawing) {
+    const simple = lettering === 'simple';
+    const key = JSON.stringify([message, simple, transparent, global.document?.fonts?.status]);
+    if (lastLabel?.key === key) return lastLabel;
+    const token = simple ? '--font-body' : '--font-heading';
+    const family = global.getComputedStyle?.(document.documentElement)?.getPropertyValue(token).trim()
+      || (simple ? 'Arial' : 'Georgia');
+    if (!drawing && !measurement) measurement = global.document?.createElement('canvas').getContext?.('2d');
+    const context = drawing || measurement;
+    let size = 78;
+    const font = () => '600 ' + size + 'px ' + family;
+    const measure = line => {
+      if (!context?.measureText) return Array.from(line).length * size * .55;
+      context.font = font();
+      return context.measureText(line).width;
+    };
+    let lines = [message];
+    if (transparent && measure(message) > 710) {
+      // Prefer a balanced word break, including spaces after the midpoint.
+      const breaks = [...message.matchAll(/\s+/gu)].map(match => match.index)
+        .filter(i => i > 0 && i < message.trimEnd().length);
+      const longest = i => Math.max(measure(message.slice(0, i)), measure(message.slice(i).trim()));
+      const characters = Array.from(message);
+      const split = breaks.length ? breaks.sort((a, b) => longest(a) - longest(b))[0]
+        : characters.slice(0, Math.ceil(characters.length / 2)).join('').length;
+      lines = [message.slice(0, split).trim(), message.slice(split).trim()];
+    }
+    while (size > 24 && lines.some(line => measure(line) > 710)) size--;
+    const bands = lines.map((line, i) => ({
+      across: Math.min(710, measure(line)) / 768,
+      height: size / 240, offset: lines.length === 1 ? 0 : (i * 90 - 45) / 240
+    }));
+    lastLabel = { key, lines, bands, font: font() };
+    return lastLabel;
+  }
+
+  // FontFaceSet.ready may resolve with the same status string after a late
+  // load. Explicitly invalidate the single measurement cached by the renderer.
+  function refreshLettering() { lastLabel = null; }
+
+  function messageBands(state) {
+    return letteringLayout(state.message, state.messageLettering, state.messageStyle !== 'plaque').bands;
+  }
+
+  function messageContrast(state, layout) {
+    const requested = state.messageColor === 'ivory' ? messagePaper : state.messageColor === 'chocolate' ? messageDark : null;
+    const recommended = CakeDetails.prototype.messageInk({ ...state, surfaceColor: layout.backgroundColor }, layout.upright);
+    return { requested, recommended, low: Boolean(requested && requested !== recommended) };
+  }
+
   class CakeDetails {
     constructor(gl, onAssetsChanged) {
       this.gl = gl;
@@ -139,6 +192,7 @@
       this.labels = [];
       this.text = null;
       this.messageStatus = null;
+      this.messageKey = null;
     }
     mesh(positions, normals, indices, color) {
       if (this.batch) {
@@ -395,27 +449,40 @@
     update(state, top, options, surfaces = [top]) {
       const shape = surfaces.map(surface => [surface.square, surface.top, ...surface.halfSize]);
       const decorationKey = JSON.stringify([state.decorations, shape, options]);
-      const key = JSON.stringify([decorationKey, this.assetRevision, state.message, state.messageStyle, state.messageLettering, state.messageColor, state.surfaceColor, state.messageAttachment, state.tierColors, state.color]);
+      const messageKey = JSON.stringify([state.message, state.messageStyle, state.messageLettering,
+        state.messageColor, state.surfaceColor, state.messageAttachment, state.tierColors, state.color]);
+      const key = JSON.stringify([decorationKey, this.assetRevision, messageKey]);
       if (key === this.key)
         return;
       const sameDecorations = decorationKey === this.decorationKey;
-      const keep = sameDecorations ? this.meshes.splice(0, this.decorationCount) : [];
-      const keepLabels = sameDecorations ? this.labels.splice(0) : [];
-      this.clear();
-      this.meshes = keep;
-      this.labels = keepLabels;
+      // An asynchronous asset arrival changes the instance list only. Keep
+      // the existing lettering texture and any standing supports together.
+      const reuseLabels = sameDecorations && this.messageKey === messageKey;
+      if (!reuseLabels) {
+        const keep = sameDecorations ? this.meshes.splice(0, this.decorationCount) : [];
+        const keepLabels = sameDecorations ? this.labels.splice(0) : [];
+        this.clear();
+        this.meshes = keep;
+        this.labels = keepLabels;
+      }
       this.key = key;
       this.decorationKey = decorationKey;
       this.instances = [];
       this.assetStatus = { loading: [], failed: [] };
+      const foliage = new Set();
       for (const piece of state.decorations || []) {
         const tier = Math.min(surfaces.length, Math.max(1, piece.tier || surfaces.length));
         const surface = surfaces[tier - 1] || top;
         const catalog = global.DecorationCatalog;
         const definition = catalog?.get(piece.type);
-        if (definition && this.assets && surface.surface) {
+        if (definition && (!this.assets || !surface.surface)) {
+          if (!this.assetStatus.failed.includes(definition.name)) this.assetStatus.failed.push(definition.name);
+          continue;
+        }
+        if (definition) {
           const api = global.CakeDecorationAssets;
           const variant = catalog.variant(definition, piece.variant);
+          if (variant.growth) foliage.add(variant.mesh);
           const record = this.assets.request(variant);
           const mesh = this.assets.gpu(variant);
           const pose = piece.variant ? piece
@@ -424,8 +491,8 @@
           const placement = api.attachment(pose, variant, surface.surface, surfaces[0].surface.width, supports);
           if (placement) this.instances.push({ ...placement, mesh, owner: piece.id, anchorTier: tier,
             tint: piece.tint ? api.colorLinear(piece.tint) : null, defaultTint: variant.defaultTintLinear });
-          if (!mesh) {
-            const names = record.error ? this.assetStatus.failed : this.assetStatus.loading;
+          if (!mesh || !placement) {
+            const names = record.error || !placement ? this.assetStatus.failed : this.assetStatus.loading;
             if (!names.includes(definition.name)) names.push(definition.name);
           }
           continue;
@@ -463,36 +530,36 @@
           }
         }
       }
-      this.decorationCount = this.meshes.length;
-      if (state.message)
-        this.makeMessage(state, top, surfaces);
+      this.assets?.retainFoliage?.(foliage);
+      if (!reuseLabels) {
+        this.decorationCount = this.meshes.length;
+        if (state.message) this.makeMessage(state, top, surfaces);
+        this.messageKey = messageKey;
+      }
     }
     makeLabel(message, points, normal, appearance = {}) {
       const gl = this.gl, canvas = document.createElement('canvas');
-      canvas.width = 768;
-      canvas.height = 240;
+      // WebGL 1 needs power-of-two dimensions for mipmaps. Keep all layout
+      // and obstruction measurements in the original 768 × 240 space.
+      canvas.width = 1024;
+      canvas.height = 256;
       const context = canvas.getContext('2d');
       if (!context)
-        return null;
+        throw Error('Lettering needs a working canvas.');
+      context.scale?.(canvas.width / 768, canvas.height / 240);
       const transparent=appearance.transparent===true;
       if(!transparent){context.fillStyle=messagePaper;context.fillRect(0,0,768,240);}
       else context.clearRect(0,0,768,240);
       context.fillStyle=appearance.color || '#3B2418';
       context.textAlign='center';context.textBaseline='middle';
-      const token=appearance.lettering==='simple'?'--font-body':'--font-heading';
-      const family=global.getComputedStyle?.(document.documentElement)?.getPropertyValue(token).trim() || (token==='--font-body'?'Arial':'Georgia');
-      let size=78;context.font=`600 ${size}px ${family}`;
-      let lines=[message];
-      if(transparent && context.measureText(message).width>710) {
-        const middle=Math.ceil(message.length/2);
-        const space=message.lastIndexOf(' ',middle);
-        const split=space>message.length/4?space:middle;
-        lines=[message.slice(0,split).trim(),message.slice(split).trim()];
-      }
-      while(lines.some(line=>context.measureText(line).width>710) && size>24){size--;context.font=`600 ${size}px ${family}`;}
+      const { lines, font } = letteringLayout(message, appearance.lettering, transparent, context);
+      context.font = font;
       if(transparent){context.shadowColor='rgba(59,36,24,.28)';context.shadowBlur=2;context.shadowOffsetY=2;}
+      // Keep the requested ink where the canvas can supply its contrasting edge.
+      if (appearance.outline && appearance.requested && context.strokeText)
+        context.fillStyle = appearance.requested;
       if (appearance.outline) {
-        context.strokeStyle = [messagePaper, '#FFFFFF'].includes(appearance.color) ? messageDark : messagePaper;
+        context.strokeStyle = [messagePaper, '#FFFFFF'].includes(context.fillStyle.toUpperCase()) ? messageDark : messagePaper;
         context.lineWidth = 6;
         context.lineJoin = 'round';
       }
@@ -509,15 +576,25 @@
         gl.deleteBuffer(mesh.index);
         throw Error('Message texture could not be allocated.');
       }
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      return { mesh, texture };
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        // Filter coverage together with the ink, including at oblique angles.
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.generateMipmap?.(gl.TEXTURE_2D);
+        return { mesh, texture };
+      } catch (error) {
+        this.deleteLabel({mesh, texture});
+        throw error;
+      } finally {
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      }
     }
     messageInk(state, upright) {
       const hex = value => /^#[0-9a-f]{6}$/i.test(value || '') ? value
@@ -549,11 +626,12 @@
       for (const post of layout.posts)
         this.box(...post, [.70, .53, .32], layout.frame);
       for (const mesh of this.meshes.slice(first)) mesh.anchorTier = layout.tier;
+      const ink = messageContrast(state, layout);
       this.text = this.makeLabel(state.message, layout.points, layout.normal, {
         transparent: state.messageStyle === 'piped' || layout.upright,
         lettering: state.messageLettering,
-        color: this.messageInk({ ...state, surfaceColor: layout.backgroundColor }, layout.upright),
-        outline: layout.upright || (state.messageStyle === 'piped' && !layout.backgroundColor)
+        color: ink.recommended, requested: ink.requested,
+        outline: ink.low || layout.upright || (state.messageStyle === 'piped' && !layout.backgroundColor)
       });
       if (this.text) {
         this.text.tier = layout.tier;
@@ -567,7 +645,7 @@
       try {
         const sources = [
           [gl.VERTEX_SHADER, 'attribute vec3 aPos; attribute vec2 aUV; uniform mat4 uMVP; varying vec2 uv; void main(){uv=aUV;gl_Position=uMVP*vec4(aPos,1.0);}'],
-          [gl.FRAGMENT_SHADER, 'precision mediump float; uniform sampler2D uText; uniform float uOpacity; varying vec2 uv; void main(){vec4 c=texture2D(uText,uv);if(c.a<0.03)discard;gl_FragColor=vec4(c.rgb*c.a*uOpacity,c.a*uOpacity);}']
+          [gl.FRAGMENT_SHADER, 'precision mediump float; uniform sampler2D uText; uniform float uOpacity; varying vec2 uv; void main(){vec4 c=texture2D(uText,uv,-0.45);if(c.a<0.03)discard;gl_FragColor=c*uOpacity;}']
         ];
         for (const [type, source] of sources) {
           const shader = gl.createShader(type);
@@ -581,8 +659,14 @@
         gl.linkProgram(program);
         if (!gl.getProgramParameter(program, gl.LINK_STATUS))
           throw Error('Message shader could not link.');
-        this.program = program;
         this.uv = gl.createBuffer();
+        if (!this.uv) throw Error('Lettering could not be prepared.');
+        this.program = program;
+        this.textLocations = {
+          mvp:gl.getUniformLocation(program, 'uMVP'), opacity:gl.getUniformLocation(program, 'uOpacity'),
+          texture:gl.getUniformLocation(program, 'uText'), position:gl.getAttribLocation(program, 'aPos'),
+          uv:gl.getAttribLocation(program, 'aUV')
+        };
         gl.bindBuffer(gl.ARRAY_BUFFER, this.uv);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), gl.STATIC_DRAW);
       }
@@ -599,19 +683,19 @@
       if (!labels.length)
         return;
       this.prepareTextProgram();
-      const gl = this.gl, program = this.program;
-      gl.useProgram(program);
-      gl.uniformMatrix4fv(gl.getUniformLocation(program, 'uMVP'), false, mvp);
+      const gl = this.gl, loc = this.textLocations;
+      gl.useProgram(this.program);
+      gl.uniformMatrix4fv(loc.mvp, false, mvp);
       for (const label of labels) {
         const alpha = typeof opacity === 'function' ? opacity(label.tier) : opacity;
         if (alpha <= 0)
           continue;
         gl.depthMask(alpha >= .9999);
-        gl.uniform1f(gl.getUniformLocation(program, 'uOpacity'), alpha);
+        gl.uniform1f(loc.opacity, alpha);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, label.texture);
-        gl.uniform1i(gl.getUniformLocation(program, 'uText'), 0);
-        const position = gl.getAttribLocation(program, 'aPos'), uv = gl.getAttribLocation(program, 'aUV');
+        gl.uniform1i(loc.texture, 0);
+        const {position, uv} = loc;
         gl.bindBuffer(gl.ARRAY_BUFFER, label.mesh.buffer);
         gl.enableVertexAttribArray(position);
         gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 24, 0);
@@ -631,6 +715,6 @@
         this.gl.deleteBuffer(this.uv);
     }
   }
-  Object.assign(CakeDetails, { normalizeMessageAttachment, createMessageAttachment, messageGeometry });
+  Object.assign(CakeDetails, { normalizeMessageAttachment, createMessageAttachment, messageGeometry, messageBands, messageContrast, refreshLettering });
   global.CakeDetails = CakeDetails;
 })(window);

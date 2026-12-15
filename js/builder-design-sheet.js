@@ -5,14 +5,13 @@
 (function (global) {
   'use strict';
   const WIDTH = 1600, MAX_HEIGHT = 12000;
-  const money = value => value === null ? 'Price on inquiry'
-    : '\u20b1' + value.toLocaleString('en-PH', { maximumFractionDigits: 2 });
   function wrapText(context, text, width) {
     const lines = [];
     for (const paragraph of String(text).split('\n')) {
       let line = '';
-      for (const word of paragraph.split(/\s+/)) {
-        const candidate = line ? line + ' ' + word : word;
+      // Keep significant spaces in the dedication and private notes.
+      for (const word of paragraph.match(/\s+|\S+/g) || []) {
+        const candidate = line + word;
         if (context.measureText(candidate).width <= width) { line = candidate; continue; }
         if (line) lines.push(line);
         line = '';
@@ -51,26 +50,20 @@
       y += Math.max(labels.length, content.length, 1) * 42 + 24;
     }
     y += 25;
-    text(pricing?.kind === 'inquiry' ? 'Estimate on inquiry' : pricing?.kind === 'starting' ? 'Starting-price guide' : 'Sample estimate',
-      80, y, '700 34px ' + heading, colors.accent);
+    const estimate = global.Builder.presentEstimate(prices, total, pricing);
+    text(estimate.summary, 80, y, '700 34px ' + heading, colors.accent);
     y += 60;
-    prices.forEach((row, index) => {
-      const basis = row.amount === null ? 'Quote required' : index === 0 && pricing?.guideDate ? 'Starting guide' : row.amount > 0 ? 'Sample' : 'Included';
-      const label = row.label + (row.quantity > 1 ? ' \u00d7 ' + row.quantity : '') + ' \u00b7 ' + basis;
-      const left = lines(label, '28px ' + body, 1100);
-      const right = lines(row.amount === 0 ? 'Included' : money(row.amount), '28px ' + body, 300);
+    for (const row of estimate.rows) {
+      const left = lines([row.label, row.basis].filter(Boolean).join(' · '), '28px ' + body, 1100);
+      const right = lines(row.amount, '28px ' + body, 300);
       left.forEach((line, i) => text(line, 80, y + i * 40, '28px ' + body));
       right.forEach((line, i) => text(line, 1520, y + i * 40, '28px ' + body, colors.text, 'right'));
       y += Math.max(left.length, right.length, 1) * 40 + 12;
-    });
+    }
     y += 24;
-    const totalText = total === null ? 'Total: Price on inquiry'
-      : (pricing?.kind === 'starting' ? 'Starting price: ' : 'Sample total: ') + money(total);
-    for (const line of lines(totalText, '700 32px ' + body, 1440)) { text(line, 80, y, '700 32px ' + body); y += 44; }
-    if (total === null && Number.isFinite(pricing?.knownSubtotal)) {
-      for (const line of lines('Known subtotal only: ' + money(pricing.knownSubtotal) + '. Unpriced options are additional and require a studio quote.', '26px ' + body, 1440)) {
-        text(line, 80, y, '26px ' + body, colors.muted); y += 38;
-      }
+    const basis = estimate.basis + (estimate.pending.length ? '. Price on inquiry for the unpriced selections.' : '');
+    for (const line of lines(basis, '26px ' + body, 1440)) {
+      text(line, 80, y, '26px ' + body, colors.muted); y += 38;
     }
     y += 36;
     const notes = global.GalleryCakes?.bakerNotes(state) ?? state.notes;
@@ -82,8 +75,6 @@
     const footer = [
       'Design guide only. Not an order or confirmed charge. Nothing has been submitted.',
       'The studio confirms feasibility, availability, final appearance and the quotation.',
-      pricing?.guideDate ? 'Guide base: ' + pricing.guideDate + '. Additional nonzero sample charges are labeled Sample.' : 'Student project: sample prices and illustrative preview.',
-      pricing?.note || '',
       'PNG is a visual reference, not editable scene data. Keep the exact JSON from the complete design sheet.',
       'Private notes are included in local design files. Share them only with intended recipients.'
     ].filter(Boolean);

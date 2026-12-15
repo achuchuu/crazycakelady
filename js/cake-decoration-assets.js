@@ -41,7 +41,8 @@
   function normalize(piece, definition, tier, surface, above, project = true) {
     const { CakeGeometry: geometry, DecorationCatalog: catalog } = global;
     const variant = catalog.variant(definition, piece.variant);
-    const { suggestedScaleRange: [min, max], suggestedTiltDegrees: tiltMax, surfaces } = variant.placement;
+    const { suggestedScaleRange: [min, max], surfaces } = variant.placement;
+    const tiltMax = variant.behavior.manualTiltDegrees;
     // A fixed tier retains its ID. Omitted tier continues following the top.
     const position = piece.surface === 'side' && surfaces.includes('side') ? 'side' : 'top';
     const x = clamp(safe(piece.x, 50), 0, 100), y = clamp(safe(piece.y, 50), 0, 100);
@@ -50,7 +51,7 @@
     return {
       id: piece.id, type: definition.id, ...(tier ? { tier } : {}), variant: variant.id,
       surface: position, x: across, y: depth,
-      ...(position === 'side' ? { u: wrap(safe(piece.u, .25)), v: clamp(safe(piece.v, .5), .18, .82) } : {}),
+      ...(position === 'side' ? { u: wrap(safe(piece.u, .25)), v: clamp(safe(piece.v, .5), 0, 1) } : {}),
       scale: clamp(safe(piece.scale, 1), min, max),
       rotation: Math.round(wrap(safe(piece.rotation, 0) / 360) * 360) % 360,
       tilt: clamp(Math.round(safe(piece.tilt, 0)), -tiltMax, tiltMax),
@@ -77,10 +78,20 @@
     const [normal, tangent] = [frame.normal, frame.tangent];
     const zAxis = cross(tangent, normal);
     const basis = (a, b, c) => [0, 1, 2].map(i => a * tangent[i] + b * normal[i] + c * zAxis[i]);
-    const tilt = piece.tilt * radians, rotation = piece.rotation * radians;
+    // These stems grow in +Y with the leaf face along -Z. Allow a small
+    // outward lean without ever pointing the growing tip into the icing.
+    const tilt = (variant.growth ? -(variant.placement.suggestedTiltDegrees+piece.tilt) : piece.tilt) * radians;
+    const rotation = piece.rotation * radians;
     const cos = Math.cos(rotation), sin = Math.sin(rotation);
     const tc = Math.cos(tilt), ts = Math.sin(tilt);
     let axes = [basis(cos, 0, -sin), basis(sin * ts, tc, cos * ts), basis(sin * tc, -ts, cos * tc)];
+    if (variant.growth) {
+      // Express the export's right/growth/outward frame in the surface frame.
+      const right = cross(variant.outward, variant.growth);
+      const [across, outward, along] = axes;
+      axes = right.map((r,i) => across.map((x,j) =>
+        r*x + variant.growth[i]*along[j] + variant.outward[i]*outward[j]));
+    }
     const sideMount = piece.surface === 'side' ? variant.sidePlacementHint : null;
     if (sideMount)
       axes = [axes[0].map(value => -value), axes[2], axes[1]];
@@ -89,8 +100,18 @@
     const scale = piece.scale * baseWidth / .28;
     const bearing = sideMount ? supports?.sideAnchor || [0, 0, sideMount.contactPlaneZ - variant.origin[2]]
       : [0, variant.insertionDepthM || 0, 0];
+    // Tilt around the attachment. If the low edge would cut through the icing,
+    // lift only the excess along the surface normal. Profiles use the actual
+    // exported vertices, relative to the uninserted base or the rear bearing.
+    const profile = sideMount ? supports?.sideLow : supports?.low;
+    const zero = profile ? (profile.length - 1) / 2 : 0;
+    const low = profile?.[zero + piece.tilt];
+    // A rear bearing may already be recessed at zero tilt. Keep its original
+    // depth across zero rather than jumping when a one-degree lean starts.
+    const depth = Math.max(variant.behavior.maximumSeatingDepth, sideMount ? -(profile?.[zero] || 0) : 0);
+    const lift = low == null ? 0 : Math.max(0, -low - depth);
     const position = frame.position.map((value, axis) =>
-      value - scale * axes.reduce((offset, direction, i) => offset + direction[axis] * bearing[i], 0));
+      value + scale * (normal[axis] * lift - axes.reduce((offset, direction, i) => offset + direction[axis] * bearing[i], 0)));
     const matrix = new Float32Array([
       ...axes[0].map(value => value * scale), 0,
       ...axes[1].map(value => value * scale), 0,
@@ -106,7 +127,7 @@
       }
       return [low, high];
     });
-    return { matrix, bounds, normal, point: frame.position, scale, axes, bearing };
+    return { matrix, bounds, normal, point: frame.position, scale, axes, bearing, low, lift, seatingDepth: depth };
   }
 
   // A pose preset is a proposed edit, not a new state field or an alternate
@@ -218,12 +239,41 @@
     return { vertices, elements, groups, stride };
   }
 
+  // Reuse the existing shared mesh format and pigment shader. Supplied
+  // COLOR_0 is grayscale shading, independent of the GLB material color.
+  function foliageMesh(buffer, variant) {
+    const parts = global.StudioGLB.parse(buffer);
+    const vertices = new Float32Array(variant.vertices * 8);
+    const elements = new Uint16Array(variant.triangles * 3);
+    const groups = [];
+    let base = 0, at = 0;
+    for (const part of parts) {
+      const {positions, normals, colors, indices, baseColorFactor} = part;
+      for (let i=0; i<positions.length/3; i++) {
+        const offset = (base+i)*8;
+        for (let j=0; j<3; j++) {
+          vertices[offset+j] = positions[i*3+j]-variant.origin[j];
+          vertices[offset+j+3] = normals[i*3+j];
+        }
+        vertices[offset+6] = colors[i*4]/255;
+        vertices[offset+7] = 1;
+      }
+      groups.push({material:part.material, tintable:false, color:baseColorFactor.slice(0,3),
+        roughness:part.roughnessFactor, metallic:part.metallicFactor, count:indices.length, offset:at*2});
+      for (const i of indices) elements[at++] = base+i;
+      base += positions.length/3;
+    }
+    if (base!==variant.vertices || at!==elements.length || base>65535) throw Error('Unexpected foliage geometry');
+    return {vertices,elements,groups,stride:8};
+  }
+
   function load(variant) {
     if (!cpu.has(variant.mesh)) {
       const pending = Promise.resolve().then(async () => {
-        const response = await global.fetch(variant.mesh);
+        const response = await global.fetch(variant.growth ? variant.glb : variant.mesh);
         if (!response.ok)
           throw Error('Decoration files could not load.');
+        if (variant.growth) return foliageMesh(await response.arrayBuffer(), variant);
         const data = adapt(await response.json(), variant);
         if (data.groups.some(group => group.maps)) {
           const base = new URL(variant.mesh, global.document.baseURI);
@@ -254,15 +304,15 @@
       let record = this.entries.get(variant.mesh);
       if (record)
         return record;
-      record = {};
+      record = {foliage:Boolean(variant.growth)};
       this.entries.set(variant.mesh, record);
       record.promise = load(variant).then(data => {
         record.data = data;
-        if (!this.disposed) this.changed();
+        if (!this.disposed && this.entries.get(variant.mesh) === record) this.changed();
         return data;
       }, error => {
         record.error = error;
-        if (!this.disposed) this.changed();
+        if (!this.disposed && this.entries.get(variant.mesh) === record) this.changed();
         return null;
       });
       return record;
@@ -317,6 +367,17 @@
         gl.deleteBuffer(index);
         record.error = error;
         return null;
+      }
+    }
+    retainFoliage(active) {
+      for (const [key, record] of this.entries) {
+        if (!record.foliage || active.has(key)) continue;
+        if (record.gpu) {
+          this.gl.deleteBuffer(record.gpu.buffer);
+          this.gl.deleteBuffer(record.gpu.index);
+        }
+        this.entries.delete(key);
+        cpu.delete(key);
       }
     }
     retry() {

@@ -128,17 +128,21 @@
   let store;
   function getStore() { return store || (store = createStore()); }
   function assertNoDraft(api) {
-    check(!api.getInteraction?.(), 'ACTIVE_EDIT', 'Finish or cancel the current edit before saving, importing, or sharing a design.');
+    check(!api.getInteraction?.() && !api.isDesignTransactionActive?.(), 'ACTIVE_EDIT', 'Finish or cancel the current edit before saving, importing, or sharing a design.');
   }
   function committedState(api) { return api.getCommittedState?.() || api.getState(); }
   function capture(api) {
     assertNoDraft(api);
     return codec.capture(committedState(api));
   }
+  // A later file choice or restore can supersede a read without changing
+  // the design revision (for example, choosing the current design again).
+  const latestRead = new WeakMap();
   function apply(api, document) {
     check(typeof api.applyDesign === 'function' && typeof api.getDesignCapacity === 'function', 'INTEGRATION_REQUIRED',
       'The authoritative Builder persistence hooks are not installed.');
     const checked = codec.validate(document, { capacity: api.getDesignCapacity() });
+    latestRead.delete(api);
     return api.applyDesign(checked);
   }
   function importText(api, text) {
@@ -146,15 +150,20 @@
     return apply(api, doc);
   }
   async function importFile(api, file) {
+    const request = {};
+    latestRead.set(api, request);
     check(file && typeof file.arrayBuffer === 'function' && Number.isSafeInteger(file.size) && file.size >= 0,
       'INVALID_FILE', 'Choose a JSON design file.');
     check(file.size <= json.DEFAULT_LIMITS.maxBytes, 'TOO_LARGE', 'This design file exceeds the 2 MiB limit.');
+    const active = api.getInteraction?.();
+    if (active?.mode === 'proposal') api.cancelInteraction(active.token, 'restore');
     assertNoDraft(api);
     const revision = api.getRevision?.();
     const before = revision === undefined ? codec.serialize(capture(api)) : null;
     let bytes;
     try { bytes = new Uint8Array(await file.arrayBuffer()); }
     catch { throw new Failure('FILE_READ_FAILED', 'The selected design file could not be read.'); }
+    check(latestRead.get(api) === request, 'STALE_IMPORT', 'A newer design was chosen. This file was ignored.');
     check(bytes.byteLength <= json.DEFAULT_LIMITS.maxBytes, 'TOO_LARGE', 'This design file exceeds the 2 MiB limit.');
     let text;
     try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
@@ -170,40 +179,116 @@
     const doc = codec.decodeHash(hash, { normalize: state => api.normalizeDesign(state) });
     return doc ? apply(api, doc) : null;
   }
-  function download(text, filename = 'crazy-cake-lady-design.json') {
-    check(typeof text === 'string' && /^[a-z0-9._-]{1,100}\.json$/i.test(filename), 'INVALID_DOWNLOAD', 'Invalid design-file download.');
-    check(global.document?.body && typeof URL.createObjectURL === 'function', 'DOWNLOAD_UNAVAILABLE', 'JSON downloading is unavailable in this browser.');
-    const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob), anchor = global.document.createElement('a');
-    try { anchor.href = url; anchor.download = filename; anchor.hidden = true; global.document.body.appendChild(anchor); anchor.click(); }
-    finally { anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
+  // Bind deferred file actions to an immutable serialization and revision.
+  // Undo back to matching bytes still invalidates an in-flight request.
+  function exportSnapshot(api) {
+    const revision = api.getRevision?.();
+    const document = capture(api);
+    const text = codec.serialize(document);
+    function current() {
+      assertNoDraft(api);
+      check(revision === api.getRevision?.() && text === codec.serialize(capture(api)), 'STALE_DESIGN',
+        'Your design changed. Create a new link or download the current design.');
+    }
+    return Object.freeze({ text, current, share: () => Object.freeze(codec.share(codec.toState(document), global.location.href)) });
   }
-  function say(message) { const target = byId('cake-tools-status') || byId('tools-status'); if (target) target.textContent = message; }
+  async function downloadFile(text, filename, current) {
+    const sheet = filename === 'crazy-cake-lady-complete-design.html';
+    check(typeof text === 'string' && (sheet || /^[a-z0-9._-]{1,100}\.json$/i.test(filename)),
+      'INVALID_DOWNLOAD', 'Invalid design-file download.');
+    const unavailable = 'Download unavailable. Save in this browser or retry the download in a supported browser.';
+    check(global.document?.body && typeof Blob === 'function' && typeof URL !== 'undefined' &&
+      typeof URL.createObjectURL === 'function' && typeof URL.revokeObjectURL === 'function',
+      'DOWNLOAD_UNAVAILABLE', unavailable);
+    const anchor = global.document.createElement('a');
+    check('download' in anchor && typeof anchor.click === 'function', 'DOWNLOAD_UNAVAILABLE', unavailable);
+    let url;
+    try {
+      const type = sheet ? 'text/html;charset=utf-8' : 'application/json;charset=utf-8';
+      url = URL.createObjectURL(new Blob([text], { type }));
+      check(typeof url === 'string' && url.startsWith('blob:'), 'DOWNLOAD_UNAVAILABLE', unavailable);
+      // Only dereference our local blob. A revoked URL can otherwise fail
+      // silently after click(), even when the download attribute exists.
+      if (global.fetch) {
+        const response = await global.fetch(url);
+        await response.body?.cancel();
+        check(response.ok, 'DOWNLOAD_UNAVAILABLE', unavailable);
+      }
+      current?.();
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.hidden = true;
+      global.document.body.appendChild(anchor);
+      anchor.click();
+    } catch (error) {
+      if (error instanceof Failure || error?.code === 'STALE_DESIGN' || error?.code === 'PREVIEW_ACTIVE') throw error;
+      throw new Failure('DOWNLOAD_UNAVAILABLE', unavailable);
+    } finally {
+      anchor.remove();
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  }
+  function download(text, filename = 'crazy-cake-lady-design.json', current) {
+    check(typeof filename === 'string' && /\.json$/i.test(filename), 'INVALID_DOWNLOAD', 'Invalid design-file download.');
+    return downloadFile(text, filename, current);
+  }
+  function say(message) {
+    if (global.BuilderFeedback) return global.BuilderFeedback(message);
+    const target = byId('cake-tools-status') || byId('tools-status');
+    if (target) target.textContent = message;
+    return say;
+  }
   function showShare(api) {
-    assertNoDraft(api);
-    const result = codec.share(committedState(api), global.location.href);
+    const snapshot = exportSnapshot(api);
+    const result = snapshot.share();
+    snapshot.current();
     const field = byId('cake-share-link'), holder = byId('cake-share-result');
     let fallback = byId('cake-share-json');
     if (result.kind === 'link') {
       if (fallback) fallback.hidden = true;
       if (field && holder) { field.value = result.url; holder.hidden = false; field.focus(); field.select(); }
-      say('Link ready to copy. Private notes are excluded. Cake message text remains public.');
+      const report = say('Link ready to copy.');
+      if (global.navigator?.clipboard?.writeText) {
+        global.navigator.clipboard.writeText(result.url).then(() => {
+          if (holder && field?.value === result.url) holder.hidden = true;
+          report('Link copied.');
+        }, () => report('Select and copy the link below.'));
+      }
     } else {
       if (field) field.value = ''; if (holder) holder.hidden = true;
       if (!fallback && byId('cake-share')?.parentElement) {
         fallback = global.document.createElement('button'); fallback.id = 'cake-share-json';
         fallback.type = 'button'; fallback.className = 'btn btn-secondary';
-        fallback.textContent = 'Download public JSON instead'; byId('cake-share').parentElement.appendChild(fallback);
+        fallback.textContent = 'Download shared design'; byId('cake-share').parentElement.appendChild(fallback);
       }
-      if (fallback) { fallback.hidden = false; fallback.onclick = () => download(result.text, result.filename); }
-      say(result.reason === 'LINK_TOO_LONG' ? 'This design is too large for the link budget. Download its complete public JSON file instead; notes are excluded.'
-        : 'This page is not on a shareable HTTP(S) address. Download the public JSON design file instead; notes are excluded.');
+      if (fallback) {
+        fallback.hidden = false;
+        fallback.onclick = async () => {
+          const report = say('Preparing shared design…');
+          try {
+            snapshot.current();
+            await download(result.text, result.filename, snapshot.current);
+            report('Shared design ready. Notes stay private.');
+          } catch (error) { report(error.message); }
+        };
+      }
+      say(result.reason === 'LINK_TOO_LONG' ? 'This design is too large for a link. Download a copy to share.'
+        : 'Download a copy to share from this device.');
     }
     return result;
   }
   function mountFileTools(api) {
-    const host = byId('cake-snapshot')?.parentElement;
+    let host = byId('cake-snapshot')?.parentElement;
     if (!host || byId('cake-export-json')) return false;
+    const sheet = byId('cake-share-panel');
+    if (sheet) {
+      if (new URLSearchParams(global.location.search).get('dev') !== '1') return false;
+      host = global.document.createElement('div');
+      const heading = global.document.createElement('h4');
+      heading.textContent = 'Developer';
+      host.appendChild(heading);
+      sheet.appendChild(host);
+    }
     const makeButton = (id, label) => {
       const node = global.document.createElement('button'); node.id = id; node.type = 'button';
       node.className = 'btn btn-secondary'; node.textContent = label; host.appendChild(node); return node;
@@ -212,20 +297,25 @@
     const input = global.document.createElement('input'); input.id = 'cake-import-json-file';
     input.type = 'file'; input.accept = '.json,application/json'; input.hidden = true; host.appendChild(input);
     const open = makeButton('cake-import-json', 'Import editable file');
-    output.addEventListener('click', () => {
-      try { download(codec.serialize(capture(api))); say('JSON download requested. This local file includes private notes.'); }
-      catch (error) { say(error.message); }
+    output.addEventListener('click', async () => {
+      const report = say('Preparing editable file…');
+      try {
+        const snapshot = exportSnapshot(api);
+        await download(snapshot.text, 'crazy-cake-lady-design.json', snapshot.current);
+        report('JSON download requested. Anyone receiving this file can read your private notes.');
+      } catch (error) { report(error.message); }
     });
     open.addEventListener('click', () => input.click());
     input.addEventListener('change', async () => {
       const file = input.files?.[0]; if (!file) return;
+      const report = say('Reading your design…');
       try { await importFile(api, file); say('JSON design restored. Your view is unchanged; Undo restores the previous design.'); }
-      catch (error) { say(error.message + ' The existing design was not replaced.'); }
+      catch (error) { report(error.message + ' The existing design was not replaced.'); }
       finally { input.value = ''; }
     });
     return true;
   }
   global.BuilderPersistence = Object.freeze({ LEGACY_KEY, SAVE_PREFIX, MAX_SAVES,
     createStore, getStore, capture, apply, importText, importFile, restore, applyHash,
-    exportJSON: api => codec.serialize(capture(api)), download, showShare, mountFileTools });
+    exportJSON: api => codec.serialize(capture(api)), download, downloadFile, showShare, mountFileTools });
 })(typeof window === 'object' ? window : globalThis);

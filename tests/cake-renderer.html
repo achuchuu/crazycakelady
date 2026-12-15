@@ -99,6 +99,14 @@
       choose('cake-edibility','bottom-only');
       choose('cake-filling-options','vanilla');
       check('Five-tier guide price uses one base and the shared pricebook', api.getState().tiers === 5 && api.getPrice() === PRICES.formats.find(item => item.tiers === 5).amount && api.getPriceInfo().kind === 'starting');
+      const exact = await api.snapshot(1200, {fitDesign:true,highResolution:true});
+      const sheet = await image(await win.CakeDesignSheet.create(exact, {
+        state:api.getCommittedState(),specifications:[['Cake',['Round · 5 tiers']]],
+        prices:api.getPriceBreakdown(),total:api.getPrice(),pricing:api.getPriceInfo()
+      }));
+      sheet.alt = 'Browser-check design sheet'; sheet.style.maxWidth = '100%';
+      document.getElementById('results').after(sheet);
+      check(`Portrait design sheet is a real decodable high-resolution PNG (${sheet.naturalWidth} × ${sheet.naturalHeight})`, sheet.naturalWidth === 1600 && sheet.naturalHeight > sheet.naturalWidth);
       choose('cake-edibility','all-edible');
       check('Unpriced all-edible stack remains available with inquiry pricing', api.getPrice() === null && api.getPriceInfo().kind === 'inquiry');
       const before = JSON.stringify(api.getState());
@@ -108,8 +116,11 @@
       const shared = win.BuilderCustomization.decode(win.BuilderCustomization.encode(api.getState()));
       check('Versioned sharing retains five tiers, colors and message but excludes notes', shared.tiers === 5 && shared.tierColors[4] === '#123456' && shared.message === 'Hello' && shared.notes === '');
       doc.querySelector('[data-builder-step="5"]').click();
+      await Promise.resolve(); // Let the studio add the five Edit controls.
       const review = doc.getElementById('cake-design-review');
-      check('Review is semantic and separates specifications from private notes', review.tagName === 'DL' && review.querySelectorAll('dt').length === 6 && review.textContent.includes('Marble-inspired') && !review.textContent.includes('private note'));
+      check('Review is semantic and separates specifications from private notes', review.tagName === 'DL' && [...review.querySelectorAll('dt')].map(dt => dt.firstChild.textContent.trim()).join('|') === 'Cake|Inside|Finish|Decorations|Message'
+        && review.querySelectorAll('dd').length === 5 && review.querySelectorAll('dt button').length === 5 && review.textContent.includes('Hello')
+        && doc.getElementById('cake-notes').value === 'private note' && review.textContent.includes('Marble-inspired') && !review.textContent.includes('private note'));
       check('Team tools and real cart are connected', !doc.getElementById('undo-btn').disabled && typeof win.CartStore?.addDesign === 'function' && !doc.getElementById('cake-add-cart').disabled);
       const controls = doc.getElementById('cake-view-controls'); controls.open = true;
       controls.querySelector('button').dispatchEvent(new win.KeyboardEvent('keydown',{ key:'Escape', bubbles:true, cancelable:true }));
@@ -153,10 +164,6 @@
       const thumbnail = await image(renderer.snapshot(240));
       const large = await image(renderer.snapshot(1200,{highResolution:true}));
       check('Cart and large exports use distinct source resolutions and restore the preview', Math.max(thumbnail.width,thumbnail.height) === 240 && Math.max(large.width,large.height) === 1200 && canvas.width === width && canvas.height === height && JSON.stringify(renderer.getView()) === view);
-      const sheet = await image(await CakeDesignSheet.create(large.src,{state:{notes:'Browser check only'},specifications:[['Cake',['Round · 5 tiers']]],prices:[{label:'Base',quantity:1,amount:60000}],total:60000,pricing:{kind:'starting',guideDate:'October 2025'}}));
-      sheet.alt = 'Browser-check design sheet'; sheet.style.maxWidth = '100%';
-      document.getElementById('results').after(sheet);
-      check(`Portrait design sheet is a real decodable high-resolution PNG (${sheet.naturalWidth} × ${sheet.naturalHeight})`, sheet.naturalWidth === 1600 && sheet.naturalHeight > sheet.naturalWidth);
       await integratedChecks();
       status.textContent = `${passed} browser checks passed. Complete the physical-device and visual checklist below.`;
       status.dataset.result = 'passed'; showPose();

@@ -84,15 +84,18 @@
     const placement = dependencies.placement || global.DecorationPlacement;
     if (!geometry || !catalog || typeof placement?.validate !== 'function')
       throw Error('Arrangement tools require the shared geometry, catalog and placement validator.');
-    // Owner-provided configuration, not recipe/import data. No approval is shipped.
+    // The live Builder, the v1 codec and standalone fixtures use the same
+    // transport ceiling. A standalone host may specify a smaller budget.
     const approval = dependencies.capacityApproval;
-    let capacity = 20;
+    const liveLimit = global.Builder?.getDesignCapacity?.();
+    const transport = global.BuilderDesignCodec?.TRANSPORT_PIECES ?? 200;
+    let capacity = liveLimit ?? transport;
     if (approval != null) {
       if (approval.version !== 1 || approval.owner !== 'workspace4' || approval.approved !== true ||
-          !Number.isSafeInteger(approval.maxDecorations) || approval.maxDecorations < 20 ||
+          !Number.isSafeInteger(approval.maxDecorations) || approval.maxDecorations < 1 || approval.maxDecorations > transport ||
           typeof approval.reference !== 'string' || !approval.reference.trim())
-        throw Error('A versioned Workspace 4 approval reference is required to increase capacity.');
-      capacity = approval.maxDecorations;
+        throw Error('Invalid standalone capacity or approval reference.');
+      capacity = liveLimit ?? approval.maxDecorations;
     }
     const foliageRights = dependencies.foliageRights || {};
 
@@ -131,7 +134,7 @@
       const issues = [];
       for (const p of state.decorations) {
         const result = placement.validate(state, p, { exceptId: p.id, options: dependencies.options });
-        if (!result.piece) issues.push({ id: p.id, reason: result.reason || 'placement' });
+        if (!result.piece) issues.push({ id: p.id, reason: result.reason || 'placement', ...(result.detail ? { detail: result.detail } : {}) });
         else if (!faithful(p, result.piece)) issues.push({ id: p.id, reason: 'normalization-change' });
       }
       return issues.length ? fail('placement', { issues }) : { ok: true };
@@ -325,11 +328,11 @@
         actualSpacingM: d.actualSpacingM, capacity, surface: d.side ? 'side' : 'top',
         cornerTreatment: recipe.kind === 'border' && state.shape === 'square' ? 'inset-polygon-bisector' : null } } : validated;
     }
-    return Object.freeze({ version: VERSION, capacity, describe, plan, validateBatch, validateScene,
+    return Object.freeze({ version: VERSION, capacity, describe, plan, structure, template, insetPath, validateBatch, validateScene,
       geometry, catalog });
   }
   const messages = {
-    capacity: 'The entire arrangement exceeds the approved decoration capacity. Reduce quantity or increase spacing explicitly.',
+    capacity: 'This layout exceeds the design file limit. Reduce the quantity or remove a piece.',
     placement: 'The entire operation was rejected. One or more pieces lack support or overlap occupied geometry.',
     'missing-tier': 'A requested tier no longer exists. Choose a replacement explicitly; no piece was remapped.',
     'foliage-unavailable': 'No suitable standalone foliage is registered. Supply the real asset and its usage rights.',

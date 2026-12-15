@@ -8,7 +8,15 @@
   const codec = () => global.BuilderDesignCodec;
   const fail = (code, message) => Object.assign(new Error(message), { code });
   function check(ok, code, message) { if (!ok) throw fail(code, message); }
-  const money = n => n === null ? 'Price on inquiry' : '\u20b1' + n.toLocaleString('en-PH', { maximumFractionDigits: 2 });
+  // CartStore accepts at most this many characters for an inline preview.
+  const CART_IMAGE_LIMIT = 150000;
+  function freeze(value) {
+    if (value && typeof value === 'object') {
+      for (const part of Object.values(value)) freeze(part);
+      Object.freeze(value);
+    }
+    return value;
+  }
   const escape = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function stateOf(api) {
     check(!api.getInteraction?.() && !api.isDesignTransactionActive?.(), 'PREVIEW_ACTIVE',
@@ -30,7 +38,12 @@
     for (const p of state.decorations) {
       const definition = registry?.get(p.type);
       const label = definition ? registry.describe(definition, p.variant) : p.type;
-      const settings = [(p.tier ? 'Tier ' + p.tier : 'Following top tier'), p.surface || 'top',
+      // The editable file keeps exact coordinates. Include the location in
+      // baker-facing text as well, so separate placements remain distinguishable.
+      const position = p.surface === 'side'
+        ? Math.round(1000 * p.u) / 10 + '% around, ' + Math.round(1000 * p.v) / 10 + '% up'
+        : Math.round(10 * p.x) / 10 + '% across, ' + Math.round(10 * p.y) / 10 + '% from back';
+      const settings = [(p.tier ? 'Tier ' + p.tier : 'Following top tier'), p.surface || 'top', position,
         ...(p.scale !== undefined ? ['size ' + p.scale + '\u00d7'] : []),
         ...(p.rotation ? [p.rotation + '\u00b0 turn'] : []), ...(p.tilt ? [p.tilt + '\u00b0 tilt'] : []),
         ...(p.tint ? ['tint ' + p.tint] : [])].join(' \u00b7 ');
@@ -51,15 +64,16 @@
       ['Finish', [gallery ? 'Gallery design' : name(catalog.appearances, state.frosting), 'Coating: ' + (state.coating === catalog.coating.id ? catalog.coating.name : 'Not specified')]],
       ['Tier colors', gallery ? gallery.tiers.map(part => part.label + ': ' + color(state.inspiredBy.partColors[part.partId] || part.defaultColor))
         : Array.from({ length: state.tiers }, (_, i) => 'Tier ' + (i + 1) + ': ' + color(state.tierColors[i] || state.color))],
-      ['Decorations', [state.decorations.length + ' pieces total', ...(pieces.length ? pieces : ['None added'])]],
+      ['Decorations', [state.decorations.length + (state.decorations.length === 1 ? ' piece total' : ' pieces total'), ...(pieces.length ? pieces : ['None added'])]],
       ['Message', state.message ? [state.message, messageStyles[state.messageStyle],
         'Lettering: ' + name(catalog.lettering, state.messageLettering), 'Letter color: ' + name(catalog.messageColors, state.messageColor)] : ['None added']]
     ];
   }
   function assertCurrent(api, bundle) {
-    check(codec().serialize(documentOf(api)) === bundle.key, 'STALE_DESIGN', 'Your design changed during preparation. No stale design was saved or downloaded. Try again.');
+    check(codec().serialize(documentOf(api)) === bundle.key && api.getRevision?.() === bundle.revision, 'STALE_DESIGN', 'Your design changed during preparation. No stale design was saved or downloaded. Try again.');
   }
   function capture(api = global.Builder) {
+    const revision = api.getRevision?.();
     const document = documentOf(api), key = codec().serialize(document);
     const prices = json().clone(api.getPriceBreakdown());
     const total = api.getPrice(), pricing = json().clone(api.getPriceInfo());
@@ -76,7 +90,7 @@
       ['starting', 'sample', 'inquiry'].includes(pricing.kind) && (unknown === (pricing.kind === 'inquiry')),
     'PRICE_MISMATCH', 'The displayed estimate and its itemization do not agree. No quotation was prepared.');
     const state = codec().toState(document);
-    const bundle = { document, key, state, specifications: specifications(state), prices, total, pricing };
+    const bundle = freeze({ revision, document, key, state, specifications: specifications(state), prices, total, pricing });
     assertCurrent(api, bundle); return bundle;
   }
   // A timeout/loss invalidates the task. Checks after every awaited stage prevent
@@ -103,6 +117,8 @@
         { timeoutMs: timeoutMs || TIMEOUT_MS, canvas: document.getElementById('cake-scene') });
       assertCurrent(api, bundle);
       check(typeof image === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=\r\n]+$/.test(image), 'INVALID_PREVIEW', 'The preview image was empty or invalid. Download JSON and retry the preview.');
+      if (allowReference && image.length > CART_IMAGE_LIMIT)
+        throw fail('CART_PREVIEW_TOO_LARGE', 'The rendered thumbnail exceeds the cart image limit.');
       return { image, previewKind: 'rendered', warning: '' };
     } catch (error) {
       assertCurrent(api, bundle);
@@ -110,22 +126,25 @@
         (/Download JSON|download.*JSON/i.test(error.message) ? '' : ' Download JSON to keep the exact design, then retry the decoration preview or reload after saving.'));
       const s = bundle.state;
       return { image: global.GalleryCakes?.get(s.inspiredBy?.id)?.previewImage || 'images/cake-bases/preview-' + s.shape + '-' + (s.heightProfile === 'tall' ? 'tall' : s.tiers) + '.png',
-        previewKind: 'reference', warning: 'Static reference only; not a rendering of this design. ' + error.message };
+        previewKind: 'reference', warning: 'Static reference only. This image does not show your current design.' };
     }
   }
   async function addToCart(api = global.Builder, { timeoutMs } = {}) {
     const bundle = capture(api);
+    check(typeof global.CartStore?.addDesign === 'function', 'CART_UNAVAILABLE', 'The cart is unavailable. Download the exact design JSON instead.');
     const image = await preview(api, bundle, { size: 240, highResolution: false, allowReference: true, timeoutMs });
     assertCurrent(api, bundle);
     const lines = bundle.specifications.map(([label, values]) => label + ': ' + values.join('; '));
     if (bakerNotes(bundle.state)) lines.push('Notes: ' + bakerNotes(bundle.state));
-    lines.push('Price basis: ' + (bundle.pricing.guideDate ? bundle.pricing.guideDate + ' \u00b7 ' : '') + bundle.pricing.note);
+    const estimate = global.Builder.presentEstimate(bundle.prices, bundle.total, bundle.pricing);
+    lines.push(estimate.summary, estimate.basis, 'The studio confirms the final quote.');
+    if (estimate.pending.length) lines.push('Custom quote needed for ' + estimate.pending.join(', ') + '.');
     if (image.warning) lines.push(image.warning);
     check(global.CartStore?.addDesign, 'CART_UNAVAILABLE', 'The cart is unavailable. Download the exact design JSON instead.');
     const saved = global.CartStore.addDesign(bundle.state, bundle.total, {
       ...image, document: bundle.document, details: lines.join(' \u00b7 '), pricing: bundle.pricing, prices: bundle.prices, silent: true
     });
-    if (saved === false) {
+    if (saved !== true) {
       const error = global.CartStore.getLastError?.();
       throw fail(error?.code || 'CART_FAILED', error?.message || 'The design could not be saved to the cart. Download its JSON file before clearing storage.');
     }
@@ -135,41 +154,42 @@
     check(typeof png === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=\r\n]+$/.test(png), 'INVALID_PREVIEW', 'The design sheet image is invalid.');
     const designJSON = codec().serialize(bundle.document);
     const spec = bundle.specifications.map(([label, values]) => '<dt>' + escape(label) + '</dt><dd>' + values.map(escape).join('<br>') + '</dd>').join('');
-    const rows = bundle.prices.map(row => '<tr><th scope="row">' + escape(row.label) + '</th><td>' + row.quantity + '</td><td>' + escape(money(row.unitPrice)) + '</td><td>' + escape(money(row.amount)) + '</td></tr>').join('');
-    const title = bundle.pricing.kind === 'inquiry' ? 'Price on inquiry' : bundle.pricing.kind === 'starting' ? 'Starting-price guide' : 'Sample estimate';
+    const estimate = global.Builder.presentEstimate(bundle.prices, bundle.total, bundle.pricing);
+    const rows = estimate.rows.map((row, index) => {
+      const { label, quantity } = bundle.prices[index];
+      return '<tr><th scope="row">' + escape([label, row.basis].filter(Boolean).join(' · ')) + '</th><td>' + quantity + '</td><td>'
+        + escape(row.unit) + '</td><td>' + escape(row.amount) + '</td></tr>';
+    }).join('');
     // All user text is escaped; the JSON is an encoded download, never executable
     // script. The page works offline and needs no framework, backend or network.
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
       '<title>Crazy Cake Lady - complete design reference</title><style>' +
-      'body{font:17px/1.5 system-ui,sans-serif;max-width:1000px;margin:auto;padding:24px;color:#31251d;background:#fffaf4}img{width:100%;height:auto}a{display:inline-block;margin:8px 20px 8px 0}dt{font-weight:700;margin-top:1em}dd{margin-left:0;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #ccc;text-align:left;overflow-wrap:anywhere}th:first-child{width:55%}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}@media print{.downloads{display:none}body{padding:0}img{max-width:100%}}' +
+      'body{font:17px/1.5 system-ui,sans-serif;max-width:1000px;margin:auto;padding:24px;color:#31251d;background:#fffaf4}img{width:100%;height:auto}a{display:inline-block;margin:8px 20px 8px 0}dt{font-weight:700;margin-top:1em}dd{white-space:pre-wrap;margin-left:0;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #ccc;text-align:left;overflow-wrap:anywhere}th:first-child{width:42%}@media(max-width:540px){body{padding:12px}table{table-layout:fixed;font-size:14px}th,td{padding:6px 2px}th:first-child{width:34%}}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}@media print{.downloads{display:none}body{padding:0}img{max-width:100%}}' +
       '</style></head><body><h1>Crazy Cake Lady: design reference</h1>' +
       '<p><strong>Not an order or confirmed charge. Nothing has been submitted.</strong> The studio confirms availability, feasibility and the final quotation.</p>' +
-      '<p>This local file includes private baker notes. Share it only with intended recipients. Public share links omit those notes.</p>' +
+      '<p>Recipients can read private baker notes in this file. Public links omit those notes and include the dedication.</p>' +
       '<div class="downloads"><a download="crazy-cake-lady-design.json" href="data:application/json;charset=utf-8,' + encodeURIComponent(designJSON) + '">Save exact editable design JSON</a>' +
       '<a download="crazy-cake-lady-design-sheet.png" href="' + png + '">Save PNG sheet only</a></div>' +
       '<p>The JSON preserves every supported piece and transform independently of the illustration. Import it in the Builder to edit a copy.</p>' +
       '<img alt="Illustrative cake design sheet; the same specification is available as text below" src="' + png + '">' +
-      '<details><summary>Readable configuration and quotation reference</summary><dl>' + spec + '</dl><h2>' + title + '</h2>' +
+      '<details open><summary>Readable configuration and quotation reference</summary><dl>' + spec + '</dl><h2>' + escape(estimate.summary) + '</h2>' +
       '<table><thead><tr><th scope="col">Item per cake</th><th scope="col">Quantity</th><th scope="col">Unit reference</th><th scope="col">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<p>' + escape(title + ': ' + money(bundle.total)) + '</p>' +
-      (bundle.total === null ? '<p>Known subtotal only: ' + escape(money(bundle.pricing.knownSubtotal)) + '; unpriced options still require a quote.</p>' : '') +
-      '<p>' + escape((bundle.pricing.guideDate ? bundle.pricing.guideDate + ' \u00b7 ' : '') + bundle.pricing.note) + '</p>' +
-      '<h2>Private notes for the baker</h2><pre>' + escape(bakerNotes(bundle.state) || 'None') + '</pre></details></body></html>';
+      '<p>' + escape(estimate.basis) + '. The studio confirms the final quote.</p>' +
+      '<h2>Private notes for the baker</h2><pre><span>' + escape(bakerNotes(bundle.state) || 'None').replace(/\r/g, '&#13;') + '</span></pre></details></body></html>';
   }
   async function exportSheet(api = global.Builder, { timeoutMs } = {}) {
     const bundle = capture(api);
     const image = await preview(api, bundle, { timeoutMs });
     check(global.CakeDesignSheet?.create, 'SHEET_UNAVAILABLE', 'The design-sheet module is unavailable. Download the exact JSON instead.');
-    const png = await bounded(signal => global.CakeDesignSheet.create(image.image, { ...bundle, ...image }, { signal, timeoutMs: timeoutMs || TIMEOUT_MS }), { timeoutMs: timeoutMs || TIMEOUT_MS });
+    const png = await bounded(signal => global.CakeDesignSheet.create(image.image, Object.freeze({ ...bundle, ...image }), { signal, timeoutMs: timeoutMs || TIMEOUT_MS }), { timeoutMs: timeoutMs || TIMEOUT_MS });
     assertCurrent(api, bundle);
-    return { png, json: bundle.key, html: sheetHTML(png, bundle), document: bundle.document, details: bundle };
+    return Object.freeze({ png, json: bundle.key, html: sheetHTML(png, bundle), document: bundle.document, details: bundle });
   }
-  function downloadSheet(result) {
-    const blob = new Blob([result.html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob), link = document.createElement('a');
-    try { link.href = url; link.download = 'crazy-cake-lady-complete-design.html'; link.hidden = true; document.body.appendChild(link); link.click(); }
-    finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
+  function downloadSheet(result, api = global.Builder) {
+    const current = () => assertCurrent(api, result.details);
+    current();
+    return global.BuilderPersistence.downloadFile(result.html, 'crazy-cake-lady-complete-design.html', current);
   }
   function reopen(id, api = global.Builder) {
     const doc = global.CartStore.getDesign(id, { capacity: api.getDesignCapacity() });
@@ -185,7 +205,9 @@
       const id = decodeURIComponent(hash.slice(6));
       check(/^[A-Za-z0-9_-]{1,160}$/.test(id), 'INVALID_CART_LINK', 'This local cart ID is invalid.');
       reopen(id);
-      if (target) target.textContent = 'Cart design reopened as an independent copy, including private notes. The cart item is unchanged; Add design to cart creates a new item.';
+      const message = 'Cart design reopened as an independent copy, including private notes. Adding it again creates a new cart item.';
+      if (global.BuilderFeedback) global.BuilderFeedback(message);
+      else if (target) target.textContent = message;
       return true;
     } catch (error) { if (target) target.textContent = error.message + ' The current design was not replaced.'; return false; }
   }

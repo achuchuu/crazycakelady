@@ -36,9 +36,6 @@
     const clear = byId('cake-decoration-search-clear');
     const selectedRegion = byId('cake-selection-region');
     const selectedControls = byId('cake-decoration-position');
-    const selectionText = byId('cake-decoration-selected');
-    const selectionSummary = byId('cake-selection-summary');
-    const selectionButton = byId('cake-edit-selection');
     const selectedImage = byId('cake-selected-thumbnail');
     const feedback = byId('cake-interface-feedback');
     const disposers = [], observers = [], indexed = new WeakMap();
@@ -58,7 +55,7 @@
     function focus(node) {
       if (!node) return;
       node.focus({ preventScroll: true });
-      node.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      if (!node.closest?.('.cake-studio__options')) node.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     }
     function focusStep(node) {
       if (!node) return;
@@ -82,18 +79,20 @@
     }
     function indexCards() {
       const byName = new Map((win.DecorationCatalog?.entries || []).map(asset => [asset.name, asset]));
-      cards = [...palette.querySelectorAll('button')].map(card => {
+      cards = [...palette.querySelectorAll('button')].filter(card => !card.closest?.('.tile-count')).map(card => {
         if (indexed.has(card)) return indexed.get(card);
         const title = card.querySelector('strong')?.textContent || card.textContent;
         const asset = byName.get(title);
-        const entry = { card, ...describeAsset(asset, title) };
-        if (entry.variantCount > 1) {
+        const category = win.DecorationCatalog?.categories?.find(item => item.id === asset?.category);
+        const entry = { card, category: category?.name, ...describeAsset(asset, title) };
+        if (entry.variantCount > 1 && !card.closest?.('.flower-tile')) {
           const count = doc.createElement('span');
           count.className = 'cake-interface__variants';
-          count.textContent = entry.variantCount + ' variants';
+          count.textContent = 'Choose';
           card.appendChild(count);
-          card.setAttribute('aria-label', (card.getAttribute('aria-label') || title)
-            + '. ' + count.textContent + '; choose a variant after adding.');
+          const label = card.getAttribute('aria-label') || title;
+          const variants = entry.variantCount + ' variants.';
+          if (!label.includes(variants)) card.setAttribute('aria-label', label + '. ' + variants);
         }
         const add = doc.createElement('span');
         add.className = 'cake-interface__add-label';
@@ -109,17 +108,20 @@
     function filterCards() {
       const query = search.value.trim();
       let total = 0, shown = 0;
-      for (const { card, text } of cards) {
+      const elsewhere = new Set();
+      for (const { card, text, category } of cards) {
         const matches = matchesSearch(text, query);
         // Never overwrite category visibility or recreate a card's Add listener.
         card.toggleAttribute('data-interface-filtered', !matches);
         if (!card.hidden) { total++; if (matches) shown++; }
+        else if (query && matches && category) elsewhere.add(category);
       }
       const category = categories?.querySelector('[aria-pressed="true"]')?.textContent.trim() || 'Decorations';
       setText(results, query ? shown + (shown === 1 ? ' match' : ' matches') + ' in ' + category : '');
       if (empty) {
         empty.hidden = shown !== 0;
-        setText(empty, total ? 'No matches. Clear the search or choose another category.'
+        setText(empty, elsewhere.size ? 'Try ' + [...elsewhere].join(' or ') + ' for matches. Clear the search to see all ' + category.toLowerCase() + '.'
+          : total ? 'No matches. Clear the search or try a shorter name, such as “rose”.'
           : 'Choose another category to browse decorations.');
       }
       if (clear) clear.hidden = !query;
@@ -133,10 +135,6 @@
       const selected = state.decorations?.find(piece => piece.id === state.selectedId);
       const available = Boolean(selected && selectedControls && !selectedControls.hidden);
       if (selectedRegion) selectedRegion.hidden = !available;
-      if (selectionButton) selectionButton.hidden = !available;
-      const selectionBar = byId('cake-selection-bar');
-      if (selectionBar) selectionBar.hidden = !available;
-      setText(selectionSummary, available ? selectionText.textContent : '');
       if (selectedImage) {
         const asset = selected && win.DecorationCatalog?.get(selected.type);
         const variant = asset && win.DecorationCatalog.variant(asset, selected.variant);
@@ -147,12 +145,6 @@
         } else selectedImage.hidden = true;
       }
     }
-    function editSelection() {
-      if (selectionButton?.hidden) return;
-      const step = root.querySelector('[data-builder-step="3"]');
-      if (byId('cake-step-decorations')?.hidden) step?.click();
-      focusStep(byId('cake-selection-heading'));
-    }
     function dispose() {
       if (disposed) return;
       disposed = true;
@@ -160,6 +152,26 @@
       disposers.forEach(disposeListener => disposeListener());
     }
 
+    // If a status clears while the catalog is at its scroll limit, the
+    // options row grows and the browser would scroll the last card down.
+    // Keep just enough room below the cards until the customer browses again.
+    const options = root.querySelector('.cake-studio__options');
+    const decorations = byId('cake-step-decorations');
+    function keepCatalogPosition() {
+      if (!options || decorations.hidden || !options.scrollTop) return;
+      decorations.style.minHeight = 'calc(100% + '+options.scrollTop+'px)';
+    }
+    function resumeBrowsing() {
+      if (decorations?.style?.minHeight) decorations.style.minHeight='';
+    }
+    listen(byId('cake-viewport'), 'focusin', keepCatalogPosition);
+    listen(options, 'click', resumeBrowsing);
+    listen(options, 'keydown', resumeBrowsing);
+    listen(options, 'scroll', () => {
+      if (!options.scrollTop) resumeBrowsing();
+      else if (byId('cake-viewport')?.contains(doc.activeElement)) keepCatalogPosition();
+    });
+    listen(win, 'resize', resumeBrowsing);
     listen(search, 'input', filterCards);
     listen(search, 'keydown', event => {
       if (event.key !== 'Escape' || !search.value) return;
@@ -169,7 +181,11 @@
     listen(categories, 'click', filterCards); // The original category listener runs first.
     observe(categories, filterCards, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
     observe(palette, indexCards, { childList: true });
-    listen(selectionButton, 'click', editSelection);
+    // Only explicit activation in the list transfers focus to its controls.
+    listen(byId('cake-decoration-list'), 'click', event => {
+      if (event.target.closest('button[data-decoration-id]') && !selectedControls.hidden)
+        focusStep(byId('cake-selection-heading'));
+    });
     listen(selectedImage, 'error', () => {
       failedThumbnail = selectedImage.getAttribute('src');
       selectedImage.hidden = true;
@@ -187,7 +203,7 @@
       // Capture focus BEFORE the owner's delete handler hides the inspector.
       const hadFocus = doc.activeElement === remove;
       win.queueMicrotask(() => {
-        if (disposed || !hadFocus || !selectedControls?.hidden) return;
+        if (disposed || !hadFocus || !selectedControls?.hidden || byId('cake-editor')) return;
         const firstPiece = byId('cake-decoration-list')?.querySelector('button');
         if (firstPiece) {
           byId('cake-piece-list').open = true;
@@ -197,7 +213,6 @@
     }, true);
     listen(doc, 'builder:change', refreshSelection);
     observe(selectedControls, refreshSelection, { attributes: true, attributeFilter: ['hidden'] });
-    observe(selectionText, refreshSelection, { childList: true, subtree: true });
     for (const status of feedback?.querySelectorAll('[role="status"]') || []) {
       observe(status, refreshFeedback, { childList: true, subtree: true, characterData: true });
     }

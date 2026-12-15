@@ -93,6 +93,7 @@
     try {
       const base = api.getState();
       doc.querySelector('[data-builder-step="3"]').click();
+      doc.querySelector('[data-format="individual"]').click();
       const cards = [...get('cake-decoration-palette').children].filter(card => !card.hidden);
       check('Flowers is the default category and exactly 15 model choices are visible', cards.length === 15
         && get('cake-decoration-categories').querySelector('[aria-pressed=true]')?.textContent === 'Flowers');
@@ -118,8 +119,9 @@
       check('The optimized mesh for each flower was requested exactly once', win.performance.getEntriesByType('resource')
         .filter(entry => /_web\.json$/.test(entry.name)).length === 15);
       const category = name => [...get('cake-decoration-categories').children].find(button => button.textContent === name);
-      category('Candles & toppers').click();
-      check('Candles and toppers remain in their own group', [...get('cake-decoration-palette').children].filter(card => !card.hidden).length === 9);
+      category('Toppers').click();
+      check('Candles and toppers remain in their own group',
+        [...get('cake-decoration-palette').children].filter(card => !card.hidden).every(card => /candle|topper/i.test(card.textContent)) && [...get('cake-decoration-palette').children].filter(card => !card.hidden).length === 9);
       category('Fruit').click();
       check('Fruit variants are grouped under their 15 families', [...get('cake-decoration-palette').children].filter(card => !card.hidden).length === 15);
       const legacy = { id: 'old', type: 'flower', x: 28, y: 50, scale: 1.15, rotation: 45, tilt: 8 };
@@ -130,13 +132,13 @@
       change('cake-flower-tint', '#428ace');
       change('cake-flower-rotation', '135');
       change('cake-flower-tilt', '12');
-      change('cake-flower-scale', '0.8');
+      for (let i=0;i<3;i++) get('cake-piece-smaller').click();
       change('cake-flower-surface', 'side');
       get('cake-decoration-right').click();
       const instances = api.getState().decorations;
       check('Editing one Rose preserves the other, with independent side position, tint, size and angles', instances[0].tint === '#428ACE'
-        && instances[0].surface === 'side' && instances[0].u > .25 && instances[0].tilt === 12
-        && instances[0].rotation === 135 && instances[0].scale === .8 && instances[1].tint === '#6833AA' && instances[1].rotation === 0);
+        && instances[0].surface === 'side' && instances[0].u === .25 - 1/64 && instances[0].tilt === 12
+        && instances[0].rotation === 135 && instances[0].scale === .77 && instances[1].tint === '#6833AA' && instances[1].rotation === 0);
       await figure('Square · two independently tinted Roses', await snapshotPair());
       get('duplicate-btn').click();
       check('Duplicate creates a new ID and independent side position', current().length === 3
@@ -166,8 +168,14 @@
         state: design, specifications: [['Decorations', ['Two Roses']]], prices: api.getPriceBreakdown(), total: api.getPrice(), pricing: api.getPriceInfo()
       });
       check('Design sheet composes with the real flower snapshot', sheet.startsWith('data:image/png'));
-      get('cake-reference-starts').querySelector('button').click();
-      check('Existing studio starter resolves its flowers using the migration', current().length === 4 && current().every(piece => piece.type === 'rose'));
+      const roses = Array.from({length:4}, (_,i) => ({...legacy, id:'legacy-'+i, x:30+i%2*40, y:30+Math.floor(i/2)*40}));
+      api.setState({...base, decorations:roses});
+      check('Four legacy starter flowers still migrate to Roses', current().length === 4 && current().every(piece => piece.type === 'rose'));
+      check('No template UI and legacy Roses remain editable', !get('cake-starters') && current().length === 4);
+      api.setState({...base,...win.BuilderCatalog.references[0].state});
+      const flowersInLook = win.BuilderCatalog.references[0].state.decorations;
+      check('Restored studio design preserves every flower and position', flowersInLook.length > 4 &&
+        canonical(current()) === canonical(api.normalizeDesign({...base,...win.BuilderCatalog.references[0].state}).decorations));
       api.setState({ ...base, heightProfile: 'tall', decorations: [
         { id: 'tall-top', type: 'tulip', x: 45, y: 50, tint: '#8A41A7' },
         { id: 'tall-side', type: 'orchid', surface: 'side', u: .25 }
@@ -192,6 +200,11 @@
       check('Desktop uses three columns and keeps the price outside the scrolling options',
         columns() === 3 && !panel.contains(footer) && win.getComputedStyle(panel).overflowY === 'auto');
       iframe.style.height = '710px';
+      await paint();
+      check('710px desktop keeps the in-flow footer outside the scrolling options',
+        win.getComputedStyle(panel).overflowY === 'auto' && !panel.contains(footer)
+        && win.getComputedStyle(footer).position === 'static' && footer.getClientRects().length > 0);
+      iframe.style.height = '540px';
       await paint();
       check('Short desktop keeps options and footer in document flow',
         win.getComputedStyle(panel).overflowY === 'visible'

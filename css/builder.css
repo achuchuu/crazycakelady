@@ -140,11 +140,11 @@
 .cake-builder__field-help { margin-bottom: var(--space-3); }
 .cake-builder__field-help > summary { min-height: 44px; padding-block: var(--space-2); color: var(--color-muted); font-size: .8125rem; cursor: pointer; }
 .cake-builder__field-help > div { display: grid; gap: var(--space-2); padding: var(--space-2) 0; }
-.cake-builder__input label, .cake-builder__starter-content label { font-size: .875rem; font-weight: 600; }
+.cake-builder__input label { font-size: .875rem; font-weight: 600; }
 .cake-builder__label-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
 .cake-builder__label-row > .hint { flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .cake-builder__input label .cake-builder__optional { margin-left: var(--space-1); }
-.cake-builder__input input, .cake-builder__input select, .cake-builder__input textarea, .cake-builder__starters select {
+.cake-builder__input input, .cake-builder__input select, .cake-builder__input textarea {
   width: 100%; min-width: 0; min-height: 44px; padding: var(--space-2) 12px;
   border: 1px solid var(--color-muted); border-radius: var(--radius-sm);
   color: var(--color-text); background: var(--color-cream); font: inherit; font-size: 1rem;
@@ -191,18 +191,8 @@
 .cake-builder__step-actions #cake-step-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 .cake-builder__step-actions button:not(:disabled):hover { filter: brightness(.95); }
 
-.cake-builder__starters { min-width: 0; font-size: .875rem; }
-.cake-builder__starters > summary { width: fit-content; min-height: 44px; padding-block: var(--space-2); color: var(--color-accent-strong); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.cake-builder__starter-content { display: grid; gap: var(--space-2); max-width: 320px; padding-block: var(--space-2); }
-.cake-builder .cake-builder__starter-content .hint { font-size: .8125rem; }
 
-/* Handles are selection aids; real attachments still use WebGL depth testing. */
 .cake-builder__handles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.cake-builder__handle { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); pointer-events: auto; background: transparent; border: 1px solid transparent; border-radius: 50%; cursor: pointer; }
-.cake-builder__handle::after { content: ''; position: absolute; inset: 15px; border: 2px solid var(--color-accent-strong); border-radius: 50%; background: var(--color-cream); opacity: .8; }
-.cake-builder__handle[aria-pressed="true"]::after { background: var(--color-accent-strong); opacity: 1; }
-.cake-builder__handle[aria-pressed="true"], .cake-builder__handle:hover { border-color: var(--color-accent-strong); }
-.cake-builder__handle:focus-visible { outline: 3px solid var(--color-accent-strong); outline-offset: 2px; }
 .cake-builder__viewport.is-static .cake-builder__handles { display: none; }
 .cake-builder [hidden] { display: none !important; }
 
@@ -210,8 +200,8 @@
 .cake-builder__step-actions .btn, .cake-builder__button-list .btn { border-radius: 999px; padding-inline: var(--space-4); font-weight: 600; }
 .cake-builder__button-list .btn-secondary { border-color: var(--color-accent-strong); color: var(--color-accent-strong); }
 .cake-builder #cake-decoration-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-3); }
-.cake-builder #cake-decoration-palette button { min-width: 0; padding: 12px 0; border: 0; border-bottom: 1px solid var(--color-blush); border-radius: 0; text-align: left; overflow-wrap: anywhere; }
-.cake-builder #cake-decoration-palette button:hover { color: var(--color-accent-strong); }
+.cake-builder #cake-decoration-palette > button { min-width: 0; padding: 12px 0; border: 0; border-bottom: 1px solid var(--color-blush); border-radius: 0; text-align: left; overflow-wrap: anywhere; }
+.cake-builder #cake-decoration-palette > button:hover { color: var(--color-accent-strong); }
 .cake-builder #cake-decoration-list { gap: var(--space-2); }
 
 @media (min-width: 480px) {
@@ -277,10 +267,6 @@
 .cake-builder.is-short-view .cake-builder__step-title, .cake-builder.is-navigation-open .cake-builder__step-title { scroll-margin-top: calc(var(--builder-header-height) + var(--space-3)); }
 .cake-builder:is(.is-short-view, .is-navigation-open) .cake-builder__controls :is(input, select, textarea, button, summary, a) { scroll-margin-top: calc(var(--builder-header-height) + var(--space-3)); }
 
-.cake-builder__references { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.cake-builder .cake-builder__reference { display: flex; flex-direction: column; align-items: start; gap: var(--space-1); padding: 0 0 var(--space-2); border: 0; background: transparent; color: var(--color-text); text-align: left; font: inherit; cursor: pointer; }
-.cake-builder__reference img { width: 100%; height: 150px; object-fit: contain; }
-.cake-builder__reference span { color: var(--color-muted); font-size: .75rem; line-height: 1.5; }
 .cake-builder #cake-collection-colors button { display: flex; align-items: center; gap: var(--space-2); }
 .cake-builder #cake-collection-colors img { width: 36px; height: 45px; object-fit: contain; }
 

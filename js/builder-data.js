@@ -15,23 +15,42 @@ const WEIGHTS = [
 
 // "extra" is added to the price when this filling is chosen
 const FILLINGS = [
-  { id: "chocolate", name: "Chocolate", description: "TODO Kate", extra: 0 },
-  { id: "ube", name: "Ube", description: "TODO Kate", extra: 100 },
-  { id: "vanilla", name: "Vanilla", description: "TODO Kate", extra: 0 },
-  { id: "mocha", name: "Mocha", description: "TODO Kate", extra: 100 },
-  { id: "strawberry", name: "Strawberry", description: "TODO Kate", extra: 100 }
+  { id: "chocolate", image: "assets/flavors/filling-chocolate.webp", name: "Chocolate", description: "TODO Kate", extra: 0 },
+  { id: "ube", image: "assets/flavors/filling-ube.webp", name: "Ube", description: "TODO Kate", extra: 100 },
+  { id: "vanilla", image: "assets/flavors/filling-vanilla.webp", name: "Vanilla", description: "TODO Kate", extra: 0 },
+  { id: "mocha", image: "assets/flavors/filling-mocha.webp", name: "Mocha", description: "TODO Kate", extra: 100 },
+  { id: "strawberry", image: "assets/flavors/filling-strawberry.webp", name: "Strawberry", description: "TODO Kate", extra: 100 }
 ];
 
-// Frosting colors (8 in total, including white and chocolate)
+// Frosting colors (9 in total, including white and chocolate)
 const COLORS = [
   { name: "Blush", hex: "#F6E1DC" },
   { name: "White", hex: "#FFFFFF" },
   { name: "Cream", hex: "#FFF8F0" },
   { name: "Peach", hex: "#F9C9A6" },
   { name: "Rose", hex: "#E8A0B4" },
-  { name: "Lavender", hex: "#D8C7EE" },
+  { name: "Coral", hex: "#EC826D" },
+
+  { name: "Lemon", hex: "#FAE69E" },
   { name: "Mint", hex: "#CDE8D6" },
-  { name: "Chocolate", hex: "#5A3A2A" }
+  { name: "Sage", hex: "#9EB39A" },
+  { name: "Blue", hex: "#BCD3E6" },
+  { name: "Lavender", hex: "#D8C7EE" },
+  { name: "Mauve", hex: "#BB8DA6" },
+
+  { name: "Ruby", hex: "#AF294B" },
+  { name: "Plum", hex: "#6B3658" },
+  { name: "Navy", hex: "#284269" },
+  { name: "Teal", hex: "#167978" },
+  { name: "Emerald", hex: "#20664D" },
+  { name: "Forest", hex: "#273F38" },
+
+  { name: "Honey", hex: "#E9AD45" },
+  { name: "Rust", hex: "#B9512C" },
+  { name: "Sand", hex: "#DEC3A6" },
+  { name: "Mocha", hex: "#A67B64" },
+  { name: "Chocolate", hex: "#5A3A2A" },
+  { name: "Charcoal", hex: "#373238" }
 ];
 
 // "type" must match the file name of Kate's SVG in images/decorations/.

@@ -252,7 +252,6 @@
 /* Current page: nav.js sets aria-current="page" */
 .site-nav a[aria-current="page"] {
   color: var(--color-accent-strong);
-  font-weight: 600;
 }
 
 /* "Design a Cake": the main call to action, a pill button */
@@ -599,4 +598,40 @@ main {
   color: var(--color-white);
   background: var(--color-accent-strong);
   border-radius: 50%;
+}
+
+/* A shared frame. The home and about heroes already include an awning. */
+:root {
+  --studio-dots: radial-gradient(var(--color-blush) 3px, transparent 3.5px) 0 0 / 28px 28px;
+  --awning-height: 56px;
+}
+.awning, .site-header + main:not(:has(.awning))::before {
+  content: "";
+  display: block;
+  height: var(--awning-height);
+  position: relative;
+  background: repeating-linear-gradient(90deg, var(--color-accent-strong) 0 40px, var(--color-blush) 40px 80px);
+  --valance: linear-gradient(black 0 0) top / 100% calc(100% - 20px) no-repeat,
+    radial-gradient(circle at 20px 0, black 19.5px, transparent 20px) bottom left / 40px 20px repeat-x;
+  -webkit-mask: var(--valance);
+  mask: var(--valance);
+}
+
+/* ribbon label above headings, notched ends with clip-path */
+.label {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  padding: 6px 24px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-white);
+  background: var(--color-accent-strong);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
+}
+
+/* Inherit the gallery paper edge, with the paper color supplied locally. */
+.cakes-menu::before, .cake-builder__controls::before {
+  --lace-top: radial-gradient(circle at 50% 100%, var(--bump)) top / 20px 10px round no-repeat;
 }

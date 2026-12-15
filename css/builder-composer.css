@@ -1,0 +1,161 @@
+/* Catalog editing never takes over navigation. */
+#cake-formats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:6px; }
+#cake-formats svg { width:64px; height:40px; }
+#cake-format-current { float:right; }
+
+.cake-studio .cake-builder__steps { display:block; }
+.studio-orientation, .flower-tools, #cake-subtabs, #cake-tray, #cake-chips, .tile-count, .tray-chip, #cake-editor .editor-heading {
+  display:flex; align-items:center; gap:4px;
+}
+.studio-orientation, .flower-tools, #cake-editor .editor-heading { justify-content:space-between; }
+.studio-orientation { padding:4px 8px; }
+.cake-studio :is(.flower-tools,#cake-editor .editor-heading,#cake-subtabs,#cake-tray,.tile-count) button {
+  cursor:pointer; min-width:44px; min-height:44px; border:1px solid var(--studio-rule);
+  border-radius:40px; background:var(--color-white); color:var(--color-accent-strong);
+  font:600 13px/1.2 var(--font-body); padding:5px 9px;
+}
+.cake-studio #cake-subtabs button[aria-selected=true] { background:var(--color-accent-strong); color:white; }
+.flower-tools { margin-bottom:10px; flex-wrap:wrap; }
+.cake-studio__options { overflow-anchor:none; }
+#cake-editor {
+  border:0; border-radius:var(--radius); padding:0 20px 20px; background:var(--color-cream);
+  width:min(94vw,450px); max-height:78dvh; overscroll-behavior:contain; color:var(--color-text);
+}
+#cake-editor .editor-heading { position:sticky; top:0; z-index:2; padding-block:10px; background:var(--color-cream); }
+#cake-editor .editor-heading h4 { margin:0; }
+#cake-editor::backdrop { background:rgb(59 36 24 / .32); }
+#cake-editor #cake-piece-list { display:block; }
+#cake-editor #cake-piece-list > :is(summary,p) { display:none; }
+#cake-editor #cake-decoration-list { max-height:132px; overflow:auto; }
+.cake-studio #cake-decoration-palette .flower-tile { position:relative; min-width:0; display:grid; }
+.flower-tile:has(> button:is([hidden],[data-interface-filtered])) { display:none !important; }
+.cake-studio #cake-decoration-palette .flower-tile > button {
+  display:flex; flex-direction:column; position:relative; gap:3px; justify-content:flex-start;
+  align-items:center; width:100%; min-width:0; color:var(--color-text); background:white;
+  padding:6px 3px 51px; min-height:150px; border:1px solid var(--studio-rule); overflow-wrap:anywhere;
+  cursor:pointer; border-radius:var(--radius); font:500 14px/1.3 var(--font-body);
+}
+.cake-studio #cake-decoration-palette .flower-tile img { height:62px; width:100%; object-fit:contain; }
+.cake-studio #cake-decoration-palette .flower-tile .cake-interface__add-label {
+  inset:auto 0 4px; height:44px; line-height:44px; font-size:20px; text-align:center; color:var(--color-accent-strong);
+}
+.cake-studio .flower-tile:has(.tile-count:not([hidden])) .cake-interface__add-label { display:none; }
+.cake-studio #cake-decoration-palette .flower-tile .cake-interface__variants {
+  color:var(--color-accent-strong); font-size:.75rem; line-height:1.25; font-weight:600;
+}
+.tile-count {
+  position:absolute; inset:auto 3px 4px; max-width:132px; margin-inline:auto; display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px; gap:0; font-size:13px; font-weight:600;
+  font-variant-numeric:tabular-nums; text-align:center; background:var(--color-white); border-radius:999px;
+}
+.cake-studio .flower-tile .tile-count button {
+  display:grid; place-items:center; width:44px; height:44px; padding:0;
+  border:0; background:transparent; font-size:18px;
+}
+.cake-studio .flower-tile .tile-count button:hover { background:var(--color-blush); }
+.cake-studio :is(.tile-count,.tray-chip) button { border:none; background:transparent; font-size:16px; padding:0; }
+.cake-studio .cake-interface__feedback:has(#cake-tray:not([hidden])) {
+  display:block; max-height:none; padding:0 10px; border-top:1px dotted var(--color-accent);
+}
+#cake-tray { justify-content:space-between; min-height:64px; font-size:13px; }
+#cake-tray > div:first-child { flex:none; text-align:center; }
+#cake-tray strong { display:block; line-height:1.2; }
+#cake-tray button { background:none; border:none; padding:0 4px; white-space:nowrap; }
+#cake-chips { overflow:auto; min-width:0; padding:4px; }
+#cake-chips:empty::before { content:'Tap a decoration to add it'; font-size:13px; color:var(--color-muted); }
+.tray-chip { flex:none; background:var(--color-blush); padding-inline:6px; border-radius:30px; gap:0; }
+#cake-tray .tray-chip button:not(:first-child) { font-size:17px; }
+@media(max-width:600px) {
+  #cake-editor { margin:auto 0 0; width:100%; max-width:100%; border-radius:20px 20px 0 0; }
+  .cake-studio #cake-decoration-palette.cake-builder__decoration-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+/* Five discrete size stops. The projected buttons use the viewer's CSS pixels. */
+#cake-size-picker { margin: 8px 0 12px; color:#523527; font:600 .8125rem/1.35 Inter,sans-serif; }
+#cake-decoration-size {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:5px;
+  border:1px solid #e0cbb8; background:#fffaf4; padding:3px; border-radius:14px;
+}
+#cake-decoration-size button, #cake-piece-size button {
+  display:grid; place-items:center; min-height:44px; min-width:44px; padding:0;
+  border:0; border-radius:10px; color:#643c26; background:transparent; cursor:pointer;
+  font:600 .8125rem/1 Inter,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#cake-decoration-size button[aria-checked=true] { text-decoration:underline; text-underline-offset:4px; background:#934316; color:white; box-shadow:0 1px 3px #65341526; }
+#cake-decoration-size button:hover:not([aria-checked=true]) { background:#f8e8d9; }
+#cake-piece-size {
+  display:inline-flex; align-items:center; align-self:end; justify-content:space-between;
+  background:#fffaf4; border:1px solid #e0cbb8; border-radius:12px; font-size:.82rem;
+}
+#cake-piece-size button { font-size:1.12rem; }
+#cake-piece-size button:disabled {
+  background:#efe6dc; color:#927e6f; border-color:#dfd1c3; cursor:default; box-shadow:none;
+}
+#cake-piece-size button:enabled:hover { background:#ffead2; }
+:is(#cake-decoration-size,#cake-piece-size) button:focus-visible {
+  outline:3px solid #803d1a; outline-offset:2px;
+}
+#cake-recipe-editor .recipe-other { display:flex; grid-column:1/-1; align-items:center; justify-content:space-between; padding-top:6px; }
+.cake-studio #cake-decoration-palette > button .cake-interface__variants { font-size:.75rem; font-weight:600; color:#884321; }
+@media(max-width:480px) {
+  #cake-size-picker { margin:4px 0 6px; }
+  #cake-decoration-size { margin-top:2px; }
+}
+#cake-size-caption small { font:400 .75rem/1.3 Inter,sans-serif; color:#745443; }
+
+/* One projected frame. Empty space in and around it stays pickable. */
+#cake-piece-outline {
+  position:absolute; box-sizing:border-box; border-radius:6px;
+  border:1.25px solid #783e23; box-shadow:0 0 0 1px #fff8ebe0, inset 0 0 0 1px #fff8ebbd;
+}
+#cake-decoration-handles > button {
+  position:absolute; transform:translate(-50%,-50%); box-sizing:border-box;
+  background:none; padding:0; border:0; min-width:0; min-height:0;
+  display:grid; place-items:center; width:44px; height:44px;
+  pointer-events:auto; touch-action:none; cursor:pointer; border-radius:50%;
+}
+#cake-decoration-handles > button > span {
+  width:23px; height:23px; display:grid; place-items:center;
+  background:#fffaf1; border:1px solid #995f40; color:#693719; border-radius:50%;
+  box-shadow:0 1px 4px #55240d35;
+}
+#cake-decoration-handles > [data-tool=resize] { cursor:nwse-resize; }
+#cake-decoration-handles > [data-tool=resize] span { width:20px; height:20px; border-radius:5px; }
+#cake-decoration-handles > [data-tool=rotate] { cursor:grab; }
+#cake-decoration-handles > [data-tool=tilt] { cursor:ns-resize; }
+#cake-decoration-handles > #cake-trash > span { color:#9d3725; }
+#cake-decoration-handles svg {
+  width:15px; height:15px; stroke:currentColor; stroke-linecap:round;
+  stroke-linejoin:round; stroke-width:1.9; fill:none;
+}
+#cake-decoration-handles > button:is(:hover,:focus-visible) span { background:#ffecd6; border-color:#64351a; }
+#cake-decoration-handles :focus-visible { outline:3px solid #693719; outline-offset:1px; }
+#cake-piece-color i, #cake-piece-swatches button::before {
+  display:block; width:16px; height:16px; border:1px solid #60321466;
+  border-radius:50%; background:var(--pigment);
+}
+#cake-transform-hint {
+  position:absolute; transform:translate(-50%,-50%); background:#57351ff2; color:#fffaf2;
+  padding:4px 8px; border-radius:10px; white-space:nowrap; font:600 .75rem/1.2 Inter,sans-serif;
+}
+#cake-color-popover {
+  pointer-events:auto; position:absolute; transform:translate(-50%,-50%); box-sizing:border-box;
+  cursor:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  max-width:98%; padding:7px; border-radius:12px; color:#593119;
+  background:#fffaf2; box-shadow:0 4px 16px #41210a42; border:1px solid #b38969;
+}
+#cake-piece-swatches { display:flex; width:100%; overflow:auto; }
+#cake-color-popover :is(label,button) {
+  border:0; background:none; min-width:44px; min-height:44px; color:inherit; cursor:pointer;
+  margin:0; display:flex; align-items:center; gap:4px; font:600 .75rem/1.1 Inter,sans-serif; padding:2px;
+}
+#cake-color-popover button:disabled { opacity:.55; cursor:default; }
+#cake-color-popover :focus-visible { outline-offset:-2px; }
+#cake-color-popover #cake-piece-swatches button { flex:1 0 44px; justify-content:center; }
+#cake-piece-swatches button::before { content:''; width:20px; height:20px; }
+#cake-piece-swatches button[aria-pressed=true]::before { outline:2px solid #793d1d; outline-offset:1px; }
+#cake-custom-tint { width:44px; height:44px; border:0; padding:0; cursor:pointer; }
+@media (any-pointer:coarse), (max-width:800px) {
+  #cake-decoration-handles > button { width:44px; height:44px; }
+  #cake-color-popover :is(label,button) { min-height:44px; }
+}

@@ -12,19 +12,28 @@
   const KEY = 'ccl-saved-designs';
   const MAX_SAVED = 10;
   let serial = 0;
-  const say = message => { byId('tools-status').textContent = message; };
+  const say = message => {
+    if (global.BuilderFeedback) global.BuilderFeedback(message, 'tools-status');
+    else byId('tools-status').textContent = message;
+  };
   const sayPlacement = message => {
     const status = byId('cake-decoration-placement-status');
-    if (status) status.textContent = message;
+    if (status && global.BuilderFeedback) global.BuilderFeedback(message, status.id);
+    else if (status) status.textContent = message;
     else say(message);
   };
 
+  function greeneryFull(state, piece) {
+    const registry = global.DecorationCatalog;
+    return registry?.get(piece?.type)?.category === 'foliage' &&
+      registry.foliageCount(state.decorations) >= registry.foliageLimit;
+  }
   function updateButtons(state = api.getState()) {
     const history = api.getHistoryStatus();
     byId('undo-btn').disabled = !history.canUndo;
     if (byId('redo-btn')) byId('redo-btn').disabled = !history.canRedo;
     byId('duplicate-btn').disabled = state.decorations.length >= api.getLimits().decorations
-      || !state.decorations.some(piece => piece.id === state.selectedId);
+      || !state.decorations.some(piece => piece.id === state.selectedId && !greeneryFull(state,piece));
   }
 
   function undo() {
@@ -44,20 +53,21 @@
   }
 
   function duplicate() {
+    if (api.getStep?.() === 5 || api.getInteraction()) return false;
     const state = api.getState();
     const selected = state.decorations.find(piece => piece.id === state.selectedId);
-    if (!selected) return false;
+    if (!selected || greeneryFull(state,selected)) return false;
     if (state.decorations.length >= api.getLimits().decorations) {
-      sayPlacement('Maximum 20 decorations. Remove one before duplicating another.');
+      sayPlacement(global.DecorationPlacement.limitMessage(api.getLimits().decorations));
       return false;
     }
     const placement = global.DecorationPlacement;
     let id;
     do { id = 'copy-' + Date.now().toString(36) + '-' + (++serial); }
     while (state.decorations.some(piece => piece.id === id));
-    const result = placement.find(state, { ...selected, id }, { nearby: true });
+    const result = placement.find(state, { ...selected, id }, { nearby: true, protectViews: true });
     if (!result.piece) {
-      sayPlacement(placement.explain(result.reason));
+      sayPlacement(placement.explain(result.detail || result.reason));
       return false;
     }
     api.setState({ ...state, decorations: [...state.decorations, result.piece], selectedId: id });
@@ -110,7 +120,7 @@
     const name = byId('design-name').value.trim().slice(0, 60);
     if (!name) {
       say('Enter a name for this design before saving.');
-      byId('design-name').focus();
+      byId('design-name').focus({preventScroll:true});
       return false;
     }
     const designs = readSaved();
@@ -127,20 +137,19 @@
 
   function renderSaved() {
     const list = byId('saved-list');
+    const scroll = list.parentElement?.scrollTop;
+    const focused = list.contains?.(document.activeElement) && document.activeElement.getAttribute('aria-label');
     list.replaceChildren();
     const designs = readSaved();
     if (designs === null) {
+      list.hidden = false;
       const warning = document.createElement('li');
       warning.className = 'hint';
       warning.textContent = 'Saved designs could not be read. Stored data has not been changed.';
       list.appendChild(warning);
       return;
     }
-    if (!designs.length) {
-      const empty = document.createElement('li');
-      empty.className = 'hint'; empty.textContent = 'No saved designs in this browser yet.';
-      list.appendChild(empty);
-    }
+    list.hidden = !designs.length;
     for (const design of designs) {
       const row = document.createElement('li');
       const title = document.createElement('span'); title.textContent = design.name;
@@ -151,8 +160,8 @@
         date.textContent = savedDate.toLocaleDateString('en-PH', { day:'numeric', month:'short', year:'numeric' });
         title.appendChild(date);
       }
-      const load = document.createElement('button'); load.type = 'button'; load.textContent = 'Load';
-      load.setAttribute('aria-label', 'Load ' + design.name);
+      const load = document.createElement('button'); load.type = 'button'; load.textContent = 'Open';
+      load.setAttribute('aria-label', 'Open ' + design.name);
       load.addEventListener('click', () => {
         try {
           if (persistence) persistence.restore(api, design.id);
@@ -161,7 +170,8 @@
           say('This saved design could not be loaded. ' + error.message);
           return;
         }
-        say('“' + design.name + '” loaded. Your view stays the same; Undo restores the previous design.');
+        byId('cake-save-panel')?.hidePopover?.();
+        say('“' + design.name + '” opened.');
       });
       const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete';
       remove.setAttribute('aria-label', 'Delete ' + design.name);
@@ -171,17 +181,22 @@
             persistence.getStore().remove(design.id);
             renderSaved();
             say('Saved design deleted from this browser.');
-            byId('design-name').focus();
+            byId('design-name').focus({preventScroll:true});
           } catch (error) { say('The saved design was not deleted. ' + error.message); }
           return;
         }
         if (writeSaved(readSaved().filter(item => item.id !== design.id))) {
           say('“' + design.name + '” deleted from this browser.');
-          byId('design-name').focus();
+          byId('design-name').focus({preventScroll:true});
         }
       });
       row.append(title, load, remove); list.appendChild(row);
     }
+    if (focused) {
+      const button = [...list.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === focused);
+      (button || byId('design-name')).focus({preventScroll:true});
+    }
+    if (scroll) list.parentElement.scrollTop = scroll;
   }
 
   // Builder owns history. Selection notifications only refresh tool availability.
@@ -197,7 +212,7 @@
     const key = event.key.toLowerCase();
     if (key === 'z' && (event.shiftKey ? redo() : undo())) event.preventDefault();
     if (key === 'y' && !event.shiftKey && redo()) event.preventDefault();
-    if (key === 'd' && !event.shiftKey) {
+    if (key === 'd' && !event.shiftKey && api.getStep?.() !== 5) {
       const { decorations, selectedId } = api.getState();
       if (decorations.some(piece => piece.id === selectedId)) {
         event.preventDefault();
