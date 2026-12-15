@@ -12,9 +12,10 @@
   background:var(--lace-top);
 }
 @media(min-width:960px) {
+  .cake-studio { --panel-gutter:clamp(18px,2.5vw,40px); }
   .cake-studio .cake-builder__workspace { grid-template-columns:minmax(0,1fr) clamp(465px,38vw,580px); }
   .cake-studio .cake-builder__controls {
-    margin:32px clamp(18px,2.5vw,40px) 18px 0;
+    margin:32px var(--panel-gutter) 18px 0;
   }
 }
 .cake-studio .cake-builder__steps { background:transparent; padding:5px; border:0; min-width:0; }
@@ -36,7 +37,8 @@
 .cake-studio #cake-subtabs button { font-size:13px; width:auto; }
 .cake-studio .cake-builder__step-title { font-size:clamp(32px,2.8vw,44px); line-height:1.06; margin-bottom:18px; }
 .cake-studio :is(h1,h3) em { color:var(--color-accent-strong); font-style:italic; }
-.cake-studio .cake-studio__options { padding:8px 20px 20px; min-width:0; }
+.cake-studio .cake-studio__options { padding:8px 20px 12px; min-width:0; }
+.cake-studio .cake-studio__options > [data-builder-panel] > .cake-builder__input:last-child { margin-bottom:0; }
 .cake-studio .cake-studio__options :is(label,h4,.cake-studio__section-title,.cake-builder__label-row label) {
   font:600 15px/1.35 var(--font-body);
 }
@@ -89,7 +91,11 @@
 /* size choices */
 .cake-studio:is(.cake-studio--bounded,.cake-studio--compact) .cake-studio__options:has(> #cake-step-size:not([hidden])) {
   container:size-panel / size;
-  padding-bottom:14px;
+}
+@container size-panel (min-height:486px) {
+  #cake-step-size:not([hidden]):has(#cake-gallery-size[hidden]) {
+    display:flex; flex-direction:column; min-height:100%; justify-content:space-evenly;
+  }
 }
 @container size-panel (max-height:580px) {
   #cake-step-size .cake-builder__input, #cake-step-size #cake-tier-note { margin-bottom:12px; }
@@ -159,9 +165,7 @@
 }
 @media(max-width:959px) {
   .cake-studio .cake-builder__preview .cake-builder__intro { clip-path:inset(50%); height:1px; width:1px; overflow:hidden; }
-  /* the measured bar already includes space for the phone edge */
   .cake-studio--compact .cake-builder__workspace {
-    padding-bottom:var(--design-footer-height,0px);
     grid-template-rows:clamp(154px,28svh,310px) minmax(0,1fr);
   }
   .cake-studio #cake-preview-region { padding:0 0 5px; }
@@ -185,28 +189,36 @@
   .cake-studio--bounded .cake-builder__stage { padding-bottom:0; }
 }
 .cake-studio .cake-builder__workspace > .cake-builder__step-footer {
-  color:var(--color-cream); background:var(--color-text); border:0; flex-wrap:nowrap;
-  padding:10px max(var(--studio-gutter),env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(var(--studio-gutter),env(safe-area-inset-left));
+  color:var(--color-text); background:var(--color-cream); border-top:1px solid var(--studio-rule); flex-wrap:nowrap;
+  padding:10px max(var(--panel-gutter,var(--studio-gutter)),env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(var(--studio-gutter),env(safe-area-inset-left));
 }
 .cake-studio .cake-builder__step-footer :is(#cake-price-heading,#cake-price) { color:inherit; }
 .cake-studio #cake-price-heading { font:600 12px/1.5 var(--font-body); letter-spacing:.15em; text-transform:uppercase; }
 .cake-studio .cake-studio__pricing { width:fit-content; flex:0 1 auto; }
+.cake-studio #cake-price-change { position:static; }
 .cake-studio #cake-quote {
-  position:absolute; left:calc(100% + 18px); top:12px; padding:6px 18px;
-  color:var(--color-text); background:var(--color-cream); font:600 13px/1.25 var(--font-body);
-  letter-spacing:0; text-transform:none; white-space:nowrap;
+  margin:0; padding:0; background:transparent; clip-path:none;
+  color:var(--color-text); font:600 13px/1.25 var(--font-body);
+  letter-spacing:0; text-transform:none;
+}
+@media(min-width:600px) {
+  .cake-studio .cake-studio__pricing { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
 }
 .cake-studio .cake-builder__step-footer .cake-builder__step-actions :is(#cake-step-next,#cake-step-back,#cake-add-cart) {
-  border-radius:44px; padding:10px 24px; font:600 15px/1.25 var(--font-body); border:1px solid var(--color-cream);
+  border-radius:44px; padding:10px 24px; font:600 15px/1.25 var(--font-body); border:1px solid var(--color-accent-strong);
 }
-.cake-studio .cake-builder__step-actions #cake-step-back { color:inherit; background:none; }
-.cake-studio .cake-builder__step-actions #cake-step-back:hover { color:var(--color-text); background:var(--color-cream); }
-.cake-studio .cake-builder__step-footer button:focus-visible { outline-color:var(--color-cream); }
+.cake-studio .cake-builder__step-footer .cake-builder__step-actions #cake-step-back {
+  color:var(--color-text); border-color:currentColor; background:transparent;
+}
+.cake-studio .cake-builder__step-footer .cake-builder__step-actions #cake-step-back:hover { background:var(--color-blush); }
+.cake-studio .cake-builder__step-footer button:focus-visible { outline-color:var(--color-text); }
 @media(max-width:599px) {
   .cake-studio .cake-builder__step-footer .cake-builder__step-actions :is(#cake-step-next,#cake-step-back,#cake-add-cart) { padding-inline:10px; min-width:44px; font-size:13px; }
-  .cake-studio #cake-quote { position:static; display:block; padding:2px 10px; font-size:12px; }
+  .cake-studio #cake-quote { display:block; padding-block:2px; font-size:12px; }
   .cake-studio #cake-quote[hidden] { display:none; }
-  .cake-studio #cake-price-change { left:48px; }
+  .cake-studio .cake-studio__pricing { display:grid; grid-template-columns:auto 1fr; column-gap:6px; }
+  .cake-studio #cake-price-change { grid-area:1 / 2; justify-self:start; }
+  .cake-studio :is(#cake-price,#cake-quote) { grid-column:1 / -1; }
 }
 .cake-studio #cake-finish-choices button img.studio-photo { filter:none; mix-blend-mode:normal; }
 
@@ -293,9 +305,6 @@
   .cake-studio--compact .cake-builder__workspace { grid-template-rows:195px minmax(0,1fr); }
   .cake-studio--compact .cake-builder__workspace > .cake-builder__step-footer {
     padding-block:4px calc(4px + env(safe-area-inset-bottom));
-  }
-  .cake-studio--compact .cake-builder__step-footer .cake-studio__pricing {
-    display:flex; flex-direction:column; gap:0; line-height:1;
   }
   .cake-studio--compact #cake-price { line-height:1.1; margin:0; }
 }

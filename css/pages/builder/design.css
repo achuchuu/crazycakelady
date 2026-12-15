@@ -1,7 +1,7 @@
 /* styles the choices and review in the five steps */
 html:has(.cake-studio--compact,.cake-studio--bounded) { scroll-behavior: auto; }
 body:has(.cake-studio) .site-footer__note { display: none; }
-body:has(.cake-studio--compact) .site-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+body:has(.cake-studio--compact) .site-footer { padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
 .cake-studio .cake-builder__steps ol { grid-template-columns: repeat(5, minmax(max-content, 1fr)); }
 .cake-studio .cake-builder__steps button { font-size: 14px; }
 .cake-studio #cake-step-progress { font: 500 13px/1.4 var(--font-body); color: var(--color-muted); margin: 0 0 var(--space-1); }
@@ -243,7 +243,7 @@ body:has(.cake-studio--compact) .site-footer { padding-bottom: calc(96px + env(s
   .cake-studio--compact .cake-builder__viewport { height: 100%; }
   .cake-studio--compact .cake-builder__controls { grid-template-columns: minmax(0, 1fr); }
   .cake-studio--compact .cake-builder__step-footer {
-    position: fixed; inset: auto 0 0; padding: 10px var(--studio-gutter) calc(10px + env(safe-area-inset-bottom));
+    padding: 10px var(--studio-gutter) calc(10px + env(safe-area-inset-bottom));
     z-index: 6; background: var(--studio-paper); flex-wrap: nowrap; gap: 5px;
   }
 
