@@ -1,3 +1,4 @@
+<!-- introduces the studio and ways to choose a cake -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,11 +13,13 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/pages/editorial.css">
+  <link rel="stylesheet" href="css/pages/home.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- site navigation -->
   <header class="site-header">
     <div class="site-header__inner">
       <a class="logo" href="index.html">
@@ -38,7 +41,6 @@
         </ul>
       </nav>
 
-      <!-- Cart stays visible on every screen size; cart-store.js fills in .cart-count -->
       <a class="nav-cart" href="cart.html">
         <svg class="nav-cart__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
           <path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -56,9 +58,8 @@
   </header>
 
   <main id="main">
-    <!-- home page content: kate. facts are from the studio's facebook page and order form -->
 
-    <!-- hero -->
+    <!-- featured cake -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="awning" aria-hidden="true"></div>
 
@@ -66,7 +67,7 @@
         <div>
           <p class="label">Fine art cake studio · Jaro, Iloilo City</p>
           <h1 id="hero-title">Design the cake you <em>imagine</em></h1>
-          <!-- tagline from their facebook page -->
+
           <p class="hero-tagline">A fine art cake studio in Iloilo City. Thoughtfully designed, delicately made, inspired by you.</p>
           <p class="actions">
             <a class="btn btn-primary" href="builder.html">Design Your Cake</a>
@@ -75,10 +76,10 @@
         </div>
 
         <figure class="hero-figure">
-          <!-- not lazy because it is at the top -->
+
           <img class="arch hero-photo" src="images/gallery/peach-flower-tall-cake.jpg" width="1000" height="1333" fetchpriority="high"
                alt="A tall white four-tier cake with peach, orange and lilac flowers climbing up one side">
-          <!-- spinning badge, textpath puts the words on a circle -->
+
           <svg class="spin-badge" viewBox="0 0 120 120" aria-hidden="true">
             <circle class="badge-disc" cx="60" cy="60" r="58"/>
             <path id="badge-ring" d="M16 60a44 44 0 1 1 88 0a44 44 0 1 1-88 0" fill="none"/>
@@ -86,7 +87,7 @@
             <path class="badge-star" d="M60 42l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
           </svg>
           <figcaption><strong>Peach flower cake</strong> Four tiers, peach and lilac flowers</figcaption>
-          <!-- decoration only, so alt is empty -->
+
           <img class="hero-polaroid hero-polaroid-1" src="images/gallery/lemon-blue-flower-cake-thumb.jpg"
                width="400" height="500" alt="">
           <img class="hero-polaroid hero-polaroid-2" src="images/gallery/white-cross-peony-cake-thumb.jpg"
@@ -94,7 +95,6 @@
         </figure>
       </div>
 
-      <!-- moving words, written twice so the loop has no gap -->
       <div class="ticker" aria-hidden="true">
         <p class="ticker-track">
           <span>Birthday cakes</span><span>Wedding cakes</span><span>Christening cakes</span><span>Custom cakes</span><span>Thoughtfully designed</span><span>Delicately made</span><span>Inspired by you</span>
@@ -103,7 +103,7 @@
       </div>
     </section>
 
-    <!-- what we offer -->
+    <!-- studio services -->
     <section class="section container" aria-labelledby="offer-title">
       <div class="board">
         <p class="label">What we offer</p>
@@ -131,7 +131,7 @@
       </div>
     </section>
 
-    <!-- the studio. photos used with permission, see docs/credits.md -->
+    <!-- studio photo -->
     <section class="section section-blush wave-top" aria-labelledby="studio-title">
       <div class="container split">
         <figure class="split-figure">
@@ -146,7 +146,7 @@
           <p class="label">Meet the studio</p>
           <h2 id="studio-title">Fine art, on a cake</h2>
           <p>A two-person studio that specializes in floral cake design. Press "Look closer" to see the painting on this one.</p>
-          <!-- round photos are decoration, so alt is empty -->
+
           <ul class="plain-list values">
             <li>
               <img class="value-thumb" src="images/gallery/white-cross-peony-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
@@ -169,7 +169,7 @@
       </div>
     </section>
 
-    <!-- featured cakes. home.js shows one panel at a time -->
+    <!-- browse by occasion -->
     <section class="section container" aria-labelledby="occasion-title">
       <p class="label">Made for the moment</p>
       <h2 id="occasion-title">What are you celebrating?</h2>
@@ -217,7 +217,6 @@
           </div>
         </article>
 
-        <!-- lowest starting price from the october 2025 price guide -->
         <p class="price-tag">
           <span class="price-tag-big">Cakes from ₱6,000</span>
           <span>Final price by quote</span>
@@ -225,7 +224,7 @@
       </div>
     </section>
 
-    <!-- how it works -->
+    <!-- how to order -->
     <section class="section section-blush wave-top" aria-labelledby="steps-title">
       <div class="container">
         <p class="label">The recipe</p>
@@ -250,10 +249,10 @@
       </div>
     </section>
 
-    <!-- closing banner -->
+    <!-- next steps -->
     <section class="closing-banner" aria-labelledby="closing-title">
       <div class="container">
-        <!-- decoration only, so alt is empty -->
+
         <div class="photo-fan" aria-hidden="true">
           <img src="images/gallery/hot-air-balloon-bunny-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
           <img src="images/gallery/pink-rose-cross-cake-thumb.jpg" width="400" height="500" alt="" loading="lazy">
@@ -270,6 +269,7 @@
     </section>
   </main>
 
+  <!-- studio links and contact details -->
   <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">
@@ -301,8 +301,7 @@
 
   <button class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>
 
-  <script src="js/cart-store.js" defer></script>
-  <script src="js/nav.js" defer></script>
-  <script src="js/home.js" defer></script>
+  <script type="module" src="js/shared/nav.js"></script>
+  <script type="module" src="js/pages/home.js"></script>
 </body>
 </html>

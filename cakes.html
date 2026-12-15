@@ -1,3 +1,4 @@
+<!-- shows gallery cakes by occasion with links to the builder -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,12 +13,13 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/cakes.css">
-  <!-- page-specific CSS here -->
+  <link rel="stylesheet" href="css/pages/gallery.css">
+
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- site navigation -->
   <header class="site-header">
     <div class="site-header__inner">
       <a class="logo" href="index.html">
@@ -39,7 +41,6 @@
         </ul>
       </nav>
 
-      <!-- Cart stays visible on every screen size; cart-store.js fills in .cart-count -->
       <a class="nav-cart" href="cart.html">
         <svg class="nav-cart__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
           <path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -69,6 +70,7 @@
       <p class="cakes-divider" aria-hidden="true">&hearts;</p>
       <p>Cakes from the Crazy Cake Lady Facebook page. Prices are on inquiry. Add a cake to your cart, or customize your own in the builder.</p>
 
+      <!-- occasion filters -->
       <div class="filter-buttons" role="group" aria-label="Filter cakes by category">
         <button class="btn btn-secondary" type="button" data-filter="all" aria-pressed="true">All</button>
         <button class="btn btn-secondary" type="button" data-filter="birthday" aria-pressed="false">Birthday</button>
@@ -80,6 +82,7 @@
       <p class="filter-status" aria-live="polite">Showing 11 cakes</p>
       </div>
 
+      <!-- gallery cakes -->
       <div class="grid">
         <article class="card cake-card" data-category="birthday" data-name="Rectangular blueberry floral birthday cake" data-price="">
           <img src="images/cakes/birthday-blueberry-rectangular.webp" alt="Rectangular white cake with scattered flowers and blueberries" width="800" height="600" loading="lazy">
@@ -87,7 +90,7 @@
             <h2>Rectangular blueberry floral birthday cake</h2>
             <p>Rectangular cake with a white outer layer and scattered flowers with blueberries.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -98,7 +101,7 @@
             <h2>Draped white floral birthday cake</h2>
             <p>Square-ish cake with a white sheet-like drape and yellow-to-scarlet flowers.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -109,7 +112,7 @@
             <h2>Three-tier white birthday cake with sculpted wrap</h2>
             <p>Round 3-tier white cake with yellow-to-red flowers, small scattered leaves and a white, see-through sculpted wrap-around.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -120,7 +123,7 @@
             <h2>Round white wedding cake with greenery and citrus</h2>
             <p>Round cake with a white, textured outer layer, covered in green leaves, calamansi, lime and figs.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -131,7 +134,7 @@
             <h2>Two-tier white wedding cake with sheer fabric look</h2>
             <p>Round 2-tier white cake with white flowers over a sheer, fabric-like dressing made with crepe paper.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -142,7 +145,7 @@
             <h2>Three-tier cream wedding cake with tulips and mini cats</h2>
             <p>Round 3-tier creme-white cake with white tulips, miniature cats and scattered fold-like details.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -153,7 +156,7 @@
             <h2>Christening cake with peonies and cross</h2>
             <p>Round creme-white cake with a fluted lower tier, peony flowers, and a white cross in the middle of a white floral top.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -164,7 +167,7 @@
             <h2>Christening cake with wavy fluted tier and cross</h2>
             <p>Round creme-white cake with a wavy fluted upper tier, a flower arrangement and a cross at the center.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -175,7 +178,7 @@
             <h2>Moana-themed custom cake</h2>
             <p>Round-ish cake, sky blue on top and black-to-sky-blue below, with Pua and Moana in front of crashing waves.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -186,7 +189,7 @@
             <h2>Mech-themed custom cake</h2>
             <p>Square, blocky cake in cyan with a white finish and a white-and-blue mech in front of a cluster of blocks.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -197,7 +200,7 @@
             <h2>Star Wars-themed three-tier custom cake</h2>
             <p>Round 3-tier cake in sky blue to aquamarine, with Tatooine's twin suns, the Millennium Falcon over TIE fighters, young Luke and a tiny desert homestead.</p>
             <p class="price">Price on inquiry</p>
-            <a class="btn btn-secondary" href="builder.html">Customize in builder</a>
+            <a class="btn btn-secondary" hidden href="builder.html">Customize in builder</a>
             <button class="btn btn-primary add-to-cart" type="button">Add to cart</button>
           </div>
         </article>
@@ -207,6 +210,7 @@
     </section>
   </main>
 
+  <!-- studio links and contact details -->
   <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">
@@ -238,8 +242,7 @@
 
   <button class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>
 
-  <script src="js/cart-store.js" defer></script>
-  <script src="js/nav.js" defer></script>
-  <script src="js/filter.js" defer></script>
+  <script type="module" src="js/shared/nav.js"></script>
+  <script type="module" src="js/pages/gallery.js"></script>
 </body>
 </html>

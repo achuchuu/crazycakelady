@@ -1,3 +1,4 @@
+<!-- lets visitors try filling a sample pastry box -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,11 +13,12 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/freebies.css">
+  <link rel="stylesheet" href="css/pages/freebies.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- site navigation -->
   <header class="site-header">
     <div class="site-header__inner">
       <a class="logo" href="index.html">
@@ -38,7 +40,6 @@
         </ul>
       </nav>
 
-      <!-- Cart stays visible on every screen size; cart-store.js fills in .cart-count -->
       <a class="nav-cart" href="cart.html">
         <svg class="nav-cart__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
           <path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -56,7 +57,7 @@
   </header>
 
   <main id="main">
-    <!-- Notice: the freebie rules are placeholders until the owner confirms them -->
+
     <div class="notice-banner" role="note">
       <p><strong>Demonstration only:</strong> this is not an active promotion. Freebie rules will be confirmed by Crazy Cake Lady.</p>
     </div>
@@ -65,10 +66,9 @@
       <h1>Pick Your Freebies</h1>
       <p>Choose up to 3 treats from the pastry case and drop them into your freebie box. Select a pastry again to take it out.</p>
 
-      <!-- The scene: display case on top, then the box and the register (stacked on phones) -->
       <div class="freebies-scene">
 
-        <!-- Display case. -->
+        <!-- pastry case -->
         <section class="case-area" aria-labelledby="case-heading">
           <h2 id="case-heading">Pastry case</h2>
           <ul class="pastry-case">
@@ -110,14 +110,14 @@
           </ul>
         </section>
 
-        <!-- Freebie box: freebies.js fills the list with the picked items (each with a Remove button) -->
+        <!-- selected treats -->
         <section class="freebie-box" aria-label="Your freebie box">
           <h2>Your freebie box</h2>
           <p class="box-empty" id="box-empty">Your box is empty. Pick a pastry from the case.</p>
           <ul class="box-items" id="box-items"></ul>
         </section>
 
-        <!-- Register: the total is always free; the count is announced to screen readers -->
+        <!-- practice register -->
         <section class="register" aria-label="Register">
           <p class="register-total">₱0.00 FREE</p>
           <p class="register-count" id="register-count" aria-live="polite">0 of 3 picked</p>
@@ -128,8 +128,6 @@
       </div>
     </section>
 
-    <!-- Claim confirmation. dialog.showModal() opens it; the Keep browsing button closes it
-         with no JavaScript (form method="dialog"). Go to cart is a link, not a button. -->
     <dialog class="claim-dialog" aria-labelledby="claim-title">
       <h2 id="claim-title">Added to your cart</h2>
       <p>These demo freebies are now in your cart:</p>
@@ -144,6 +142,7 @@
     </dialog>
   </main>
 
+  <!-- studio links and contact details -->
   <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">
@@ -175,8 +174,7 @@
 
   <button class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>
 
-  <script src="js/cart-store.js" defer></script>
-  <script src="js/nav.js" defer></script>
-  <script src="js/freebies.js" defer></script>
+  <script type="module" src="js/shared/nav.js"></script>
+  <script type="module" src="js/pages/freebies.js"></script>
 </body>
 </html>

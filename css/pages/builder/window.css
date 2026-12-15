@@ -1,0 +1,314 @@
+/* fits the cake and step panels around the navigation and price bar */
+.builder-page { --studio-paper: var(--color-cream); --studio-gutter: clamp(18px, 2vw, 30px); }
+.cake-studio .cake-builder__controls {
+  position:relative; min-width:0; background:var(--studio-paper); border:0;
+  align-self:stretch; height:auto;
+  outline:2px dotted var(--color-accent); outline-offset:-8px; box-shadow:var(--shadow);
+  padding:12px; border-radius:0 0 var(--radius) var(--radius); font-size:15px;
+}
+.cake-studio .cake-builder__controls::before {
+  content:""; position:absolute; inset:-10px 0 auto; height:10px;
+  --bump:var(--studio-paper) 9.5px, transparent 10px;
+  background:var(--lace-top);
+}
+@media(min-width:960px) {
+  .cake-studio .cake-builder__workspace { grid-template-columns:minmax(0,1fr) clamp(465px,38vw,580px); }
+  .cake-studio .cake-builder__controls {
+    margin:32px clamp(18px,2.5vw,40px) 18px 0;
+  }
+}
+.cake-studio .cake-builder__steps { background:transparent; padding:5px; border:0; min-width:0; }
+.cake-studio .cake-builder__steps ol { display:flex; gap:5px; padding:4px 2px; }
+.cake-studio .cake-builder__steps li { flex:1 0 auto; }
+.cake-studio .cake-builder__steps button {
+  width:100%; min-height:44px; border:1px solid var(--studio-control); border-radius:40px;
+  background:var(--color-cream); color:var(--color-text); font:600 14px/1.2 var(--font-body); padding-inline:10px;
+}
+.cake-studio .cake-builder__steps button[aria-current=step],
+.cake-studio #cake-subtabs button[aria-selected=true], .cake-studio #cake-decoration-categories button[aria-pressed=true] {
+  border-radius:40px; border:1px solid var(--color-accent-strong); color:white; background:var(--color-accent-strong);
+}
+.cake-studio .studio-orientation { min-height:36px; padding:4px 5px 0; }
+.cake-studio #cake-step-progress {
+  font:600 12px/1.35 var(--font-body); color:white; letter-spacing:.1em;
+  margin:0; padding:6px 19px; white-space:nowrap;
+}
+.cake-studio #cake-subtabs button { font-size:13px; width:auto; }
+.cake-studio .cake-builder__step-title { font-size:clamp(32px,2.8vw,44px); line-height:1.06; margin-bottom:18px; }
+.cake-studio :is(h1,h3) em { color:var(--color-accent-strong); font-style:italic; }
+.cake-studio .cake-studio__options { padding:8px 20px 20px; min-width:0; }
+.cake-studio .cake-studio__options :is(label,h4,.cake-studio__section-title,.cake-builder__label-row label) {
+  font:600 15px/1.35 var(--font-body);
+}
+.cake-studio .cake-builder__controls :is(button.btn, .cake-builder__text-button, #cake-step-back, #cake-add-cart, #cake-step-next, #cake-decoration-categories button) {
+  border-radius:40px; min-height:44px; min-width:44px;
+}
+.cake-studio .cake-builder__controls :is(.btn-secondary, #cake-step-back, .cake-builder__text-button) {
+  border:1px solid currentColor; padding-inline:14px; text-decoration:none; color:var(--color-accent-strong);
+}
+.cake-studio .cake-builder__controls button:disabled { opacity:.5; }
+.cake-studio :is(.design-choices:not(.design-swatches, :where(#cake-decoration-size)),#cake-finish-choices) button[role=radio],
+.cake-studio #cake-decoration-palette .flower-tile > button {
+  border-radius:var(--radius); background:var(--color-white); border-color:var(--studio-rule);
+}
+.cake-studio :is(.design-choices:not(.design-swatches, :where(#cake-decoration-size)),#cake-finish-choices) button[aria-checked=true],
+.cake-studio #cake-decoration-palette .flower-tile > button:not([data-placed="0"]) {
+  background:color-mix(in srgb,var(--color-blush) 48%,white);
+  border-color:var(--color-accent-strong); box-shadow:inset 0 0 0 1px var(--color-accent-strong),0 3px 8px #49280d12;
+  transform:translateY(-1px);
+}
+.cake-studio .design-choices:not(.design-swatches, :where(#cake-decoration-size)) button[aria-checked=true]::after,
+.cake-studio #cake-decoration-palette .flower-tile > button:not([data-placed="0"])::after {
+  content:"✓"; font:700 14px/21px var(--font-body); color:white; z-index:1; text-align:center;
+  position:absolute; right:8px; top:0; left:auto; width:20px; height:25px; border-radius:0;
+  background:var(--color-accent-strong); clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+}
+#cake-step-size .design-tiers button[aria-checked=true]::after { width:16px; height:20px; font-size:12px; line-height:16px; right:4px; }
+.cake-studio .design-tiers button[role=radio] { padding-top:15px; }
+.cake-studio .design-choices:not(.design-swatches, :where(#cake-decoration-size)) button[aria-checked=true] strong { font-weight:600; }
+.cake-studio .design-flavor, .cake-studio #cake-finish-choices .cake-studio__sample { border-radius:11px; }
+.cake-studio :is(button,input,a,select,textarea,summary):focus-visible {
+  outline:3px solid var(--color-accent-strong); outline-offset:2px;
+}
+.cake-studio .cake-builder__steps button[aria-current]:focus-visible, .cake-studio #cake-subtabs [aria-selected=true]:focus-visible {
+  outline:2px solid white; outline-offset:-5px;
+}
+@media(max-width:959px) {
+  .cake-studio .cake-builder__controls { padding:9px; }
+  .cake-studio .cake-builder__steps { padding:0 3px; }
+  .cake-studio .studio-orientation { padding:2px 1px; }
+  .cake-studio #cake-step-progress { padding:5px 13px; letter-spacing:.04em; }
+  .cake-studio .cake-studio__options { padding-inline:max(12px,calc((100% - 570px)/2)); }
+  .cake-studio .cake-builder__steps button { padding-inline:8px; }
+  .cake-studio .cake-builder__steps li { min-width:max-content; }
+  .cake-studio #cake-subtabs button { padding-inline:6px; }
+  .cake-studio .cake-builder__step-title { margin-bottom:12px; }
+}
+.cake-studio .cake-builder__step-title { display:block; }
+
+/* size choices */
+.cake-studio:is(.cake-studio--bounded,.cake-studio--compact) .cake-studio__options:has(> #cake-step-size:not([hidden])) {
+  container:size-panel / size;
+  padding-bottom:14px;
+}
+@container size-panel (max-height:580px) {
+  #cake-step-size .cake-builder__input, #cake-step-size #cake-tier-note { margin-bottom:12px; }
+  #cake-step-size > .cake-builder__input:last-child { margin-bottom:0; }
+  #cake-step-size .cake-builder__input > label { margin-bottom:6px; }
+  #cake-step-size .cake-builder__step-title { margin-bottom:12px; }
+  #cake-step-size .cake-studio__shapes button { min-height:92px; }
+  #cake-step-size :is(.cake-studio__shapes,.design-tiers) svg { height:36px; }
+  #cake-step-size .design-tiers button { gap:2px; padding-bottom:5px; }
+}
+@container size-panel (max-height:485px) {
+  #cake-step-size #cake-tier-note { margin-bottom:4px; }
+  #cake-step-size #cake-tier-note .hint { display:flex; align-items:center; gap:8px; }
+  #cake-step-size .cake-studio__shapes button {
+    display:grid; grid-template-columns:auto auto; gap:2px 6px; min-height:56px;
+    align-content:center; justify-items:center; padding:5px 18px 5px 4px;
+  }
+  #cake-step-size .cake-studio__shapes svg { grid-row:span 2; width:32px; height:32px; }
+  #cake-step-size .cake-studio__shapes strong:last-child { grid-row:span 2; }
+  #cake-step-size .design-tiers svg { height:28px; }
+  #cake-step-size .cake-builder__input { margin-bottom:8px; }
+  #cake-size-controls .cake-builder__input { margin-bottom:4px; }
+}
+@container size-panel (max-height:420px) and (min-width:330px) {
+  #cake-step-size .cake-builder__input:has(.cake-studio__shapes,.design-tiers) {
+    grid-template-columns:3.25rem minmax(0,1fr); gap:8px; align-items:center;
+  }
+  #cake-step-size .cake-builder__input:has(.cake-studio__shapes,.design-tiers) > label { margin-bottom:0; }
+  #cake-step-size .cake-studio__shapes svg { width:28px; }
+  #cake-step-size .design-tiers button { padding-block:13px 4px; gap:1px; }
+  #cake-step-size .design-tiers svg { height:25px; }
+  #cake-step-size .cake-builder__step-title { margin-bottom:10px; }
+}
+@container size-panel (max-height:344px) and (min-width:330px) {
+  #cake-step-size .cake-builder__input:has(#cake-weight-options-cards) {
+    grid-template-columns:3.75rem minmax(0,1fr); gap:8px; align-items:center;
+  }
+  #cake-step-size .cake-builder__input > label { margin-bottom:0; }
+  #cake-step-size #cake-weight-options-cards button { padding-inline:1px; }
+}
+
+/* cake board */
+.cake-studio #cake-preview-region { background:transparent; isolation:isolate; }
+.studio-wall { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1; }
+.studio-wall::before,.studio-light {
+  content:""; position:absolute; inset:-18px; background:var(--studio-dots),var(--color-cream);
+  transform:translate(var(--wall-x,0),var(--wall-y,0));
+}
+.studio-light {
+  background:radial-gradient(ellipse closest-side, #fffcf4 50%, #fff4e5e6 76%, transparent 135%);
+  transform:translate(var(--light-x,0),var(--light-y,0));
+}
+.cake-studio #cake-scene { background:transparent; filter:drop-shadow(0 12px 9px #542a121a); }
+.cake-studio #builder-heading { font-size:clamp(32px,3.5vw,56px); background:var(--color-cream); width:fit-content; }
+.cake-studio #builder-heading em { color:var(--color-accent-strong); }
+.cake-studio .cake-builder__preview-footer { border:0; padding:0; }
+.cake-studio .cake-builder__preview-toolbar {
+  justify-self:center; width:max-content; margin-inline:auto; justify-content:center; flex-wrap:nowrap; gap:4px;
+  border:1px solid var(--studio-rule); border-radius:42px; padding:5px;
+  background:var(--color-cream); box-shadow:var(--shadow);
+}
+.cake-studio .cake-builder__preview-toolbar :is(#cake-history-actions,#cake-camera-actions,.cake-builder__zoom-actions) {
+  display:flex; flex-wrap:nowrap; gap:4px; border:0; background:none;
+}
+.cake-studio .cake-builder__preview-toolbar :is(#cake-history-actions,#cake-camera-actions,#cake-preview-help) :is(button,summary):has(svg) {
+  border:1px solid var(--studio-rule); border-radius:50%; background:var(--color-white); color:var(--color-text);
+}
+@media(max-width:959px) {
+  .cake-studio .cake-builder__preview .cake-builder__intro { clip-path:inset(50%); height:1px; width:1px; overflow:hidden; }
+  /* the measured bar already includes space for the phone edge */
+  .cake-studio--compact .cake-builder__workspace {
+    padding-bottom:var(--design-footer-height,0px);
+    grid-template-rows:clamp(154px,28svh,310px) minmax(0,1fr);
+  }
+  .cake-studio #cake-preview-region { padding:0 0 5px; }
+  .cake-studio .cake-builder__preview-toolbar { padding:2px; gap:0; }
+  .cake-studio .cake-builder__preview-toolbar :is(#cake-history-actions,#cake-camera-actions,.cake-builder__zoom-actions) { gap:0; }
+  .cake-studio #cake-scene { filter:drop-shadow(0 4px 4px #542a121a); }
+}
+@media(max-width:959px) and (min-height:711px) and (max-height:949px) {
+  .cake-studio--compact .cake-builder__workspace:has(#cake-step-size:not([hidden])) {
+    grid-template-rows:22svh minmax(0,1fr);
+  }
+  .cake-studio--compact .cake-builder__workspace:has(#cake-step-size:not([hidden])) #cake-drag-tip {
+    padding-block:1px; bottom:54px;
+  }
+}
+
+/* price and navigation bar */
+@media(min-width:960px) {
+  .cake-studio--bounded .cake-builder__workspace { grid-template-rows:minmax(0,1fr) auto; }
+  .cake-studio--bounded .cake-builder__step-footer { grid-row:2; grid-column:1 / -1; }
+  .cake-studio--bounded .cake-builder__stage { padding-bottom:0; }
+}
+.cake-studio .cake-builder__workspace > .cake-builder__step-footer {
+  color:var(--color-cream); background:var(--color-text); border:0; flex-wrap:nowrap;
+  padding:10px max(var(--studio-gutter),env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(var(--studio-gutter),env(safe-area-inset-left));
+}
+.cake-studio .cake-builder__step-footer :is(#cake-price-heading,#cake-price) { color:inherit; }
+.cake-studio #cake-price-heading { font:600 12px/1.5 var(--font-body); letter-spacing:.15em; text-transform:uppercase; }
+.cake-studio .cake-studio__pricing { width:fit-content; flex:0 1 auto; }
+.cake-studio #cake-quote {
+  position:absolute; left:calc(100% + 18px); top:12px; padding:6px 18px;
+  color:var(--color-text); background:var(--color-cream); font:600 13px/1.25 var(--font-body);
+  letter-spacing:0; text-transform:none; white-space:nowrap;
+}
+.cake-studio .cake-builder__step-footer .cake-builder__step-actions :is(#cake-step-next,#cake-step-back,#cake-add-cart) {
+  border-radius:44px; padding:10px 24px; font:600 15px/1.25 var(--font-body); border:1px solid var(--color-cream);
+}
+.cake-studio .cake-builder__step-actions #cake-step-back { color:inherit; background:none; }
+.cake-studio .cake-builder__step-actions #cake-step-back:hover { color:var(--color-text); background:var(--color-cream); }
+.cake-studio .cake-builder__step-footer button:focus-visible { outline-color:var(--color-cream); }
+@media(max-width:599px) {
+  .cake-studio .cake-builder__step-footer .cake-builder__step-actions :is(#cake-step-next,#cake-step-back,#cake-add-cart) { padding-inline:10px; min-width:44px; font-size:13px; }
+  .cake-studio #cake-quote { position:static; display:block; padding:2px 10px; font-size:12px; }
+  .cake-studio #cake-quote[hidden] { display:none; }
+  .cake-studio #cake-price-change { left:48px; }
+}
+.cake-studio #cake-finish-choices button img.studio-photo { filter:none; mix-blend-mode:normal; }
+
+/* review receipt */
+.cake-studio #cake-step-review .receipt { margin:6px 1px 28px; padding:24px 16px 16px; }
+.cake-studio #cake-step-review #cake-design-review { margin:0; gap:0; padding:0 0 8px; }
+.cake-studio #cake-design-review > div {
+  grid-template-columns:minmax(106px,1fr) minmax(0,1.5fr); align-items:baseline;
+  min-height:50px; gap:6px; border:0; padding:12px 55px 8px 0;
+}
+.cake-studio #cake-design-review .receipt__name { color:var(--color-text); font:600 14px/1.5 var(--font-body); }
+.cake-studio #cake-design-review dd { margin:0; text-align:right; }
+.cake-studio #cake-step-review .cake-studio__edit { border-radius:28px; font-size:13px; text-decoration:none; }
+.cake-studio #cake-step-review .cake-studio__edit:is(:hover,:focus-visible) { background:var(--color-blush); }
+.cake-studio #cake-step-review .receipt__total { margin:12px 0 0; font:700 26px/1.15 var(--font-heading); }
+.cake-studio #cake-review-basis { margin:4px 0 0; }
+.cake-studio #cake-cart-help:empty { display:none; }
+.cake-studio .studio-estimate { margin:8px 0 12px; }
+.cake-studio .studio-estimate summary { min-height:44px; padding-block:10px; cursor:pointer; font-weight:600; }
+.cake-studio #cake-step-review :is(#cake-tools button,.btn) { min-height:44px; border-radius:44px; }
+@media(max-width:480px) {
+  .cake-studio #cake-design-review > div { grid-template-columns:minmax(0,1fr); gap:0; }
+  .cake-studio #cake-design-review dd { text-align:left; }
+}
+
+/* leave clearance for the moving awning */
+.builder-page main { overflow-x:clip; }
+/* keep a closing menu away from the controls */
+@media (max-width:1199px) {
+  .builder-page .site-nav:not(.is-open) { pointer-events:none; }
+}
+.builder-page .awning { overflow:hidden; transform-origin:50% 0; }
+.builder-page .awning.opening { background:transparent; }
+.studio-scallop { position:absolute; width:40px; height:100%; background:var(--color-accent-strong); }
+.studio-scallop:nth-child(even) { background:var(--color-blush); }
+.studio-star {
+  position:absolute; width:11px; height:14px; background:#da9756;
+  clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
+}
+.studio-star:nth-child(3n) { background:#d5797d; width:8px; height:10px; }
+.studio-toast {
+  position:fixed; right:16px; bottom:calc(96px + env(safe-area-inset-bottom)); padding:12px 18px;
+  color:var(--color-cream); background:var(--color-text); border-radius:40px; z-index:10; pointer-events:none;
+}
+.studio-sprinkles { position:fixed; bottom:78px; right:90px; z-index:9; pointer-events:none; }
+.studio-sprinkles i { position:absolute; width:5px; height:11px; border-radius:3px; background:#ba4921; }
+.studio-sprinkles i:nth-child(3n) { background:#83afbc; }
+.studio-sprinkles i:nth-child(3n+1) { background:#ea9ca5; }
+.cake-studio .cake-builder__steps { position:relative; }
+.studio-marker { display:none; }
+.has-motion .studio-marker {
+  display:block; position:absolute; left:0; top:48px; height:2px; width:24px;
+  border-radius:4px; background:var(--color-blush); pointer-events:none; transition:transform .26s ease-out;
+}
+.has-motion .cake-builder__preview-toolbar :is(button,summary):has(svg) { transition:transform .16s; }
+@media(hover:hover) {
+  .has-motion .cake-builder__preview-toolbar :is(button:enabled,summary):has(svg):hover { transform:translateY(-3px); }
+}
+.has-motion :is(.design-choices,.flower-tile) button:is([aria-checked=true],[data-placed]:not([data-placed="0"]))::after {
+  animation:studio-stamp .26s ease-out;
+}
+@keyframes studio-stamp { from { opacity:0; transform:scale(1.45); } }
+.has-motion .design-swatches button[aria-checked=true]::before {
+  content:""; position:absolute; inset:3px; border:2px solid var(--color-accent-strong);
+  border-radius:50%; animation:studio-ripple .36s ease-out both; pointer-events:none;
+}
+@keyframes studio-ripple { from { transform:scale(.65); } to { opacity:0; transform:scale(1.4); } }
+
+.studio-welcome:not([hidden]) {
+  display:grid; place-items:center; position:absolute; inset:0; z-index:4;
+  background:radial-gradient(ellipse closest-side,var(--color-cream) 50%,transparent 130%);
+}
+#cake-start {
+  display:flex; gap:16px; align-items:center; padding:30px 34px;
+  color:var(--color-text); font:700 clamp(24px,2.2vw,34px)/1.1 var(--font-heading);
+  background:var(--color-white); border-radius:var(--radius); cursor:pointer;
+  border:2px dotted var(--color-accent-strong); box-shadow:var(--shadow);
+}
+#cake-start svg, #cake-start span:last-child { color:var(--color-accent-strong); }
+#cake-start:hover { background:var(--color-cream); }
+@media(max-width:959px) { #cake-start { padding:16px 20px; gap:10px; } }
+@media(max-width:959px) and (max-height:710px) {
+
+  .cake-studio--compact .cake-builder__workspace { grid-template-rows:195px minmax(0,1fr); }
+  .cake-studio--compact .cake-builder__workspace > .cake-builder__step-footer {
+    padding-block:4px calc(4px + env(safe-area-inset-bottom));
+  }
+  .cake-studio--compact .cake-builder__step-footer .cake-studio__pricing {
+    display:flex; flex-direction:column; gap:0; line-height:1;
+  }
+  .cake-studio--compact #cake-price { line-height:1.1; margin:0; }
+}
+@media(max-width:350px) and (max-height:710px) {
+  .cake-studio--compact .cake-builder__workspace { grid-template-rows:25svh minmax(0,1fr); }
+}
+.cake-studio .cake-builder__preview-footer { scroll-margin:0; }
+.cake-studio #cake-tray button { scroll-margin:0; }
+@media(max-width:959px) {
+  .cake-studio .cake-builder__preview-footer .cake-builder__view-panel,
+  .cake-studio .cake-interface__preview-help > div { position:absolute; right:50%; transform:translateX(50%); }
+  .cake-studio .cake-builder__preview-footer :is(#cake-camera-actions,#cake-view-controls,#cake-preview-help) { position:static; }
+}
+@media(max-width:959px) {
+  .cake-studio--compact .cake-builder__view-panel { max-height:min(340px,40svh); }
+}

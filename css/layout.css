@@ -1,19 +1,13 @@
-/* =========================================================
-   layout.css - header, nav, footer, container, grid
-   Owner: Shanti. Mobile-first: base styles are for phones,
-   then 768px (tablet) and 1200px (desktop) add more room.
-   ========================================================= */
-
-/* ---------- Container ---------- */
+/* positions the site navigation, main sections and footer */
+/* page width */
 .container {
   max-width: var(--container);
   margin-inline: auto;
   padding-inline: var(--space-3);
 }
 
-/* ---------- Header ---------- */
-/* Sticky bar. Same height before and after scrolling, so nothing jumps:
-   nav.js only adds .is-scrolled, which changes the shadow and background. */
+/* site header */
+
 .site-header {
   position: sticky;
   top: 0;
@@ -27,16 +21,15 @@
   box-shadow: var(--shadow);
 }
 
-/* Frosted glass after scrolling, only where the browser supports it */
+/* keep a solid header when blur is unavailable */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .site-header.is-scrolled {
-    background: rgba(255, 248, 240, 0.94);   /* --color-cream at 94%: the muted tagline keeps 4.7:1 even over the chocolate footer */
+    background: rgba(255, 248, 240, 0.94);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
 }
 
-/* Logo | (menu) | cart | hamburger, lined up with the page content */
 .site-header__inner {
   position: relative;
   display: flex;
@@ -48,12 +41,12 @@
   padding: var(--space-2) var(--space-3);
 }
 
-/* ---------- Logo ---------- */
+/* studio logo */
 .logo {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  margin-right: auto;               /* pushes everything else to the right */
+  margin-right: auto;
   color: var(--color-text);
   text-decoration: none;
 }
@@ -80,7 +73,6 @@
   letter-spacing: 0.01em;
 }
 
-/* Small caps line under the name, like a boutique shop sign */
 .logo__tag {
   margin-top: 3px;
   color: var(--color-muted);
@@ -90,7 +82,7 @@
   text-transform: uppercase;
 }
 
-/* ---------- Cart (always visible) ---------- */
+/* cart badge */
 .nav-cart {
   position: relative;
   display: inline-flex;
@@ -112,12 +104,10 @@
   color: var(--color-accent-strong);
 }
 
-/* The word "Cart" only from 480px up; phones show the bag and the number */
 .nav-cart__label {
   display: none;
 }
 
-/* Number badge on the bag. nav.js sets data-empty="true" when it is 0. */
 .nav-cart__count {
   position: absolute;
   top: 2px;
@@ -140,7 +130,6 @@
   box-shadow: inset 0 0 0 1px var(--color-muted);
 }
 
-/* Short pop when the number changes (nav.js adds .is-bumped) */
 .nav-cart.is-bumped .nav-cart__count {
   animation: cart-bump 0.4s ease;
 }
@@ -149,8 +138,8 @@
   50% { transform: scale(1.35); }
 }
 
-/* ---------- Hamburger ---------- */
-/* Three bars: the span plus its ::before and ::after. They turn into an X when open. */
+/* menu button */
+
 .nav-toggle {
   display: grid;
   place-items: center;
@@ -198,8 +187,8 @@
 .nav-toggle[aria-expanded="true"] .nav-toggle__bars::before { transform: rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle__bars::after  { transform: rotate(-45deg); }
 
-/* ---------- Navigation (mobile): a panel that drops down over the page ---------- */
-/* visibility: hidden also takes the closed links out of the Tab order. */
+/* phone menu */
+
 .site-nav {
   position: absolute;
   top: 100%;
@@ -236,7 +225,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 48px;                /* big, easy tap targets */
+  min-height: 48px;
   padding: 0 var(--space-2);
   border-bottom: 1px solid var(--color-blush);
   color: var(--color-text);
@@ -249,13 +238,10 @@
   color: var(--color-accent-strong);
 }
 
-/* Current page: nav.js sets aria-current="page" */
 .site-nav a[aria-current="page"] {
   color: var(--color-accent-strong);
-  font-weight: 600;
 }
 
-/* "Design a Cake": the main call to action, a pill button */
 .site-nav__cta-item {
   margin-top: var(--space-3);
 }
@@ -275,16 +261,15 @@
   color: var(--color-white);
   filter: brightness(0.92);
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(162, 79, 20, 0.28);   /* --color-accent-strong, soft */
+  box-shadow: 0 6px 14px rgba(162, 79, 20, 0.28);
 }
 
-/* On the builder page itself, a cream ring marks it as the current page */
 .site-nav .nav-cta[aria-current="page"] {
   color: var(--color-white);
   box-shadow: inset 0 0 0 2px var(--color-cream);
 }
 
-/* ---------- 480px and up: room for the word "Cart" ---------- */
+/* cart label on wider screens */
 @media (min-width: 480px) {
   .nav-cart__label {
     display: inline;
@@ -294,15 +279,14 @@
     padding: 0 var(--space-3) 0 var(--space-2);
   }
 
-  /* The badge sits after the word instead of on the bag */
   .nav-cart__count {
     position: static;
     margin-left: 2px;
   }
 }
 
-/* ---------- Navigation (desktop) ---------- */
-/* 6 links + the CTA + the cart need the room, so the panel stays until 1200px. */
+/* desktop menu */
+
 @media (min-width: 1200px) {
   .site-header__inner {
     gap: var(--space-3);
@@ -313,7 +297,6 @@
     display: none;
   }
 
-  /* The panel becomes a plain row inside the bar */
   .site-nav {
     position: static;
     max-height: none;
@@ -340,7 +323,6 @@
     border-bottom: none;
   }
 
-  /* Underline that grows from the center on hover, and stays on the current page */
   .site-nav a:not(.nav-cta)::after {
     content: "";
     position: absolute;
@@ -364,12 +346,11 @@
   }
 }
 
-/* ---------- Main sections ---------- */
+/* page sections */
 .section {
   padding-block: var(--space-6);
 }
 
-/* 1 column on phones, 2 on tablets, 3 on desktop. */
 .grid {
   display: grid;
   gap: var(--space-4);
@@ -388,24 +369,22 @@
   }
 }
 
-/* ---------- Footer ---------- */
-/* Footer always at the bottom: the page is at least one screen tall,
-   and main grows to fill any empty space on short pages (like an empty cart) */
+/* footer */
+
 body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  min-height: 100dvh;               /* phones: ignores the browser's address bar */
+  min-height: 100dvh;
 }
 
 main {
   flex: 1 0 auto;
 }
 
-/* Chocolate footer with a scalloped top edge, like icing piped along a cake */
 .site-footer {
   position: relative;
-  margin-top: 12px;                 /* room for the scallops */
+  margin-top: 12px;
   padding: var(--space-6) var(--space-3) var(--space-4);
   background: var(--color-text);
   color: var(--color-cream);
@@ -419,7 +398,6 @@ main {
   background: radial-gradient(circle at 50% 100%, var(--color-text) 11.5px, transparent 12px) 0 0 / 24px 12px repeat-x;
 }
 
-/* Phones: brand on top, the two link lists side by side below it */
 .site-footer__inner {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -434,7 +412,7 @@ main {
 
 .site-footer p {
   margin: 0 0 var(--space-2);
-  color: rgba(255, 248, 240, 0.8);  /* cream, still over 9:1 on chocolate */
+  color: rgba(255, 248, 240, 0.8);
 }
 
 .site-footer .site-footer__name {
@@ -458,7 +436,7 @@ main {
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--color-accent);       /* 5.1:1 on chocolate */
+  color: var(--color-accent);
 }
 
 .site-footer ul {
@@ -471,7 +449,6 @@ main {
   margin-top: var(--space-2);
 }
 
-/* List links need no underline until hover; they are clearly links by place */
 .site-footer a {
   color: var(--color-cream);
   text-decoration: none;
@@ -483,7 +460,6 @@ main {
   text-decoration: underline;
 }
 
-/* The site's orange focus ring is too dark on chocolate */
 .site-footer :focus-visible {
   outline-color: var(--color-cream);
 }
@@ -507,8 +483,8 @@ main {
   }
 }
 
-/* ---------- Back to top ---------- */
-/* nav.js toggles the hidden attribute after scrolling. Round, 48px (over the 44px tap minimum). */
+/* back to top */
+
 .back-to-top {
   position: fixed;
   right: var(--space-3);
@@ -525,26 +501,19 @@ main {
   cursor: pointer;
 }
 
-/* Our button styles must not override the hidden attribute. */
 .back-to-top[hidden] {
   display: none;
 }
 
-/* =========================================================
-   Shared decorations (our own shapes, drawn in CSS/SVG)
-   ========================================================= */
+/* wavy edges */
 
-/* ---------- Wavy section edge ---------- */
-/* Add .wave-top to a section with a background color, e.g.
-   <section class="section section-blush wave-top">. A wave in the same
-   color sits on top of it, so the edge looks like soft frosting. */
 .section-blush {
   background: var(--color-blush);
 }
 
 .wave-top {
   position: relative;
-  margin-top: 40px; /* room for the wave */
+  margin-top: 40px;
 }
 
 .wave-top::before {
@@ -552,28 +521,17 @@ main {
   position: absolute;
   left: 0;
   right: 0;
-  top: -39px; /* 1px overlap hides a hairline gap */
+  top: -39px;
   height: 40px;
-  background: inherit; /* same color as the section */
+  background: inherit;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C150 2 250 2 400 22S650 42 800 22S1050 2 1200 22V40Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C150 2 250 2 400 22S650 42 800 22S1050 2 1200 22V40Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
-/* ---------- Sparkle ---------- */
-/* A small 4-point star. Decoration only, so use it as
-   <span class="sparkle" aria-hidden="true"></span> and place it with your own CSS. */
-.sparkle {
-  display: inline-block;
-  width: 20px;
-  aspect-ratio: 1;
-  background: var(--color-accent);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-}
+/* sparkle */
 
-/* ---------- Stamp-edge photo frame ---------- */
-/* Wrap a photo: <div class="stamp-frame"><img ...></div>.
-   Two mask layers: a solid middle (content-box) plus a grid of
-   circles that cuts half-circles out of the outer edge. */
+/* photo frame */
+
 .stamp-frame {
   padding: 10px;
   background: var(--color-white);
@@ -585,18 +543,37 @@ main {
     radial-gradient(circle, transparent 5px, black 5.5px) -8px -8px / 16px 16px round;
 }
 
-/* ---------- Round step number ---------- */
-/* For numbered steps like "How to order": <span class="step-badge">1</span> */
-.step-badge {
-  display: inline-grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  font-family: var(--font-heading);
-  font-size: 1.75rem;
-  font-weight: 700;
-  font-variant-numeric: lining-nums; /* Cormorant's default "1" looks like a small "ı" */
+/* step numbers */
+
+:root {
+  --studio-dots: radial-gradient(var(--color-blush) 3px, transparent 3.5px) 0 0 / 28px 28px;
+  --awning-height: 56px;
+}
+.awning, .site-header + main:not(:has(.awning))::before {
+  content: "";
+  display: block;
+  height: var(--awning-height);
+  position: relative;
+  background: repeating-linear-gradient(90deg, var(--color-accent-strong) 0 40px, var(--color-blush) 40px 80px);
+  --valance: linear-gradient(black 0 0) top / 100% calc(100% - 20px) no-repeat,
+    radial-gradient(circle at 20px 0, black 19.5px, transparent 20px) bottom left / 40px 20px repeat-x;
+  -webkit-mask: var(--valance);
+  mask: var(--valance);
+}
+
+.label {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  padding: 6px 24px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--color-white);
   background: var(--color-accent-strong);
-  border-radius: 50%;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
+}
+
+.cakes-menu::before, .cake-builder__controls::before {
+  --lace-top: radial-gradient(circle at 50% 100%, var(--bump)) top / 20px 10px round no-repeat;
 }
