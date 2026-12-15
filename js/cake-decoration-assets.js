@@ -270,7 +270,7 @@
   function load(variant) {
     if (!cpu.has(variant.mesh)) {
       const pending = Promise.resolve().then(async () => {
-        const response = await global.fetch(variant.growth ? variant.glb : variant.mesh);
+        const response = await global.fetch(variant.mesh);
         if (!response.ok)
           throw Error('Decoration files could not load.');
         if (variant.growth) return foliageMesh(await response.arrayBuffer(), variant);

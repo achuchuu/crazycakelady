@@ -22,15 +22,6 @@
 .cake-builder__preview, .cake-builder__controls { min-width: 0; }
 
 /* Preview heading and active form heading share a baseline. */
-.cake-builder__preview-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--space-3);
-  min-height: 44px;
-}
-.cake-builder__preview-heading h2 { margin: 0; font-size: 1.375rem; }
 .cake-builder__camera-actions { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .cake-builder__view-controls summary {
   display: flex;
@@ -126,32 +117,25 @@
 .cake-builder__steps button[aria-current="step"] { border-bottom-color: var(--color-accent-strong); color: var(--color-accent-strong); font-weight: 600; }
 .cake-builder__steps button:hover { color: var(--color-text); }
 .cake-builder__step-title { display: flex; align-items: center; flex-wrap: wrap; min-height: 44px; margin: 0 0 var(--space-3); font-size: 1.375rem; scroll-margin-top: 5rem; }
-.cake-builder__optional { display: inline-block; margin-left: var(--space-2); color: var(--color-muted); font-family: var(--font-body); font-size: .75rem; font-weight: 400; vertical-align: middle; }
 
 /* Native select menus keep platform keyboard/touch behavior and menu styling. */
 .cake-builder .hint { margin: 0; color: var(--color-muted); font-size: .8125rem; line-height: 1.5; }
-.cake-builder__selected-color { display: flex; align-items: center; gap: var(--space-2); }
-.cake-builder__selected-color > span { width: 18px; height: 18px; flex-shrink: 0; border: 1px solid var(--color-muted); border-radius: 50%; }
 .cake-builder #cake-filling-description:empty, .cake-builder #cake-filling-help:empty { display: none; }
 
 /* Text fields, counts and secondary actions follow the same label/spacing rhythm. */
 .cake-builder__input { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); }
-.cake-builder__field-pair { display: grid; gap: 0 var(--space-3); }
 .cake-builder__field-help { margin-bottom: var(--space-3); }
 .cake-builder__field-help > summary { min-height: 44px; padding-block: var(--space-2); color: var(--color-muted); font-size: .8125rem; cursor: pointer; }
 .cake-builder__field-help > div { display: grid; gap: var(--space-2); padding: var(--space-2) 0; }
 .cake-builder__input label { font-size: .875rem; font-weight: 600; }
 .cake-builder__label-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
 .cake-builder__label-row > .hint { flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.cake-builder__input label .cake-builder__optional { margin-left: var(--space-1); }
 .cake-builder__input input, .cake-builder__input select, .cake-builder__input textarea {
   width: 100%; min-width: 0; min-height: 44px; padding: var(--space-2) 12px;
   border: 1px solid var(--color-muted); border-radius: var(--radius-sm);
   color: var(--color-text); background: var(--color-cream); font: inherit; font-size: 1rem;
 }
 .cake-builder__input textarea { resize: vertical; }
-.cake-builder__subheading { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-body); font-size: .875rem; font-weight: 600; }
-.cake-builder__subheading span { margin-left: var(--space-2); color: var(--color-muted); font-size: .75rem; font-weight: 400; }
 .cake-builder__button-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0; }
 .cake-builder__button-list button, .cake-builder__move-buttons button, .cake-builder__step-actions button {
   min-height: 44px; padding: var(--space-2) 12px;
@@ -168,9 +152,6 @@
 .cake-builder__move-buttons #cake-decoration-left { grid-column: 1; grid-row: 2; }
 .cake-builder__move-buttons #cake-decoration-right { grid-column: 3; grid-row: 2; }
 .cake-builder__move-buttons #cake-decoration-down { grid-column: 2; grid-row: 3; }
-.cake-builder__slice { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0 0; }
-.cake-builder__slice canvas { width: 120px; max-width: 40%; height: auto; }
-.cake-builder__slice figcaption { flex: 1; }
 
 /* A scan-friendly review replaces the dense sentence of internal identifiers. */
 .cake-builder__review { margin: 0 0 var(--space-4); }
@@ -203,10 +184,6 @@
 .cake-builder #cake-decoration-palette > button { min-width: 0; padding: 12px 0; border: 0; border-bottom: 1px solid var(--color-blush); border-radius: 0; text-align: left; overflow-wrap: anywhere; }
 .cake-builder #cake-decoration-palette > button:hover { color: var(--color-accent-strong); }
 .cake-builder #cake-decoration-list { gap: var(--space-2); }
-
-@media (min-width: 480px) {
-  .cake-builder__field-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (min-width: 640px) {
   .cake-builder__steps ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
@@ -217,17 +194,13 @@
 .cake-builder__swatch span { width: 26px; height: 26px; border: 1px solid var(--color-muted); border-radius: 50%; }
 .cake-builder__swatch[aria-pressed="true"] { border-color: var(--color-accent-strong); }
 .cake-builder #tools-status:not(:empty) { margin-bottom: var(--space-3); }
-.cake-builder__saved-designs, .cake-builder__estimate { margin-block: var(--space-4); }
-.cake-builder__saved-designs > summary, .cake-builder__estimate > summary { min-height: 44px; padding-block: var(--space-2); cursor: pointer; }
+.cake-builder__saved-designs { margin-block: var(--space-4); }
+.cake-builder__saved-designs > summary { min-height: 44px; padding-block: var(--space-2); cursor: pointer; }
 .cake-builder__saved-list { margin: var(--space-3) 0; padding: 0; list-style: none; }
 .cake-builder__saved-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-block: var(--space-2); border-bottom: 1px solid var(--color-blush); }
 .cake-builder__saved-list li > span { flex: 1 1 140px; overflow-wrap: anywhere; }
 .cake-builder__saved-list time { display: block; color: var(--color-muted); font-size: .8125rem; }
 .cake-builder__saved-list button { min-height: 44px; padding: var(--space-2); border: 0; color: var(--color-accent-strong); background: transparent; font: inherit; cursor: pointer; }
-.cake-builder__estimate dl { margin: var(--space-2) 0; }
-.cake-builder__estimate dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); padding-block: var(--space-2); font-size: .8125rem; }
-.cake-builder__estimate dt { overflow-wrap: anywhere; }
-.cake-builder__estimate dd { margin: 0; text-align: right; }
 
 /* Keep the model reachable on phones, with enough space left for the form.
    Short windows (including the onscreen keyboard) use the normal document flow. */
@@ -235,7 +208,6 @@
   .cake-builder__workspace { display: block; }
   .cake-builder__preview { position: sticky; top: var(--builder-header-height); z-index: 5; padding-bottom: var(--space-2); background: var(--color-cream); }
   .cake-builder__viewport { height: clamp(180px, 29svh, 240px); }
-  .cake-builder__preview-heading h2 { font-size: 1.125rem; }
   .cake-builder__preview-footer { padding-top: var(--space-2); }
   .cake-builder__description { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .75rem; }
   .cake-builder__drag-tip { display: none; }
@@ -267,9 +239,6 @@
 .cake-builder.is-short-view .cake-builder__step-title, .cake-builder.is-navigation-open .cake-builder__step-title { scroll-margin-top: calc(var(--builder-header-height) + var(--space-3)); }
 .cake-builder:is(.is-short-view, .is-navigation-open) .cake-builder__controls :is(input, select, textarea, button, summary, a) { scroll-margin-top: calc(var(--builder-header-height) + var(--space-3)); }
 
-.cake-builder #cake-collection-colors button { display: flex; align-items: center; gap: var(--space-2); }
-.cake-builder #cake-collection-colors img { width: 36px; height: 45px; object-fit: contain; }
-
 /* Visual choices remain ordinary keyboard-operable buttons; native state menus
    stay available when this enhancement cannot mount. */
 .cake-builder__choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2); }
@@ -278,13 +247,8 @@
 .cake-builder__choice strong { font-size: .875rem; overflow-wrap: anywhere; }
 .cake-builder__choice > span { font-size: .75rem; color: var(--color-muted); }
 .cake-builder__choice[aria-pressed="true"] { border: 2px solid var(--color-accent-strong); padding: 7px; background: var(--color-white); }
-.cake-builder__fixed-spec { margin: 0; font-weight: 600; }
-.cake-builder__slice { display: block; margin-top: var(--space-3); }
-.cake-builder__slice canvas { width: 100%; max-width: 100%; height: auto; }
 .cake-builder__swatch { width: 64px; height: auto; min-height: 66px; gap: 4px; padding: 5px; border-radius: var(--radius-sm); font: inherit; color: var(--color-text); }
 .cake-builder__swatch .cake-builder__swatch-name { width: auto; height: auto; border: 0; border-radius: 0; font-size: .6875rem; line-height: 1.4; }
-.cake-builder__palette-inspiration { margin-block: var(--space-3); }
-.cake-builder__palette-inspiration summary { min-height: 44px; padding-block: var(--space-2); color: var(--color-accent-strong); font-size: .875rem; cursor: pointer; }
 .cake-builder #cake-tier-color-summary { padding-top: var(--space-2); }
 .cake-builder #cake-decoration-palette[data-visual="true"] { display: block; }
 .cake-builder__decoration-group { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2); margin-bottom: var(--space-3); }

@@ -15,11 +15,11 @@ const WEIGHTS = [
 
 // "extra" is added to the price when this filling is chosen
 const FILLINGS = [
-  { id: "chocolate", image: "assets/flavors/filling-chocolate.webp", name: "Chocolate", description: "TODO Kate", extra: 0 },
-  { id: "ube", image: "assets/flavors/filling-ube.webp", name: "Ube", description: "TODO Kate", extra: 100 },
-  { id: "vanilla", image: "assets/flavors/filling-vanilla.webp", name: "Vanilla", description: "TODO Kate", extra: 0 },
-  { id: "mocha", image: "assets/flavors/filling-mocha.webp", name: "Mocha", description: "TODO Kate", extra: 100 },
-  { id: "strawberry", image: "assets/flavors/filling-strawberry.webp", name: "Strawberry", description: "TODO Kate", extra: 100 }
+  { id: "chocolate", image: "assets/flavors/filling-chocolate.webp", name: "Chocolate", extra: 0 },
+  { id: "ube", image: "assets/flavors/filling-ube.webp", name: "Ube", extra: 100 },
+  { id: "vanilla", image: "assets/flavors/filling-vanilla.webp", name: "Vanilla", extra: 0 },
+  { id: "mocha", image: "assets/flavors/filling-mocha.webp", name: "Mocha", extra: 100 },
+  { id: "strawberry", image: "assets/flavors/filling-strawberry.webp", name: "Strawberry", extra: 100 }
 ];
 
 // Frosting colors (9 in total, including white and chocolate)

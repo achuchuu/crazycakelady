@@ -129,9 +129,6 @@ body:has(.cake-studio--compact) .site-footer { padding-bottom: calc(96px + env(s
 .cake-studio #cake-format-picker > summary::after { display: none; }
 .cake-studio #cake-size-caption { display: block; margin-bottom: var(--space-2); }
 .cake-studio #cake-size-caption small { font-size: 12px; }
-.cake-studio #cake-recipe-editor button, .cake-studio #cake-recipe-lines button { min-height: 44px; min-width: 44px; }
-.cake-studio #cake-recipe-editor small { font-size: 12px; }
-.cake-studio #cake-recipe-bar #cake-recipe-status { font-size: 14px; }
 .cake-studio #cake-formats button[role=radio] { font-size: 14px; }
 .cake-studio #cake-decoration-size button[aria-checked=true] { background: var(--color-accent-strong); color: white; }
 .cake-studio #cake-decoration-size button::after { display: none; }
@@ -222,8 +219,7 @@ body:has(.cake-studio--compact) .site-footer { padding-bottom: calc(96px + env(s
 .cake-studio #cake-drag-tip.is-visible { opacity: 1; }
 .cake-studio #cake-scene { touch-action: none; }
 
-.cake-studio .cake-builder__step-actions :is(#cake-step-next,#cake-add-cart,#cake-step-back),
-.cake-studio .cake-interface__feedback p:not(:empty), .cake-studio #cake-recipe-bar button { font-size: 14px; }
+.cake-studio .cake-builder__step-actions :is(#cake-step-next,#cake-add-cart,#cake-step-back),.cake-studio .cake-interface__feedback p:not(:empty) { font-size: 14px; }
 .cake-studio .cake-builder__step-actions #cake-step-next { min-width: 90px; }
 .cake-studio .cake-builder__steps ol { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
 .cake-studio .cake-builder__steps li { scroll-snap-align: center; }

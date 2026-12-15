@@ -67,8 +67,6 @@
     const standard = {
       ...metadata, id: 'standard',
       mesh: directory + 'models/' + id + '_web.json',
-      glb: directory + 'models/' + id + '_web.glb',
-      metadata: directory + id + '.json'
     };
     standard.behavior = behavior(id, 'flowers', standard);
     freezeTree(standard);
@@ -99,8 +97,8 @@
       const value = {
         ...item, name: variantLabel(item.id), outward: item.outward || [0, 1, 0],
         ...(greenery ? { included:true } : {}),
-        mesh: pack.directory + item.mesh, glb: pack.directory + item.glb,
-        metadata: pack.directory + item.metadata, thumbnail: pack.directory + item.thumbnail,
+        mesh: pack.directory + item.mesh,
+        thumbnail: pack.directory + item.thumbnail,
         priceSource: item.id === defaultVariant ? priceSources.get(pack.id) : undefined,
         placement: greenery ? { ...item.placement, suggestedTiltDegrees: 4 } : {
           surfaces: item.surfaces, suggestedScaleRange: item.scale,

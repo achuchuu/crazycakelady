@@ -561,13 +561,6 @@ main {
 /* ---------- Sparkle ---------- */
 /* A small 4-point star. Decoration only, so use it as
    <span class="sparkle" aria-hidden="true"></span> and place it with your own CSS. */
-.sparkle {
-  display: inline-block;
-  width: 20px;
-  aspect-ratio: 1;
-  background: var(--color-accent);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-}
 
 /* ---------- Stamp-edge photo frame ---------- */
 /* Wrap a photo: <div class="stamp-frame"><img ...></div>.
@@ -586,19 +579,6 @@ main {
 
 /* ---------- Round step number ---------- */
 /* For numbered steps like "How to order": <span class="step-badge">1</span> */
-.step-badge {
-  display: inline-grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  font-family: var(--font-heading);
-  font-size: 1.75rem;
-  font-weight: 700;
-  font-variant-numeric: lining-nums; /* Cormorant's default "1" looks like a small "ı" */
-  color: var(--color-white);
-  background: var(--color-accent-strong);
-  border-radius: 50%;
-}
 
 /* A shared frame. The home and about heroes already include an awning. */
 :root {

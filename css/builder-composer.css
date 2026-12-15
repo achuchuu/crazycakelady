@@ -95,7 +95,6 @@
 :is(#cake-decoration-size,#cake-piece-size) button:focus-visible {
   outline:3px solid #803d1a; outline-offset:2px;
 }
-#cake-recipe-editor .recipe-other { display:flex; grid-column:1/-1; align-items:center; justify-content:space-between; padding-top:6px; }
 .cake-studio #cake-decoration-palette > button .cake-interface__variants { font-size:.75rem; font-weight:600; color:#884321; }
 @media(max-width:480px) {
   #cake-size-picker { margin:4px 0 6px; }

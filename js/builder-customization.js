@@ -498,24 +498,6 @@
           changeDecorationTier(event);
       });
       listen('cake-decoration-selected-tier', 'change', changeDecorationTier);
-      if ($('cake-collection-colors')) {
-        const palette = catalog.collectionPalette;
-        const use = button(palette.name, () => {
-          target = 'all';
-          $('cake-color-target').value = 'all';
-          const state = getState();
-          setState({ ...state, color: palette.colors[0], tierColors: Array.from({ length: catalog.maxTiers }, (_, i) => i < state.tiers ? palette.colors[i % palette.colors.length] : null) });
-          say(palette.name + ' applied to all tiers.');
-        });
-        const photo = document.createElement('img');
-        photo.src = palette.image;
-        photo.alt = '';
-        photo.width = 36;
-        photo.height = 45;
-        photo.loading = 'lazy';
-        use.appendChild(photo);
-        $('cake-collection-colors').appendChild(use);
-      }
     }
     const choiceGroups = [];
     function priceNote(amount) {

@@ -131,7 +131,7 @@
         id: item.id, name: typeof item.name === 'string' && item.name.trim()
           ? item.name.trim() : friendlyId(item.id),
         image: item.image,
-        description: typeof item.description === 'string' && !/^TODO/i.test(item.description.trim())
+        description: typeof item.description === 'string'
           ? item.description.trim().slice(0, 80) : '',
         extra: typeof item.extra === 'number' && Number.isFinite(item.extra) && item.extra >= 0 ? item.extra : null
       });

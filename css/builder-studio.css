@@ -150,7 +150,6 @@
   background: #f5e6da;
   border-radius: 7px 7px 0 0;
 }
-.cake-studio__step-picker { display: none; }
 .cake-studio__options { padding: 20px var(--studio-gutter) 24px; min-width: 0; }
 .cake-studio .cake-builder__step-title {
   margin: 0 0 16px;
@@ -162,7 +161,6 @@
 .cake-studio .cake-builder__input { gap: 6px; margin-bottom: 16px; }
 .cake-studio .cake-builder__input > :is(label, .cake-builder__label-row),
 .cake-studio .cake-builder__position-controls label { font-size: .875rem; color: var(--color-text); }
-.cake-studio .cake-builder__field-pair,
 .cake-studio .cake-builder__flower-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -274,26 +272,6 @@
   color: var(--color-text);
 }
 .cake-studio .cake-builder__swatches .cake-builder__swatch-name { font-size: .75rem; }
-.cake-studio .cake-builder__selected-color { margin-top: 4px; }
-.cake-studio .cake-builder__selected-color:has(#cake-current-color:empty) { display: none; }
-
-.cake-studio :is(.cake-studio__more, .cake-builder__field-help, .cake-builder__palette-inspiration,
-                  .cake-interface__piece-list, .cake-studio__layouts, .cake-builder__estimate, .cake-builder__saved-designs,
-                  .cake-builder__export) { border-top: 1px solid var(--studio-rule); margin-block: 8px; }
-.cake-studio :is(.cake-studio__more, .cake-builder__field-help, .cake-builder__palette-inspiration,
-                  .cake-interface__piece-list, .cake-studio__layouts, .cake-builder__estimate, .cake-builder__saved-designs,
-                  .cake-builder__export) > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 0;
-  color: var(--color-text);
-  font-size: .875rem;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
 .cake-studio .cake-studio__options details > summary::-webkit-details-marker { display: none; }
 .cake-studio .cake-studio__options details > summary::after {
   content: '';
@@ -306,9 +284,6 @@
   flex: none;
 }
 .cake-studio .cake-studio__options details[open] > summary::after { transform: rotate(225deg); margin-top: 3px; }
-.cake-studio .cake-builder__slice { margin-block: 4px 12px; align-items: center; }
-.cake-studio .cake-builder__slice canvas { width: 60%; max-width: 270px; }
-.cake-studio .cake-builder__fixed-spec { margin: 0; font-size: .9375rem; }
 
 /* Keep the palette in reach. Optional layouts expand to the full panel. */
 .cake-studio__decoration-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
@@ -347,9 +322,6 @@
 }
 .cake-studio #cake-layout-choices [aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--color-accent-strong); }
 .cake-studio #cake-layout-status:not(:empty) { font-weight: 600; color: var(--color-accent-strong); }
-.cake-studio #cake-layout-actions:not([hidden]) { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
-.cake-studio #cake-layout-actions { scroll-margin-block: 8px; }
-.cake-studio #cake-layout-actions button { min-height: 44px; min-width: 64px; }
 @media (max-width: 420px) {
   .cake-studio #cake-layout-choices button { grid-template-columns: 30px 1fr; padding: 6px; }
   .cake-studio #cake-layout-choices img { width: 30px; height: 30px; }
@@ -477,7 +449,6 @@
 .cake-studio__pricing { flex: 1 1 8.25rem; min-width: 0; }
 .cake-studio #cake-price-heading { margin: 0; color: var(--color-muted); font-size: .75rem; font-weight: 600; }
 .cake-studio .cake-builder__price { margin: 0; font: 700 clamp(1.5rem, 2.2vw, 2rem)/1.05 var(--font-heading); }
-.cake-studio #cake-price-basis { max-inline-size: 33ch; margin-top: 2px; font-size: .75rem; line-height: 1.35; }
 .cake-studio .cake-builder__step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-left: auto; }
 .cake-studio .cake-builder__step-actions :is(#cake-step-next,#cake-add-cart) {
   min-width: 0;
@@ -583,12 +554,8 @@
     outline-offset: -2px;
   }
 }
-
-
-.cake-studio #cake-category-quote { margin: 0 0 6px; }
 @media (max-width: 359px) {
   .cake-studio .cake-builder__decoration-categories button { padding-inline: 2px; font-size: .75rem; }
-  .cake-studio .cake-studio__step-picker select { padding-inline-start: 6px; font-size: .875rem; }
 }
 .cake-studio #cake-decoration-palette[data-quote-only] .cake-studio__option-note { display: none; }
 
@@ -635,11 +602,8 @@
 .cake-studio .cake-builder__position-controls .cake-builder__button-list { gap: 4px 12px; }
 .cake-studio .cake-builder__position-controls .cake-builder__text-button { font-size: .8125rem; }
 .cake-studio :is(.cake-builder__review dd, #cake-review-pricing, .cake-builder__saved-list span) { overflow-wrap: anywhere; }
-.cake-studio :is(.cake-builder__estimate, .cake-builder__review) dd { min-width: 0; }
 
 @media (max-width: 959px) {
-  .cake-studio .cake-studio__step-picker { gap: 8px; align-items: center; }
-  .cake-studio .cake-studio__step-picker :is(button,select) { min-height: 44px; min-width: 0; }
   .cake-studio #cake-jump-preview { font-size: .8125rem; padding-inline: 4px; }
   .cake-studio :is(.cake-studio__message-check button, .cake-builder__move-buttons button) { min-height: 44px; }
 
@@ -665,7 +629,6 @@
   }
   .cake-studio--compact .cake-builder__preview { position: relative; z-index: 5; padding-block: 6px; }
   .cake-studio--compact .cake-builder__viewport { height: clamp(150px, 25svh, 290px); }
-  .cake-studio--expanded .cake-builder__viewport { height: clamp(180px, min(35svh, 100svh - 460px), 390px); }
   .cake-studio--compact .cake-builder__controls {
     height: 100%;
     min-height: 0;
@@ -701,7 +664,6 @@
   .cake-studio .cake-interface__preview-help { margin-left: 0; }
   .cake-studio:not(.cake-studio--compact) .cake-builder__viewport { height: 32svh; }
   .cake-studio #cake-history-actions button, .cake-studio .cake-builder__preview-toolbar :is(summary,#cake-fit-view) { padding-inline: 3px; }
-  .cake-studio .cake-studio__step-picker select { font-size: .875rem; }
   .cake-studio #cake-jump-preview { font-size: .75rem; }
   .cake-studio .cake-builder__step-actions :is(#cake-step-next,#cake-add-cart) { padding-inline: 6px; }
   .cake-studio .cake-builder__step-actions #cake-step-back { padding-inline: 3px; }
@@ -792,12 +754,10 @@
 }
 .cake-studio #cake-finish-choices strong { flex: 1; }
 .cake-studio #cake-colors-reset { margin-bottom: 10px; }
-.cake-studio #cake-collection-colors button { display: flex; align-items: center; gap: 10px; }
-.cake-studio #cake-collection-colors img { border-radius: 5px; }
 .cake-studio #cake-angle-controls { margin-bottom: 12px; }
 .cake-studio #cake-flower-fit { grid-column: 1 / -1; }
 .cake-studio .cake-studio__options :is(button,.cake-builder__text-button) { min-height: 44px; }
-.cake-studio #cake-text-guide, .cake-studio #cake-notes-privacy { line-height: 1.5; }
+.cake-studio #cake-notes-privacy { line-height: 1.5; }
 .cake-studio #cake-lettering-options[open] summary { margin-bottom: 8px; }
 @media (max-width: 959px) {
   .cake-studio .cake-builder__input input[type="search"] { font-size: 1rem; }
@@ -848,7 +808,7 @@
   }
   .cake-studio .cake-builder__step-actions { flex: none; }
   .cake-studio .cake-builder__step-actions #cake-step-back { padding-inline: 3px; }
-  .cake-studio #cake-price-heading, .cake-studio #cake-price-basis { font-size: .6875rem; }
+  .cake-studio #cake-price-heading { font-size: .6875rem; }
   .cake-studio .cake-builder__price { font-size: 1.25rem; }
 }
 
@@ -865,26 +825,12 @@
 }
 
 /* Review and estimates use the builder's existing paper and accent colors. */
-.cake-studio .cake-studio__quote {
-  margin-block: 10px 16px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--studio-pressed);
-  overflow-wrap: anywhere;
-  font-size: .875rem;
-  line-height: 1.5;
-}
 .cake-studio #cake-review-pricing {
   display: block;
   color: var(--color-text);
   margin-bottom: 4px;
   font-size: .9375rem;
 }
-.cake-studio .cake-studio__quote :is(p, ul) { margin: 0; }
-.cake-studio .cake-studio__quote .hint { color: var(--studio-ink-muted); }
-.cake-studio #cake-review-pending { margin-top: 10px; }
-.cake-studio #cake-review-pending p { font-weight: 600; }
-.cake-studio #cake-pending-rows { padding-inline-start: 1.3em; list-style: disc; }
 .cake-studio #cake-cart-help { border-top: 1px solid var(--studio-rule); padding-top: 9px; margin-top: 10px; }
 .cake-studio #cake-layout-warning { color: var(--studio-ink-muted); margin-block: 8px; }
 .cake-studio .cake-studio__dedication { white-space: pre-wrap; }
@@ -901,7 +847,6 @@
   }
   .cake-studio:not(.cake-studio--compact) .cake-studio__pricing { display: contents; }
   .cake-studio:not(.cake-studio--compact) #cake-price { grid-area: 2 / 1; }
-  .cake-studio:not(.cake-studio--compact) #cake-price-basis { grid-area: 3 / 1 / 4 / 3; max-inline-size: none; }
   .cake-studio:not(.cake-studio--compact) .cake-builder__step-actions { grid-area: 1 / 2 / 3 / 3; }
 }
 
@@ -917,7 +862,6 @@
   .cake-studio--compact .cake-studio__options:has(#cake-step-decorations:not([hidden])) { padding-top: 2px; }
   .cake-studio--compact #cake-decoration-search-tools { margin: 0; }
   .cake-studio--compact .cake-builder__decoration-categories { margin: 0; }
-  .cake-studio--compact #cake-category-quote { margin-bottom: 2px; }
   .cake-studio--compact #cake-decoration-palette.cake-builder__decoration-grid { grid-template-columns: 1fr; }
   .cake-studio--compact #cake-decoration-palette.cake-builder__decoration-grid > button {
     grid-template-columns: 42px minmax(0, 1fr) auto;
