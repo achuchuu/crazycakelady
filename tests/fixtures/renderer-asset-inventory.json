@@ -1,0 +1,2662 @@
+{
+  "schemaVersion": 1,
+  "source": "Actual registry and adapted runtime meshes; not browser/GPU measurements",
+  "entries": [
+    {
+      "type": "anemone",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/anemone/models/anemone_web.json",
+      "sha256": "1e9774d24d57d5493e6686652a1e27c3a8e94f1b89b0f45ad38a4d65bf759f3e",
+      "fileBytes": 283040,
+      "vertexCount": 2751,
+      "triangles": 4990,
+      "groups": 3,
+      "bufferBytes": 117972,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "babys_breath",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/babys_breath/models/babys_breath_web.json",
+      "sha256": "6dee7a36dd51d703d5ef03b68db17df75d1c130705511893b25e4e7337473a02",
+      "fileBytes": 207871,
+      "vertexCount": 1983,
+      "triangles": 3670,
+      "groups": 3,
+      "bufferBytes": 85476,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "cherry_blossom",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/cherry_blossom/models/cherry_blossom_web.json",
+      "sha256": "1e55f66cd19dab25ce7ea68ed722f046eb03a766391d1764099a882b25b4fdf3",
+      "fileBytes": 152478,
+      "vertexCount": 1486,
+      "triangles": 2764,
+      "groups": 5,
+      "bufferBytes": 64136,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "cosmos",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/cosmos/models/cosmos_web.json",
+      "sha256": "9b560a334287f24b4319911788a523ea25e0b55f4f51ea19ca9ab32db74be953",
+      "fileBytes": 169595,
+      "vertexCount": 1662,
+      "triangles": 2972,
+      "groups": 3,
+      "bufferBytes": 71016,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "dahlia",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/dahlia/models/dahlia_web.json",
+      "sha256": "411b9e33710fdafa9ad27d8f43b80d4b8f9988f437a9abe0b7dd322612bb8f00",
+      "fileBytes": 554968,
+      "vertexCount": 5136,
+      "triangles": 9908,
+      "groups": 2,
+      "bufferBytes": 223800,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "daisy",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/daisy/models/daisy_web.json",
+      "sha256": "4c30a402dd2ebccb49c8146f7cadc0f7d4c669e31d5e574f781433b847103797",
+      "fileBytes": 159753,
+      "vertexCount": 1578,
+      "triangles": 2864,
+      "groups": 3,
+      "bufferBytes": 67680,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "hydrangea",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/hydrangea/models/hydrangea_web.json",
+      "sha256": "da83fb8b5b807f3abc64b95047f5ddc14261ca6b6bee627140ea448fd5fa2b08",
+      "fileBytes": 436387,
+      "vertexCount": 4098,
+      "triangles": 7880,
+      "groups": 3,
+      "bufferBytes": 178416,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "magnolia",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/magnolia/models/magnolia_web.json",
+      "sha256": "936fab400012769985f406db8296cf3c504fcfe62fdc1f776e11144c3c7b7926",
+      "fileBytes": 266673,
+      "vertexCount": 2628,
+      "triangles": 4848,
+      "groups": 5,
+      "bufferBytes": 113184,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "orchid",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/orchid/models/orchid_web.json",
+      "sha256": "6223dcb3ee17e7491fbfcf895b3ea3dd6f83c332a5a21b72d2d9816bb25bf0ec",
+      "fileBytes": 258559,
+      "vertexCount": 2370,
+      "triangles": 4688,
+      "groups": 5,
+      "bufferBytes": 103968,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "peony",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/peony/models/peony_web.json",
+      "sha256": "2f1a6ec81ff7c846259948db8e5bbd32b47a61f6543672869da0e968bb17d43b",
+      "fileBytes": 625550,
+      "vertexCount": 5664,
+      "triangles": 11040,
+      "groups": 2,
+      "bufferBytes": 247488,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "ranunculus",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/ranunculus/models/ranunculus_web.json",
+      "sha256": "feb460ba7d7fcd4d515b41781deb09e3085791d2108ed096fc44ea4ad9d5a4cf",
+      "fileBytes": 542273,
+      "vertexCount": 5028,
+      "triangles": 9760,
+      "groups": 2,
+      "bufferBytes": 219456,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "rose",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/rose/models/rose_web.json",
+      "sha256": "7683160327ba805331b5a547cc6871fbc2e53c2ab8f2245bb65740e129af1fd6",
+      "fileBytes": 515594,
+      "vertexCount": 4598,
+      "triangles": 8996,
+      "groups": 2,
+      "bufferBytes": 201112,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "rosebud",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/rosebud/models/rosebud_web.json",
+      "sha256": "585673ee003c1bce0c8daa97f27c8d0c5523256e64f0aa2a992a7045b5d85dc8",
+      "fileBytes": 201094,
+      "vertexCount": 1874,
+      "triangles": 3660,
+      "groups": 2,
+      "bufferBytes": 81928,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "sunflower",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/sunflower/models/sunflower_web.json",
+      "sha256": "f7fba8934f04cc7bc6296a5732a3eb0937e3b2ac27752155e3733ab71ba65684",
+      "fileBytes": 356712,
+      "vertexCount": 3452,
+      "triangles": 6168,
+      "groups": 3,
+      "bufferBytes": 147472,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "tulip",
+      "variant": "standard",
+      "category": "flowers",
+      "mesh": "assets/models/ccl-flowers/tulip/models/tulip_web.json",
+      "sha256": "43c156c2c73f5bd7344870ace9312f4ace14eb69f7d76892074eba51e8229a83",
+      "fileBytes": 265854,
+      "vertexCount": 1918,
+      "triangles": 3744,
+      "groups": 5,
+      "bufferBytes": 83840,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "blackberry",
+      "variant": "single",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/blackberry/single/blackberry_web.json",
+      "sha256": "4ecc4b9617999793fbe0101cfd0644cf4bf0ad42f6975278151142dbaa1b290c",
+      "fileBytes": 443284,
+      "vertexCount": 3222,
+      "triangles": 3984,
+      "groups": 4,
+      "bufferBytes": 204336,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/blackberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 120783
+        },
+        {
+          "path": "assets/models/ccl-fruits/blackberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 352057
+        },
+        {
+          "path": "assets/models/ccl-fruits/blackberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9221
+        }
+      ]
+    },
+    {
+      "type": "blackberry",
+      "variant": "cluster",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/blackberry/cluster/blackberry_web.json",
+      "sha256": "e160b27fd5bee991a8aec7673bf9fbfb5c869167faea6e07ed148502279693fc",
+      "fileBytes": 718316,
+      "vertexCount": 5157,
+      "triangles": 5724,
+      "groups": 4,
+      "bufferBytes": 323136,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/blackberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 120783
+        },
+        {
+          "path": "assets/models/ccl-fruits/blackberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 352057
+        },
+        {
+          "path": "assets/models/ccl-fruits/blackberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9221
+        }
+      ]
+    },
+    {
+      "type": "blueberry",
+      "variant": "single",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/blueberry/single/blueberry_web.json",
+      "sha256": "a8ea4222a42d1ce5ec8e5b38d6e4ab045916185927392fd597cb4a1f00d9cf4e",
+      "fileBytes": 62518,
+      "vertexCount": 432,
+      "triangles": 696,
+      "groups": 2,
+      "bufferBytes": 28368,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/blueberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 160710
+        },
+        {
+          "path": "assets/models/ccl-fruits/blueberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 351028
+        },
+        {
+          "path": "assets/models/ccl-fruits/blueberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9247
+        }
+      ]
+    },
+    {
+      "type": "blueberry",
+      "variant": "cluster",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/blueberry/cluster/blueberry_web.json",
+      "sha256": "b08e6122bdbfc6a408b294318399799e7a77704bb3d7b8cd6da6812f768aaa60",
+      "fileBytes": 255451,
+      "vertexCount": 1764,
+      "triangles": 2632,
+      "groups": 2,
+      "bufferBytes": 114576,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/blueberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 160710
+        },
+        {
+          "path": "assets/models/ccl-fruits/blueberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 351028
+        },
+        {
+          "path": "assets/models/ccl-fruits/blueberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9247
+        }
+      ]
+    },
+    {
+      "type": "calamansi",
+      "variant": "whole",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/calamansi/whole/calamansi_web.json",
+      "sha256": "f50ba16f0263ae7d40db7b96da198ca87b11342d09e4e7269fe92d8f9d3da7fc",
+      "fileBytes": 91483,
+      "vertexCount": 627,
+      "triangles": 1034,
+      "groups": 3,
+      "bufferBytes": 41316,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 74669
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        }
+      ]
+    },
+    {
+      "type": "calamansi",
+      "variant": "half",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/calamansi/half/calamansi_web.json",
+      "sha256": "ccb27a3c59cae6b66201d40dcf481de0213087c609f7f508caec0b22725dd37b",
+      "fileBytes": 252682,
+      "vertexCount": 1784,
+      "triangles": 2560,
+      "groups": 5,
+      "bufferBytes": 115264,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 74669
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 325662
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 535533
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14055
+        }
+      ]
+    },
+    {
+      "type": "calamansi",
+      "variant": "branch_cluster",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/calamansi/branch_cluster/calamansi_web.json",
+      "sha256": "4d248a1fa9493c08fdf440b83b080f1b6340f5cf40d95498fe1e7a5b21bd60cb",
+      "fileBytes": 453359,
+      "vertexCount": 3122,
+      "triangles": 5322,
+      "groups": 5,
+      "bufferBytes": 206764,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 74669
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/calamansi/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        }
+      ]
+    },
+    {
+      "type": "cherry",
+      "variant": "single",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/cherry/single/cherry_web.json",
+      "sha256": "d8db4a8dc7bad0ca8a2158204027e5a4b95160cab85a8dae1847f359d230580c",
+      "fileBytes": 94047,
+      "vertexCount": 630,
+      "triangles": 1086,
+      "groups": 2,
+      "bufferBytes": 41796,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 117759
+        },
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 350589
+        },
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9159
+        }
+      ]
+    },
+    {
+      "type": "cherry",
+      "variant": "paired",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/cherry/paired/cherry_web.json",
+      "sha256": "dd5a5bb175796d9128be711316e261808a8af28113cd37a06363607c2a1c6237",
+      "fileBytes": 149581,
+      "vertexCount": 1008,
+      "triangles": 1708,
+      "groups": 2,
+      "bufferBytes": 66696,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 117759
+        },
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 350589
+        },
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9159
+        }
+      ]
+    },
+    {
+      "type": "cherry",
+      "variant": "stemless",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/cherry/stemless/cherry_web.json",
+      "sha256": "8b097c7dec6e7f5188266eea1ba7aa9a138ac959fb93982df861a5b47bb916e6",
+      "fileBytes": 88681,
+      "vertexCount": 599,
+      "triangles": 1008,
+      "groups": 2,
+      "bufferBytes": 39592,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 117759
+        },
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 350589
+        },
+        {
+          "path": "assets/models/ccl-fruits/cherry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9159
+        }
+      ]
+    },
+    {
+      "type": "fig",
+      "variant": "whole",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/fig/whole/fig_web.json",
+      "sha256": "629b65bc48cac28a2e4b2a10c2797d866cd3a66d0b78106da6528a054fd3d13a",
+      "fileBytes": 110718,
+      "vertexCount": 763,
+      "triangles": 1294,
+      "groups": 3,
+      "bufferBytes": 50492,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 193714
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 460903
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12429
+        }
+      ]
+    },
+    {
+      "type": "fig",
+      "variant": "half",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/fig/half/fig_web.json",
+      "sha256": "f40311bbf5291c90b566336ff3d640e25dbc5e5acc17cc10322192e49fe57bd3",
+      "fileBytes": 318361,
+      "vertexCount": 2363,
+      "triangles": 3212,
+      "groups": 3,
+      "bufferBytes": 151600,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 193714
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 460903
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12429
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 130116
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 575194
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14993
+        }
+      ]
+    },
+    {
+      "type": "fig",
+      "variant": "quarter",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/fig/quarter/fig_web.json",
+      "sha256": "8c30c058ef37f0819b736612f3fafcd7a26e078830d4b400554612a38c329eb1",
+      "fileBytes": 319674,
+      "vertexCount": 2363,
+      "triangles": 3212,
+      "groups": 3,
+      "bufferBytes": 151600,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 193714
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 460903
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12429
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 130116
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 575194
+        },
+        {
+          "path": "assets/models/ccl-fruits/fig/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14993
+        }
+      ]
+    },
+    {
+      "type": "grapes",
+      "variant": "single",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/grapes/single/grapes_web.json",
+      "sha256": "feb1af2f4bc117bdd746ad14815ea762970e98f140ab9dcdf1a28284ce5225d5",
+      "fileBytes": 63621,
+      "vertexCount": 433,
+      "triangles": 728,
+      "groups": 1,
+      "bufferBytes": 28616,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/grapes/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 159809
+        },
+        {
+          "path": "assets/models/ccl-fruits/grapes/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 350589
+        },
+        {
+          "path": "assets/models/ccl-fruits/grapes/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9282
+        }
+      ]
+    },
+    {
+      "type": "grapes",
+      "variant": "cluster",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/grapes/cluster/grapes_web.json",
+      "sha256": "5f4c82200769e0d821c463c75c76bbb26da86361f6937e6e075117dd6701cf1c",
+      "fileBytes": 660736,
+      "vertexCount": 4416,
+      "triangles": 6768,
+      "groups": 2,
+      "bufferBytes": 287904,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/grapes/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 159809
+        },
+        {
+          "path": "assets/models/ccl-fruits/grapes/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 350589
+        },
+        {
+          "path": "assets/models/ccl-fruits/grapes/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9282
+        }
+      ]
+    },
+    {
+      "type": "guava",
+      "variant": "whole",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/guava/whole/guava_web.json",
+      "sha256": "8143df55d02780502f87910fe0aa671ce0f73c6e1a9218877773716f809ae3c1",
+      "fileBytes": 122288,
+      "vertexCount": 825,
+      "triangles": 1468,
+      "groups": 2,
+      "bufferBytes": 55008,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 104157
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 351334
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9112
+        }
+      ]
+    },
+    {
+      "type": "guava",
+      "variant": "half",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/guava/half/guava_web.json",
+      "sha256": "0d0258be24736ed5b247c21ca91372608cf6655b6b021ab5c224093490933329",
+      "fileBytes": 296054,
+      "vertexCount": 2155,
+      "triangles": 3084,
+      "groups": 3,
+      "bufferBytes": 139184,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 104157
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 351334
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9112
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 30866
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 550863
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14993
+        }
+      ]
+    },
+    {
+      "type": "guava",
+      "variant": "wedge",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/guava/wedge/guava_web.json",
+      "sha256": "e49b226138fa2afce223da6c1f80bfd04430974cfc30e9a0ccd84e08a8fefb6a",
+      "fileBytes": 284475,
+      "vertexCount": 1999,
+      "triangles": 2988,
+      "groups": 3,
+      "bufferBytes": 129872,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 104157
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 351334
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9112
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 30866
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 550863
+        },
+        {
+          "path": "assets/models/ccl-fruits/guava/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14993
+        }
+      ]
+    },
+    {
+      "type": "kiwi",
+      "variant": "slice",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/kiwi/slice/kiwi_web.json",
+      "sha256": "28e0db331a368aa45a69c21e412002c6978fe3621b3fe065f13cb3b7bfb9b627",
+      "fileBytes": 369565,
+      "vertexCount": 2763,
+      "triangles": 3416,
+      "groups": 3,
+      "bufferBytes": 175224,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 242442
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 453781
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9104
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 153147
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 561640
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12931
+        }
+      ]
+    },
+    {
+      "type": "kiwi",
+      "variant": "half_slice",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/kiwi/half_slice/kiwi_web.json",
+      "sha256": "8dcd2a791b29e002365a410761765daa719765dc17f05ffc609804f70f897e1c",
+      "fileBytes": 284764,
+      "vertexCount": 2051,
+      "triangles": 2808,
+      "groups": 3,
+      "bufferBytes": 131704,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 242442
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 453781
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9104
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 153147
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 561640
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12931
+        }
+      ]
+    },
+    {
+      "type": "kiwi",
+      "variant": "wedge",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/kiwi/wedge/kiwi_web.json",
+      "sha256": "a095d02bcf720e953c4fc28c1b4c25c0e5d9a50311b6ce2ef4430d143a896c77",
+      "fileBytes": 241622,
+      "vertexCount": 1792,
+      "triangles": 2392,
+      "groups": 3,
+      "bufferBytes": 114704,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 242442
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 453781
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9104
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 153147
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 561640
+        },
+        {
+          "path": "assets/models/ccl-fruits/kiwi/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12931
+        }
+      ]
+    },
+    {
+      "type": "lemon",
+      "variant": "whole",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/lemon/whole/lemon_web.json",
+      "sha256": "e2a7b6f9ad9fe6af0ffd846027c8b973a43b94cfee9d1f3d7a6d0982eb38521e",
+      "fileBytes": 115243,
+      "vertexCount": 777,
+      "triangles": 1316,
+      "groups": 3,
+      "bufferBytes": 51408,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 77677
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        }
+      ]
+    },
+    {
+      "type": "lemon",
+      "variant": "half",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/lemon/half/lemon_web.json",
+      "sha256": "4006b0146ffb917586c8b090bd13d9f254e92493fc2244c6bedd4cea28c2e8e9",
+      "fileBytes": 286553,
+      "vertexCount": 2004,
+      "triangles": 2880,
+      "groups": 5,
+      "bufferBytes": 129504,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 77677
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 271970
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 524128
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14257
+        }
+      ]
+    },
+    {
+      "type": "lemon",
+      "variant": "slice",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/lemon/slice/lemon_web.json",
+      "sha256": "d14a327afed1b8fb522b0de6859d259ff6e4b97d1fe9685fa565069445c22368",
+      "fileBytes": 318634,
+      "vertexCount": 2331,
+      "triangles": 2736,
+      "groups": 5,
+      "bufferBytes": 146952,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 77677
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 271970
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 524128
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14257
+        }
+      ]
+    },
+    {
+      "type": "lemon",
+      "variant": "wedge",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/lemon/wedge/lemon_web.json",
+      "sha256": "7f69273f3fd19e0d2f8846601fe747c30a48d1cb91de4db5a2e2bc3820dafb24",
+      "fileBytes": 114925,
+      "vertexCount": 814,
+      "triangles": 1218,
+      "groups": 4,
+      "bufferBytes": 52892,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 77677
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/wedge_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 282545
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/wedge_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 550372
+        },
+        {
+          "path": "assets/models/ccl-fruits/lemon/textures/wedge_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13164
+        }
+      ]
+    },
+    {
+      "type": "lime",
+      "variant": "whole",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/lime/whole/lime_web.json",
+      "sha256": "6424a9a467da420cba47dcff7392572ac9513ea89ebd74833e32ffb85f06ed2e",
+      "fileBytes": 114917,
+      "vertexCount": 777,
+      "triangles": 1316,
+      "groups": 3,
+      "bufferBytes": 51408,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 74269
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        }
+      ]
+    },
+    {
+      "type": "lime",
+      "variant": "half",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/lime/half/lime_web.json",
+      "sha256": "ec1421db84319e7c3a4eb58a98faa243b919b833653a79019afed2969d96ea28",
+      "fileBytes": 287064,
+      "vertexCount": 2004,
+      "triangles": 2880,
+      "groups": 5,
+      "bufferBytes": 129504,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 74269
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 311533
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 533583
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14333
+        }
+      ]
+    },
+    {
+      "type": "lime",
+      "variant": "wedge",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/lime/wedge/lime_web.json",
+      "sha256": "aac175f6826e23cd718b03c5702c994cbc9e35f686fe117d131354201cb4a8b9",
+      "fileBytes": 115104,
+      "vertexCount": 814,
+      "triangles": 1218,
+      "groups": 4,
+      "bufferBytes": 52892,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 74269
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/wedge_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 329612
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/wedge_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 566812
+        },
+        {
+          "path": "assets/models/ccl-fruits/lime/textures/wedge_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13231
+        }
+      ]
+    },
+    {
+      "type": "mango",
+      "variant": "slice",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/mango/slice/mango_web.json",
+      "sha256": "90d4159877b082fc637b1ee837815b87f0275187f240a5a7eed5b7ce669c23a4",
+      "fileBytes": 45490,
+      "vertexCount": 306,
+      "triangles": 608,
+      "groups": 1,
+      "bufferBytes": 20784,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 156213
+        },
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 371938
+        },
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9090
+        }
+      ]
+    },
+    {
+      "type": "mango",
+      "variant": "cube",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/mango/cube/mango_web.json",
+      "sha256": "9489238fa245d8555a3505f3b5430668745b6cfc052b4a5c58596074538c6288",
+      "fileBytes": 39728,
+      "vertexCount": 294,
+      "triangles": 432,
+      "groups": 1,
+      "bufferBytes": 19056,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 156213
+        },
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 371938
+        },
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9090
+        }
+      ]
+    },
+    {
+      "type": "mango",
+      "variant": "rose",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/mango/rose/mango_web.json",
+      "sha256": "21793f8c6b24a64e22e3816beed9ed26614e3ba39ad81fedbd32d07d3c61eca4",
+      "fileBytes": 564147,
+      "vertexCount": 3570,
+      "triangles": 7072,
+      "groups": 1,
+      "bufferBytes": 242352,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 156213
+        },
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 371938
+        },
+        {
+          "path": "assets/models/ccl-fruits/mango/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9090
+        }
+      ]
+    },
+    {
+      "type": "orange",
+      "variant": "whole",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/orange/whole/orange_web.json",
+      "sha256": "479ab7d45269159b1e3f57318b17eb27daaed5e92c38cfc572195d4022997c7b",
+      "fileBytes": 112853,
+      "vertexCount": 777,
+      "triangles": 1316,
+      "groups": 3,
+      "bufferBytes": 51408,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 77338
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        }
+      ]
+    },
+    {
+      "type": "orange",
+      "variant": "half",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/orange/half/orange_web.json",
+      "sha256": "f370b1d83e97cbf70108c56dd6cffde7fb49b4a27c38c44c542a576edd71df98",
+      "fileBytes": 309452,
+      "vertexCount": 2224,
+      "triangles": 3200,
+      "groups": 5,
+      "bufferBytes": 143744,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 77338
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 315615
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 527275
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14214
+        }
+      ]
+    },
+    {
+      "type": "orange",
+      "variant": "slice",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/orange/slice/orange_web.json",
+      "sha256": "de0412299d6f8eb89dfee2f7d66778440d3b5a622a67e9278bab2aaff12eae92",
+      "fileBytes": 348552,
+      "vertexCount": 2587,
+      "triangles": 3040,
+      "groups": 5,
+      "bufferBytes": 163112,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 77338
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 315615
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 527275
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14214
+        }
+      ]
+    },
+    {
+      "type": "orange",
+      "variant": "wedge",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/orange/wedge/orange_web.json",
+      "sha256": "9e63eca8cd451c2bc82d5b3fc68440d72ce8067548bae51d51651f12a74a4c88",
+      "fileBytes": 114815,
+      "vertexCount": 814,
+      "triangles": 1218,
+      "groups": 4,
+      "bufferBytes": 52892,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_base.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 77338
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_normal.png",
+          "width": 256,
+          "height": 256,
+          "fileBytes": 158482
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/rind_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13964
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/wedge_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 327049
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/wedge_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 555480
+        },
+        {
+          "path": "assets/models/ccl-fruits/orange/textures/wedge_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 13176
+        }
+      ]
+    },
+    {
+      "type": "passion_fruit",
+      "variant": "whole",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/passion_fruit/whole/passion_fruit_web.json",
+      "sha256": "6d0c03a6d2bd7abf3267e8b813255a13e8de658ab69c9b55fd26cab6205a7cf3",
+      "fileBytes": 103479,
+      "vertexCount": 699,
+      "triangles": 1214,
+      "groups": 2,
+      "bufferBytes": 46428,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 212650
+        },
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 465401
+        },
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12483
+        }
+      ]
+    },
+    {
+      "type": "passion_fruit",
+      "variant": "half",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/passion_fruit/half/passion_fruit_web.json",
+      "sha256": "1a1056d269d5827a226508771407e5e158549b67550bd58f4f6f9c3a37491f9f",
+      "fileBytes": 639120,
+      "vertexCount": 4676,
+      "triangles": 6272,
+      "groups": 6,
+      "bufferBytes": 299488,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 212650
+        },
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 465401
+        },
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12483
+        }
+      ]
+    },
+    {
+      "type": "passion_fruit",
+      "variant": "stem_leaves",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/passion_fruit/stem_leaves/passion_fruit_web.json",
+      "sha256": "500b697d3c1bf686ef9538e8919d504ae3e9da2171838aad1f3751f480369685",
+      "fileBytes": 312322,
+      "vertexCount": 2064,
+      "triangles": 3826,
+      "groups": 3,
+      "bufferBytes": 138540,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 212650
+        },
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 465401
+        },
+        {
+          "path": "assets/models/ccl-fruits/passion_fruit/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12483
+        }
+      ]
+    },
+    {
+      "type": "raspberry",
+      "variant": "single",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/raspberry/single/raspberry_web.json",
+      "sha256": "73db255bcd8c24e1220d25cfacca1c56c904fdb7e098165bfe62710109cd92c4",
+      "fileBytes": 458171,
+      "vertexCount": 3318,
+      "triangles": 4128,
+      "groups": 4,
+      "bufferBytes": 210576,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/raspberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 126337
+        },
+        {
+          "path": "assets/models/ccl-fruits/raspberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 351028
+        },
+        {
+          "path": "assets/models/ccl-fruits/raspberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9102
+        }
+      ]
+    },
+    {
+      "type": "raspberry",
+      "variant": "cluster",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/raspberry/cluster/raspberry_web.json",
+      "sha256": "d8f241372185bd249b326c9e29736cafb1b838aa61fa67c1f14f4f8237bbd3c9",
+      "fileBytes": 762835,
+      "vertexCount": 5445,
+      "triangles": 6156,
+      "groups": 4,
+      "bufferBytes": 341856,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/raspberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 126337
+        },
+        {
+          "path": "assets/models/ccl-fruits/raspberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 351028
+        },
+        {
+          "path": "assets/models/ccl-fruits/raspberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 9102
+        }
+      ]
+    },
+    {
+      "type": "strawberry",
+      "variant": "whole",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/strawberry/whole/strawberry_web.json",
+      "sha256": "cc8507a8b4620fc8050954a2794cdadfcf6f26c7a69ae982019f2be73e27ce86",
+      "fileBytes": 405926,
+      "vertexCount": 2801,
+      "triangles": 4166,
+      "groups": 4,
+      "bufferBytes": 181852,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 172221
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 184201
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12646
+        }
+      ]
+    },
+    {
+      "type": "strawberry",
+      "variant": "half",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/strawberry/half/strawberry_web.json",
+      "sha256": "02a6007011bca1e9b5ef8bbb2c80abced22beb70af5835632e8f87bffc497136",
+      "fileBytes": 317646,
+      "vertexCount": 2091,
+      "triangles": 3804,
+      "groups": 3,
+      "bufferBytes": 139920,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 172221
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 184201
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12646
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 302134
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 549736
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14993
+        }
+      ]
+    },
+    {
+      "type": "strawberry",
+      "variant": "slice",
+      "category": "fruit",
+      "mesh": "assets/models/ccl-fruits/strawberry/slice/strawberry_web.json",
+      "sha256": "b0c333762779a839885d88293f97ad282034bd349633f4f519f6944657ae599f",
+      "fileBytes": 171948,
+      "vertexCount": 1464,
+      "triangles": 2512,
+      "groups": 2,
+      "bufferBytes": 97056,
+      "textured": true,
+      "invalidNormals": 0,
+      "textures": [
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/cut_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 302134
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/cut_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 549736
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/cut_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 14993
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_base.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 172221
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_normal.png",
+          "width": 512,
+          "height": 512,
+          "fileBytes": 184201
+        },
+        {
+          "path": "assets/models/ccl-fruits/strawberry/textures/skin_orm.png",
+          "width": 128,
+          "height": 128,
+          "fileBytes": 12646
+        }
+      ]
+    },
+    {
+      "type": "anniversary_topper",
+      "variant": "classic",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/anniversary_topper/classic/anniversary_topper_web.json",
+      "sha256": "2a87894acd0747da47d1100c44398277a0be53faf5f62f7def930de37e774049",
+      "fileBytes": 244465,
+      "vertexCount": 2396,
+      "triangles": 2352,
+      "groups": 2,
+      "bufferBytes": 148288,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "birthday_topper",
+      "variant": "classic",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/birthday_topper/classic/birthday_topper_web.json",
+      "sha256": "ad9a516e742c245e71714a99efbf4f005f8ea544dcc49235079c3f056e194c25",
+      "fileBytes": 212864,
+      "vertexCount": 2088,
+      "triangles": 2060,
+      "groups": 2,
+      "bufferBytes": 129288,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "candle",
+      "variant": "unlit",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/candle/unlit/candle_web.json",
+      "sha256": "e89bf48770e5f082cf1bfe812f81d59081c16f0651b841d0239a4200e68b99d0",
+      "fileBytes": 31613,
+      "vertexCount": 262,
+      "triangles": 348,
+      "groups": 2,
+      "bufferBytes": 16760,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "candle",
+      "variant": "lit",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/candle/lit/candle_web.json",
+      "sha256": "eaa391f93c5a30074bc0aa799049e6007d121af5872e99f23c5a9fecbd84f390",
+      "fileBytes": 60949,
+      "vertexCount": 506,
+      "triangles": 668,
+      "groups": 3,
+      "bufferBytes": 32344,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "congratulations_topper",
+      "variant": "classic",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/congratulations_topper/classic/congratulations_topper_web.json",
+      "sha256": "963e25469b8f4580c40201b2702091dd454853e48933d59ddf687232ca31ff76",
+      "fileBytes": 230489,
+      "vertexCount": 2260,
+      "triangles": 2216,
+      "groups": 2,
+      "bufferBytes": 139856,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "custom_topper",
+      "variant": "blank",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/custom_topper/blank/custom_topper_web.json",
+      "sha256": "458f346daa3bde80419b7806e6e823b7b30df7ad8fdc2f28892ac3ef30ffc3fa",
+      "fileBytes": 39103,
+      "vertexCount": 392,
+      "triangles": 392,
+      "groups": 1,
+      "bufferBytes": 24304,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "heart_topper",
+      "variant": "classic",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/heart_topper/classic/heart_topper_web.json",
+      "sha256": "63f5b1ed73c67701507597ea2f351c2b3dde7f751ac60f8ecbe77e0065569e97",
+      "fileBytes": 83918,
+      "vertexCount": 836,
+      "triangles": 840,
+      "groups": 1,
+      "bufferBytes": 51856,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "0",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/0/number_candle_web.json",
+      "sha256": "8d8cdc4cf19a31792162c0b1b7fb027d26b48b5a63c001683b265abe89712ebf",
+      "fileBytes": 16199,
+      "vertexCount": 154,
+      "triangles": 168,
+      "groups": 2,
+      "bufferBytes": 9632,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "1",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/1/number_candle_web.json",
+      "sha256": "ebbc9f2214a0fd68b784c8d5b9b8f51edc0884e51406c8f2a66ff6d7a6f529aa",
+      "fileBytes": 7954,
+      "vertexCount": 70,
+      "triangles": 80,
+      "groups": 2,
+      "bufferBytes": 4400,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "2",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/2/number_candle_web.json",
+      "sha256": "c259776859bf59f8bab7399e8a0d11e549cdaab1bb31f5bb14038dc78f20db4d",
+      "fileBytes": 15652,
+      "vertexCount": 150,
+      "triangles": 160,
+      "groups": 2,
+      "bufferBytes": 9360,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "3",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/3/number_candle_web.json",
+      "sha256": "feed39a4b37ce8b12aeff48ab9b024436fc2e6d646830745b22f7328efb3a042",
+      "fileBytes": 24548,
+      "vertexCount": 238,
+      "triangles": 248,
+      "groups": 2,
+      "bufferBytes": 14816,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "4",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/4/number_candle_web.json",
+      "sha256": "8167aefc43b501b32858d2ce068e562301d6cfdf078ae920add5da9bb5bc127e",
+      "fileBytes": 9116,
+      "vertexCount": 82,
+      "triangles": 96,
+      "groups": 2,
+      "bufferBytes": 5168,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "5",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/5/number_candle_web.json",
+      "sha256": "b2032eb6c71767593cc61d91efe10cd8639d8eba2f84e343e33858260fa72b46",
+      "fileBytes": 18584,
+      "vertexCount": 178,
+      "triangles": 188,
+      "groups": 2,
+      "bufferBytes": 11096,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "6",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/6/number_candle_web.json",
+      "sha256": "d5099493008c901d8fc14a589e3ded7cff4add9ec51e02b936a9a249ba606ddb",
+      "fileBytes": 23005,
+      "vertexCount": 222,
+      "triangles": 236,
+      "groups": 2,
+      "bufferBytes": 13848,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "7",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/7/number_candle_web.json",
+      "sha256": "41b0a9a270432af2cf992d4e58f3d78fb375c6bf22ae9cc1523b3e1e94a5f0c5",
+      "fileBytes": 6371,
+      "vertexCount": 54,
+      "triangles": 64,
+      "groups": 2,
+      "bufferBytes": 3408,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "8",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/8/number_candle_web.json",
+      "sha256": "fc1fce6c9abb7b4260f0250135b2b8e5e31d4bab5054a64babf2bb11beefed67",
+      "fileBytes": 28916,
+      "vertexCount": 282,
+      "triangles": 300,
+      "groups": 2,
+      "bufferBytes": 17592,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "number_candle",
+      "variant": "9",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/number_candle/9/number_candle_web.json",
+      "sha256": "0c24167954dcb3676213752d4f72bc19da4e561c28073de0e6e5487af00d20c1",
+      "fileBytes": 22999,
+      "vertexCount": 222,
+      "triangles": 236,
+      "groups": 2,
+      "bufferBytes": 13848,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "spiral_candle",
+      "variant": "unlit",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/spiral_candle/unlit/spiral_candle_web.json",
+      "sha256": "12e8bfe4faf36a942fe6edcd6d37244574c44d8fefc77f094b936747c9c5fda2",
+      "fileBytes": 117379,
+      "vertexCount": 824,
+      "triangles": 1328,
+      "groups": 3,
+      "bufferBytes": 54112,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "spiral_candle",
+      "variant": "lit",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/spiral_candle/lit/spiral_candle_web.json",
+      "sha256": "5c5b1ee9949766415fa85123e566e39b892b1ec555dd6e4a8603e5c9cd444b39",
+      "fileBytes": 148590,
+      "vertexCount": 1068,
+      "triangles": 1648,
+      "groups": 4,
+      "bufferBytes": 69696,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "star_topper",
+      "variant": "classic",
+      "category": "toppers",
+      "mesh": "assets/models/ccl-toppers/star_topper/classic/star_topper_web.json",
+      "sha256": "47e387ba7b7e34e31dd7e0921c1540e5e59333c9e3bcf6e6eaa9ed2ebc7e13eb",
+      "fileBytes": 5054,
+      "vertexCount": 48,
+      "triangles": 48,
+      "groups": 1,
+      "bufferBytes": 2976,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "butterfly",
+      "variant": "open",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/butterfly/open/butterfly_web.json",
+      "sha256": "f2d646ae7d1bf1aa4fb9bab78807fa1262618bd980b0a805907d90c340be796c",
+      "fileBytes": 469396,
+      "vertexCount": 3177,
+      "triangles": 5744,
+      "groups": 2,
+      "bufferBytes": 212376,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "butterfly",
+      "variant": "lifted",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/butterfly/lifted/butterfly_web.json",
+      "sha256": "b488175d2b7561d1153ca080a8995ac2d33e542d89dd171a3b01b1e755aa4def",
+      "fileBytes": 469258,
+      "vertexCount": 3177,
+      "triangles": 5744,
+      "groups": 2,
+      "bufferBytes": 212376,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "chocolate_curls",
+      "variant": "curl",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/chocolate_curls/curl/chocolate_curls_web.json",
+      "sha256": "6eac4d49991072d3cbe4028a2a8c1bd179e944523bcf35e3ab5c4136b4fda99a",
+      "fileBytes": 65621,
+      "vertexCount": 448,
+      "triangles": 892,
+      "groups": 1,
+      "bufferBytes": 30440,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "chocolate_curls",
+      "variant": "spiral",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/chocolate_curls/spiral/chocolate_curls_web.json",
+      "sha256": "1f0982ed490b5e18f7f1cd2c69904cfa1790b469638a34616d302395726cfc9c",
+      "fileBytes": 65745,
+      "vertexCount": 448,
+      "triangles": 892,
+      "groups": 1,
+      "bufferBytes": 30440,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "gold_flakes",
+      "variant": "cluster",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/gold_flakes/cluster/gold_flakes_web.json",
+      "sha256": "b8c2c4e1b5dca185028691ba4ea20aa48fb1050d5c9d901fa8077344b4d7c330",
+      "fileBytes": 43441,
+      "vertexCount": 360,
+      "triangles": 324,
+      "groups": 1,
+      "bufferBytes": 22104,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "heart",
+      "variant": "classic",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/heart/classic/heart_web.json",
+      "sha256": "575ebd08c181c22533da9f157ea9d5acdcb4a210940f849fd9621e4c85c855b1",
+      "fileBytes": 225918,
+      "vertexCount": 1545,
+      "triangles": 2700,
+      "groups": 1,
+      "bufferBytes": 102720,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "macaron",
+      "variant": "classic",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/macaron/classic/macaron_web.json",
+      "sha256": "c66a31c0070d7dc8214fff8c3e13eaa44358de5aff81974c49ac0ac449b1b980",
+      "fileBytes": 269555,
+      "vertexCount": 1999,
+      "triangles": 3120,
+      "groups": 3,
+      "bufferBytes": 130664,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "pearls",
+      "variant": "single",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/pearls/single/pearls_web.json",
+      "sha256": "6814b182c5898d8f1942762204999bef028890096b71785970e4de5c6f8118e6",
+      "fileBytes": 27336,
+      "vertexCount": 207,
+      "triangles": 324,
+      "groups": 1,
+      "bufferBytes": 13536,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "pearls",
+      "variant": "cluster",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/pearls/cluster/pearls_web.json",
+      "sha256": "dc3bb683e3ed267fbe44de6da69ea0c3795bcab9141a1a6252523e9c964c0fbc",
+      "fileBytes": 140142,
+      "vertexCount": 1035,
+      "triangles": 1620,
+      "groups": 1,
+      "bufferBytes": 67680,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "plaque",
+      "variant": "oval",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/plaque/oval/plaque_web.json",
+      "sha256": "d4199eb7f9806977ca6867413d555f886020d8bf130eec08b673e86f3327cdac",
+      "fileBytes": 28295,
+      "vertexCount": 288,
+      "triangles": 284,
+      "groups": 1,
+      "bufferBytes": 17832,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "plaque",
+      "variant": "rectangle",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/plaque/rectangle/plaque_web.json",
+      "sha256": "9e7f5148096441c1ffffc701ff85591446c3327301a728aba1a540b7379fa33d",
+      "fileBytes": 14086,
+      "vertexCount": 144,
+      "triangles": 140,
+      "groups": 1,
+      "bufferBytes": 8904,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "ribbon_bow",
+      "variant": "classic",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/ribbon_bow/classic/ribbon_bow_web.json",
+      "sha256": "96fee92bc1aa8a7258394400c2c4e33b13cb0a7eb13d777e4ad01ee602de8ad1",
+      "fileBytes": 202221,
+      "vertexCount": 1383,
+      "triangles": 2660,
+      "groups": 1,
+      "bufferBytes": 93408,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "ribbon_bow",
+      "variant": "relaxed",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/ribbon_bow/relaxed/ribbon_bow_web.json",
+      "sha256": "acbebe1f2d1d71326cc8e717d6fe9010d94c9530a80ffcd5a3b4967f2e4226a2",
+      "fileBytes": 202447,
+      "vertexCount": 1383,
+      "triangles": 2660,
+      "groups": 1,
+      "bufferBytes": 93408,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "sprinkles",
+      "variant": "cluster",
+      "category": "ornaments",
+      "mesh": "assets/models/ccl-ornaments/sprinkles/cluster/sprinkles_web.json",
+      "sha256": "f7e6dcc3b2160a3bc2ec681989cd83196ecae28e466c6876bccceb90cc88380a",
+      "fileBytes": 79288,
+      "vertexCount": 576,
+      "triangles": 896,
+      "groups": 5,
+      "bufferBytes": 37632,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "beads",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/beads/classic/beads_web.json",
+      "sha256": "87b4dab42db0878ecc2d6a2d7b086ce232a5567bb117db2b3b3baca9fde4f167",
+      "fileBytes": 33886,
+      "vertexCount": 250,
+      "triangles": 400,
+      "groups": 1,
+      "bufferBytes": 16400,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "bow",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/bow/classic/bow_web.json",
+      "sha256": "fa4085bf3d4312b5a311349d6117766a18c3a2dea983356c8acf91cfbd026ebd",
+      "fileBytes": 384150,
+      "vertexCount": 2566,
+      "triangles": 4842,
+      "groups": 1,
+      "bufferBytes": 172748,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "rosette",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/rosette/classic/rosette_web.json",
+      "sha256": "94cdaade968e1f298c9ccf440f3ef271a48f5fdaa0f33307d341ad3b9b56d594",
+      "fileBytes": 249708,
+      "vertexCount": 1626,
+      "triangles": 3136,
+      "groups": 1,
+      "bufferBytes": 109872,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "ruffle",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/ruffle/classic/ruffle_web.json",
+      "sha256": "f8cce0b868f1898c26d8c810509829d1b6f27854abba4e9e3c7d6ca3c028528d",
+      "fileBytes": 135524,
+      "vertexCount": 896,
+      "triangles": 1788,
+      "groups": 1,
+      "bufferBytes": 60904,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "scroll",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/scroll/classic/scroll_web.json",
+      "sha256": "2ae92412f034243666f151b837e810f3c9c616753a51e1e53eebd483796942fc",
+      "fileBytes": 248755,
+      "vertexCount": 1626,
+      "triangles": 3136,
+      "groups": 1,
+      "bufferBytes": 109872,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "shell",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/shell/classic/shell_web.json",
+      "sha256": "7cde3fddf987fce84b676b8ce0f7cd0c37797d3677314d66f3c0b49dc53f0751",
+      "fileBytes": 249537,
+      "vertexCount": 1626,
+      "triangles": 3136,
+      "groups": 1,
+      "bufferBytes": 109872,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "star",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/star/classic/star_web.json",
+      "sha256": "aecfbd65ccdc2f6c612ca2908609bae81e1f83dd2b6a0fa9076bea76588b150a",
+      "fileBytes": 239444,
+      "vertexCount": 1626,
+      "triangles": 3136,
+      "groups": 1,
+      "bufferBytes": 109872,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "swag",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/swag/classic/swag_web.json",
+      "sha256": "1a7d08e9cf8d6e3ef1ffaa708bbf7599b66e5c667c86eae8d7de308f4e22081b",
+      "fileBytes": 249410,
+      "vertexCount": 1626,
+      "triangles": 3136,
+      "groups": 1,
+      "bufferBytes": 109872,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    },
+    {
+      "type": "swirl",
+      "variant": "classic",
+      "category": "piping",
+      "mesh": "assets/models/ccl-piping/swirl/classic/swirl_web.json",
+      "sha256": "7fbabb985aa819a378a080cf1eb55cbf73461f6da227ed7b3e7ee8ff1cdc1ad3",
+      "fileBytes": 311884,
+      "vertexCount": 2061,
+      "triangles": 3737,
+      "groups": 1,
+      "bufferBytes": 137838,
+      "textured": false,
+      "invalidNormals": 0,
+      "textures": []
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Workspace 2 Phase 7 - isolated arrangement harness</title>
+  <style>
+    *{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;margin:0;padding:1rem;background:#fff;color:#202020}
+    h1{font-size:1.5rem}main{display:grid;grid-template-columns:minmax(19rem,1fr) minmax(20rem,1fr);gap:1rem}
+    #preview{display:block;width:100%;height:65vh;border:1px solid #777}aside{position:sticky;top:1rem;align-self:start}
+    fieldset{margin:.8rem 0;padding:.8rem;border:1px solid #999}legend{font-weight:600}
+    label{display:block;margin:.5rem 0}input,select,button,textarea{font:inherit;max-width:100%}
+    input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:.35rem}button{padding:.5rem .7rem;margin:.25rem}
+    [role=status]{padding:.7rem;border:1px solid #777;white-space:pre-wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+    #fixture{min-height:8rem}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1269a8;outline-offset:2px}
+    @media(max-width:760px){main{display:block}aside{position:static}#preview{height:50vh}}
+  </style>
+</head>
+<body>
+  <h1>Workspace 2 Phase 7: isolated arrangement harness</h1>
+  <p><strong>Development fixture, not the integrated Builder.</strong> Uses real catalog meshes and shared placement validation.
+    Its in-memory transaction/history and fixture JSON are test substitutes, not the canonical persistence contract. No cart, quote, price or local storage writes.</p>
+  <main>
+    <aside>
+      <canvas id="preview" aria-label="Native WebGL cake arrangement preview" tabindex="0"></canvas>
+      <p id="render-status" role="status">Starting native renderer.</p>
+      <button type="button" id="turn-view">Turn view</button><button type="button" id="fit-view">Fit view</button>
+      <fieldset><legend>Structural preflight (test host only)</legend>
+        <label>Shape <select id="shape"><option>round</option><option>square</option></select></label>
+        <label>Tier count <input id="tiers" type="number" min="1" max="5" step="1" value="1"></label>
+        <label>Height profile <select id="height"><option>standard</option><option>tall</option></select></label>
+        <button type="button" id="structure">Validate and apply structure</button>
+      </fieldset>
+      <button type="button" id="undo">Reference-host Undo</button><button type="button" id="redo">Reference-host Redo</button>
+      <button type="button" id="save-fixture">Export test fixture JSON</button><button type="button" id="load-fixture">Restore test fixture JSON</button>
+      <label>Test fixture (not a share link or production save)<textarea id="fixture"></textarea></label>
+      <pre id="evidence" aria-live="polite"></pre>
+    </aside>
+    <section id="controls" aria-label="Arrangement controls"></section>
+  </main>
+  <script src="js/cake-models.js"></script>
+  <script src="js/decoration-pack-data.js"></script>
+  <script src="js/decoration-catalog.js"></script>
+  <script src="js/cake-decoration-assets.js"></script>
+  <script src="js/decoration-contact-data.js"></script>
+  <script src="js/decoration-placement.js"></script>
+  <script src="js/cake-details.js"></script>
+  <script src="js/cake-renderer.js"></script>
+  <script src="js/decoration-arrangements.js"></script>
+  <script src="js/decoration-groups.js"></script>
+  <script src="js/decoration-arrangement-session.js"></script>
+  <script src="js/decoration-arrangement-controls.js"></script>
+  <script src="tests/workspace2-arrangement-reference-host.js"></script>
+  <script src="tests/workspace2-arrangements-preview.js"></script>
+</body>
+</html>

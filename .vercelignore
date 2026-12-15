@@ -1,0 +1,4 @@
+# Not part of the live site: dev tests and the raw 3D model files
+# (the builder only uses js/cake-models.js, which is generated from them).
+tests/
+images/cake-bases/*.json

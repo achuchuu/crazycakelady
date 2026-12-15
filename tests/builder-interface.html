@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace 5 - real-browser interface checks</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 24px; color: #3b2418; background: #fff8f0; font: 16px/1.6 system-ui, sans-serif; }
+    h1 { line-height: 1.2; }
+    button, select { min-height: 44px; padding: 8px 14px; font: inherit; }
+    .tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .stage { overflow: auto; margin-top: 16px; border: 1px solid #7a6458; }
+    iframe { display: block; border: 0; background: white; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; background: white; }
+    :focus-visible { outline: 3px solid #a24f14; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <h1>Builder interface checks</h1>
+  <p>This uses the real local Builder, not a mocked DOM. It changes only the test frame's design; it does not save designs, add cart items, or send inquiries. A successful run is not screen-reader, physical-touch, or cross-browser certification.</p>
+  <div class="tools">
+    <button id="run" type="button">Run responsive checks</button>
+    <button id="download" type="button" disabled>Download results JSON</button>
+    <a href="../builder.html" target="_blank" rel="noopener">Open the Builder separately</a>
+  </div>
+  <p id="status" role="status">Ready to test in this browser.</p>
+  <pre id="results">No browser results yet.</pre>
+  <div class="stage"><iframe id="subject" title="Builder under test" width="1440" height="1000" src="../builder.html"></iframe></div>
+  <h2>Manual acceptance still required</h2>
+  <p>Tab and Shift+Tab through all six steps. Verify visible, unobscured focus; native select menus; screen-reader status announcements; browser zoom at 200% and 400%; reduced motion; high-contrast mode; touch scrolling outside the preview; native one-finger rotation and two-finger pinch inside it; and the onscreen keyboard in portrait and landscape. Check every long error, open disclosure and starter. Capture the real before/after views using the supplied comparison viewer.</p>
+  <script src="builder-interface-browser.js" defer></script>
+</body>
+</html>

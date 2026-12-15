@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Workspace 4 Round 2 scalability | Crazy Cake Lady</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; margin: 24px; max-width: 1000px; }
+    button { font: inherit; padding: 10px 16px; margin-right: 8px; }
+    canvas { display: block; width: 640px; height: 480px; max-width: none; touch-action: none; border: 1px solid; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .viewport { overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Workspace 4 Round 2 scalability</h1>
+  <p>This isolated harness bypasses Builder normalization for synthetic stress scenes only.
+    It does not modify production capacity, saved designs, prices, or the cart.</p>
+  <p>Use the same device, browser, viewport, device pixel ratio and test procedure for both versions.
+    CPU submission time and input-to-submission delay are not GPU time, displayed FPS, or physical input latency.</p>
+  <label for="fixture">Fixture family</label>
+  <select id="fixture">
+    <option value="stress">Overlapping stress grids: repeated, textured, full catalog</option>
+    <option value="valid">Placement-validated designs: pearls, roses, textured sequence</option>
+  </select>
+  <p>The available catalog has 101 variants, including 43 textured variants. Higher
+    counts repeat available variants; they are not 200 unique supplied meshes.
+    The validated fixture family records when placement fails at requested size.</p>
+  <button id="run" type="button">Run comparison procedure</button>
+  <button id="download" type="button" disabled>Save results JSON</button>
+  <p id="status" role="status">Not run.</p>
+  <div class="viewport"><canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Renderer stress scene"></canvas></div>
+  <pre id="results"></pre>
+  <script src="js/builder-catalog.js"></script>
+  <script src="js/cake-models.js"></script>
+  <script src="js/decoration-pack-data.js"></script>
+  <script src="js/decoration-catalog.js"></script>
+  <script src="js/decoration-contact-data.js"></script>
+  <script src="js/cake-decoration-assets.js"></script>
+  <script src="js/cake-details.js"></script>
+  <script src="tests/renderer-scale-fixtures.js"></script>
+  <script src="tests/renderer-scalability.js"></script>
+</body>
+</html>

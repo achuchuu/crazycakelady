@@ -2,6 +2,12 @@
 
 A static Web Design and Development project for a cake studio in Iloilo City. Visitors can browse cakes by occasion, customize a design, review an estimate and prepare an inquiry. Contact is a practice form. Freebies is a demonstration. The cart saves choices in this browser. The site takes no payments and submits no orders.
 
+## Team submission
+
+[Live site](https://crazycakelady.vercel.app/) · [Team members and contributions](TEAM-README.md#team) · [Final report](docs/final-documentation.md) · [PDF](docs/final-documentation.pdf) · [Screenshots](docs/screenshots/) · [Evidence](docs/evidence/) · [Individual write-ups and AI credits](docs/credits.md)
+
+The [original team README](TEAM-README.md), reports, source images and tests preserve the earlier submission. They refer to the file layout at [the team checkpoint](https://github.com/achuchuu/crazycakelady/tree/2bbddb139c1c700c569bd1149ae96273ed8869f3). Use the instructions below and [current test results](docs/TESTING.md) for the reorganized site. The original tests in `tests/` target the earlier scripts.
+
 ## Run locally
 
 From the folder containing `index.html`, run
