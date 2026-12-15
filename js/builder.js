@@ -813,6 +813,7 @@
     currentStep = clamp(index, 0, total - 1);
     const panels = root.querySelectorAll('[data-builder-panel]');
     panels.forEach((panel, i) => { panel.hidden = i !== currentStep; });
+    renderer?.setStep?.(currentStep);
     root.querySelectorAll('[data-builder-step]').forEach((button, i) => {
       if (i === currentStep)
         button.setAttribute('aria-current', 'step');
@@ -868,9 +869,12 @@
       autoFitStructure: Boolean(catalog),
       inputElement: viewport, frostings: extras.frostings, decorations: extras.decorations,
       onZoomLimits: ({ min, max }) => {
-        // Keep the focused button reachable at a limit. The renderer clamps activation.
-        document.getElementById('cake-zoom-out')?.setAttribute('aria-disabled', String(min));
-        document.getElementById('cake-zoom-in')?.setAttribute('aria-disabled', String(max));
+        for (const [id, disabled] of [['cake-zoom-out', min], ['cake-zoom-in', max]]) {
+          const button = document.getElementById(id);
+          if (!button) continue;
+          button.disabled = disabled;
+          button.setAttribute('aria-disabled', String(disabled));
+        }
       },
       onFrame: () => customUI?.positionHandles(),
       onDecorationStatus: value => customUI?.showAssetStatus(value),

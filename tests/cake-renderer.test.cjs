@@ -1162,7 +1162,7 @@ test('step navigation focuses the new heading and preserves selections, view and
   h.ids.get('cake-step-back').emit('click');assert.equal(h.ids.get('cake-step-filling').hidden,false);
   h.ids.get('cake-step-button-size').emit('click');assert.equal(h.ids.get('cake-step-size').hidden,false);
   assert.equal(JSON.stringify(h.api.getState()),design);assert.equal(JSON.stringify(h.builderViewer.getView()),pose);
-  assert.equal(h.events.length,0);assert.equal(h.frames.size,0);h.builderViewer.dispose();
+  h.tick(500);assert.equal(h.events.length,0);assert.equal(h.frames.size,0);h.builderViewer.dispose();
 });
 
 test('filling changes update price and summary once without selecting or repainting geometry', async () => {
@@ -2112,17 +2112,20 @@ test('Phase 2A fits every supported assembly through full turns and keeps maximu
   h.viewer.dispose();
 });
 
-test('Phase 2A preserves relative zoom and pose across resize and replacement, and Fit keeps the structural pivot', async () => {
+test('Phase 2A refits zoom and preserves pose across resize and replacement, and Fit keeps the structural pivot', async () => {
   const h = await boot({catalog:true, autoFitStructure:true, reduced:true});
   installDetails(h);
   const {viewer,canvas,input} = h;
   viewer.rotateYaw(.22);
   viewer.rotatePitch(-.41);
   viewer.adjustZoom(.25);
-  const {yaw,pitch,zoom} = viewer.getView();
+  const {yaw,pitch} = viewer.getView();
+  assert.ok(viewer.getView().zoom > 1);
   await viewer.update({shape:'square',tiers:5,weight:'3kg',message:'Birthday',messageStyle:'topper'});
   h.tick();
   const {pivotY} = viewer.getView();
+  assert.equal(viewer.getView().zoom, 1);
+  viewer.adjustZoom(.25);
   assert.notEqual(pivotY, .105);
   down(h,100,100,1,'touch'); down(h,200,100,2,'touch');
   canvas.clientWidth = input.clientWidth = 280;
@@ -2130,7 +2133,7 @@ test('Phase 2A preserves relative zoom and pose across resize and replacement, a
   viewer.requestDraw();
   h.tick();
   move(h,200,100,2);
-  assert.deepEqual({...viewer.getView()}, {yaw,pitch,zoom,pivotY});
+  assert.deepEqual({...viewer.getView()}, {yaw,pitch,zoom:1,pivotY});
   canvas.clientWidth = 0;
   viewer.requestDraw();
   h.tick();

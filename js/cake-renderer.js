@@ -37,7 +37,9 @@
         for (let k = 0; k < 8; k++) rows[row][k] -= amount * rows[col][k];
       }
     }
-    return new Float32Array(Array.from({ length: 16 }, (_, i) => rows[i % 4][4 + Math.floor(i / 4)]));
+    // The near plane is now 1/100 of camera distance. Preserve full precision
+    // when unprojecting it so the same screen point maps back to the same tier.
+    return Float64Array.from({ length: 16 }, (_, i) => rows[i % 4][4 + Math.floor(i / 4)]);
   }
   function transformPoint(matrix, point, w = 1) {
     return [0, 1, 2, 3].map(row => matrix[row] * point[0] + matrix[4 + row] * point[1]
@@ -128,15 +130,16 @@
   const CAMERA_DISTANCE = 7.1; // Shared framing fits the tallest cake through a full vertical turn.
   const wrapAngle = angle => ((angle % (2 * PI)) + 2 * PI) % (2 * PI);
   const MIN_ZOOM = 0.65, MAX_ZOOM = 1.70;
-  const FIT_MARGIN = .92; // Fraction of the shorter viewport axis occupied by a fitted bounding sphere.
-  const HALF_FOV_TAN = Math.tan(20 * PI / 180);
-  const CLOSE_CLEARANCE = 1.12;
+  const HALF_FOV = 20 * PI / 180;
+  const HALF_FOV_TAN = Math.tan(HALF_FOV);
+  const FIT_RATIO = 1.15 / Math.sin(HALF_FOV);
+  const CLOSE_CLEARANCE = 1.2, FAR_CLEARANCE = 4;
   const DRAG_TURN = PI / 2; // Dragging the longer viewport side turns either axis 90 degrees.
   const DRAG_SLOP = .0125; // Ignore initial jitter smaller than 1.25% of the shorter viewport side.
   const AXIS_BIAS = 1.2; // Wait for a clear direction before locking a short drag.
   const TRANSITION_MS = 160;
-  // Illustrative presentation sizes, not a mass-to-dimension conversion. The
-  // largest scale fits the existing full-turn framing; the camera never refits.
+  const motionDisabled = () => global.BuilderMotion ? !global.BuilderMotion.allowed() : global.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // Illustrative presentation sizes, not a mass-to-dimension conversion.
   const WEIGHT_SCALES = Object.freeze({ '1kg': .84, '2kg': .94, '3kg': 1.04 });
   const normalizeWeight = weight => typeof weight === 'string'
     && Object.hasOwn(WEIGHT_SCALES, weight) ? weight : '1kg';
@@ -171,6 +174,8 @@
     const vertex = `attribute vec3 aPos; attribute vec3 aNorm; attribute vec2 aPigment;
       attribute vec2 aAssetUv; attribute vec4 aAssetTangent;
       uniform mat4 uMVP; uniform mat3 uRotation;
+      uniform mediump vec4 uCut;
+      uniform mediump vec3 uSurface;
       uniform mediump float uAsset; uniform mat4 uAssetTransform;
       varying mediump vec2 vPigment;
       varying mediump vec2 vAssetUv; varying mediump vec4 vAssetTangent;
@@ -178,6 +183,12 @@
       void main(){
         vec4 position = vec4(aPos, 1.0);
         vec3 normal = aNorm;
+        if (uCut.z > 1.5) {
+          float r = mix(uCut.x, uCut.y, aPos.x);
+          float y = mix(uSurface.x, uSurface.y, aPos.y);
+          position.xyz = aPos.z < .5 ? vec3(-uCut.x, y, r) : vec3(-r, y, uCut.x);
+          normal = aPos.z < .5 ? vec3(-1.,0.,0.) : vec3(0.,0.,1.);
+        }
         if (uAsset > 0.5) {
           position = uAssetTransform * position;
           normal = normalize(mat3(uAssetTransform) * normal);
@@ -192,6 +203,10 @@
       uniform vec3 uColor; uniform float uOpacity;
       uniform vec3 uFinish; // grain, horizontal ridges, sheen multiplier
       uniform float uPattern;
+      uniform vec4 uCut; // plane offset, reach, mode, half size
+      uniform vec3 uSponge, uFilling, uGanache;
+      uniform sampler2D uCrumb;
+      uniform float uCm;
       uniform vec3 uSurface; // bottom Y, top Y, board material flag
       uniform vec3 uContact; // upper tier bottom cap half-widths X/Z, visible opacity
       uniform float uContactCorner;
@@ -228,6 +243,29 @@
         return nearTier * upward * nearTop * uContact.z;
       }
       void main(){
+        if (uCut.z > 1.5) {
+          float height = uSurface.y - uSurface.x;
+          float h = (vPosition.y - uSurface.x) / height;
+          float radius = uSquare > .5 ? max(abs(vPosition.x),abs(vPosition.z)) : length(vPosition.xz);
+          float y = vPosition.y - uSurface.x;
+          float rim = min(uCut.w - radius, min(y, height - y)) / uCm;
+          if (rim < -.01) discard;
+          // Match at the join, but sample different crumbs on either face.
+          vec2 cm = vec2(vPosition.z + vPosition.x, y) / uCm;
+          float wave = .10 * sin(cm.x * 1.2) + .05 * sin(cm.x * 2.3);
+          float band = min(abs(cm.y - .34 * height / uCm - wave),
+                           abs(cm.y - .66 * height / uCm + wave));
+          float crumb = texture2D(uCrumb, cm / 18.).r * 2. - 1.;
+          vec3 layer = mix(uFilling, uSponge * (1. + .06 * crumb), smoothstep(.44,.56,band));
+          layer = mix(uGanache, layer, smoothstep(.43,.51,rim));
+          layer = mix(uColor, layer, smoothstep(.19,.27,rim));
+          // Matte cut surfaces use diffuse shading only, with no icing gloss.
+          float shade = .84 + .12*step(.5,vLocalNorm.z) + .04*h;
+          shade *= .86 + .14*smoothstep(0.,.25,radius);
+          gl_FragColor = vec4(layer*shade*uOpacity,uOpacity);
+          return;
+        }
+        if (uCut.z > .5 && vPosition.x < -uCut.x && vPosition.z > uCut.x) discard;
         vec3 n = normalize(vNorm);
         if(uAsset > 0.5 && !gl_FrontFacing) n = -n;
         float roughness = uMaterial.x;
@@ -318,6 +356,9 @@
       });
       if (!this.gl)
         throw Error('The 3D preview is unavailable in this browser.');
+      this.step = 0;
+      this.cut = 0;
+      this.layerColors = new Float32Array(9);
       this.view = { ...DEFAULT_VIEW };
       this.autoFitStructure = options.autoFitStructure === true;
       this.cameraBounds = null;
@@ -376,6 +417,7 @@
         this.details?.assets?.dispose(false);
         // Lost-context handles cannot be reused. Drop renderer-owned references;
         // CPU asset promises remain owned by the existing shared asset cache.
+        this.cutBuffer = this.crumbTexture = null;
         this.details = null;
         this.previews.clear();
         this.previewRevision++;
@@ -442,6 +484,12 @@
       const gl = this.gl;
       this.program = createProgram(gl);
       this.loc = {
+        cut: gl.getUniformLocation(this.program, 'uCut'),
+        sponge: gl.getUniformLocation(this.program, 'uSponge'),
+        filling: gl.getUniformLocation(this.program, 'uFilling'),
+        ganache: gl.getUniformLocation(this.program, 'uGanache'),
+        crumb: gl.getUniformLocation(this.program, 'uCrumb'),
+        cm: gl.getUniformLocation(this.program, 'uCm'),
         pos: gl.getAttribLocation(this.program, 'aPos'),
         pigment: gl.getAttribLocation(this.program, 'aPigment'),
         assetUv: gl.getAttribLocation(this.program, 'aAssetUv'),
@@ -674,6 +722,93 @@
     getRotationMatrix() { return matMul(rotateX(this.view.pitch), rotateY(this.view.yaw)); }
     // Builder owns the design. Only a different shape/tier selection changes
     // which cached meshes are drawn; color and weight update uniforms/transforms.
+    // Presentation-only transitions share the existing on-demand render loop.
+    _stepView() {
+      if (this.step === 1 && !this.gallery)
+        return { yaw: 35 * PI / 180, pitch: 28 * PI / 180, cut: 1 };
+      return { yaw: this.gallery || this.step === 3 ? 0 : DEFAULT_VIEW.yaw,
+        pitch: this.step === 3 ? .96 : DEFAULT_VIEW.pitch, cut: 0 };
+    }
+    setStep(step) {
+      if (step === this.step) return;
+      this.step = step;
+      if (this.cameraBounds) this.cameraBounds.baselineRadius = this.cameraBounds.visualRadius;
+      this.sceneMove = { start: performance.now(), ...this._stepView(), from: this.cut,
+        oldYaw: this.view.yaw, oldPitch: this.view.pitch, oldZoom: this.view.zoom };
+      if (motionDisabled())
+        this._moveScene(Infinity);
+      this.requestDraw();
+    }
+    _moveScene(now) {
+      const move = this.sceneMove;
+      if (move) {
+        const t = smoother((now - move.start) / 380);
+        this.cut = move.from + (move.cut - move.from) * t;
+        if (!move.manual) {
+          this._setZoom(move.oldZoom + (1 - move.oldZoom) * t);
+          this.view.pitch = wrapAngle(move.oldPitch + (wrapAngle(move.pitch - move.oldPitch + PI) - PI)*t);
+          this.view.yaw = wrapAngle(move.oldYaw + (wrapAngle(move.yaw - move.oldYaw + PI) - PI)*t);
+        }
+        if (t >= 1) this.sceneMove = null;
+      }
+      const fade = this.layerFade;
+      if (fade) {
+        const t = smoother((now - fade.start) / 200);
+        for (let i=0; i<9; i++) this.layerColors[i] = fade.from[i] + (fade.to[i]-fade.from[i])*t;
+        if (t >= 1) this.layerFade = null;
+      }
+    }
+    _makeCrumbTexture() {
+      const gl = this.gl, canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, 512, 512);
+      // Seed once per context so the crumb stays put across flavor changes.
+      let seed = 717;
+      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      for (let i = 0; i < 9000; i++) {
+        const x = random() * 512, y = random() * 512, r = 1 + 4 * random() ** 3;
+        const tone = random() < .5 ? '0,0,0' : '255,255,255';
+        const spot = ctx.createRadialGradient(x, y, 0, x, y, r);
+        spot.addColorStop(0, 'rgba(' + tone + ',.84)');
+        spot.addColorStop(1, 'rgba(' + tone + ',0)');
+        ctx.fillStyle = spot;
+        ctx.beginPath();
+        ctx.ellipse(x, y, r, r * (.45 + random() * .55), random() * PI, 0, 2 * PI);
+        ctx.fill();
+      }
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      const ext = gl.getExtension('EXT_texture_filter_anisotropic');
+      if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT,
+        gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT));
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return texture;
+    }
+    _updateLayers(state) {
+      const catalog = global.BuilderCatalog;
+      if (!catalog?.flavors) return;
+      const key = state.flavor + '/' + state.filling + '/' + state.ganache;
+      if (key === this.layerKey) return;
+      const colors = [
+        catalog.flavors.find(item => item.id === state.flavor)?.sliceColor || catalog.flavors[0].sliceColor,
+        catalog.fillingIllustrations[state.filling] || '#B9957B',
+        state.ganache === 'chocolate' ? '#654330' : '#EAD9B8'
+      ].flatMap(color => this._colorChannels(color));
+      if (this.layerKey && this.step === 1 && !motionDisabled()) {
+        this.layerFade = { start: performance.now(), from: this.layerColors.slice(), to: colors };
+      } else {
+        this.layerFade = null;
+        this.layerColors.set(colors);
+      }
+      this.layerKey = key;
+      if (this.cut || this.step === 1) this.requestDraw();
+    }
     update(state) {
       const changedBase = this.gallery?.id !== state.inspiredBy?.id;
       if (changedBase) {
@@ -681,14 +816,19 @@
         this.current = [];
         this.transition = null;
         this._invalidateScene();
-        this.view.zoom = DEFAULT_VIEW.zoom;
-        this.view.yaw = state.inspiredBy ? 0 : DEFAULT_VIEW.yaw;
       }
       this.gallery = state.inspiredBy;
+      if (changedBase) {
+        this.sceneMove = null;
+        const { yaw, pitch, cut } = this._stepView();
+        Object.assign(this.view, { yaw, pitch, zoom: 1 });
+        this.cut = cut;
+      }
       if (this.gallery && !changedBase) {
         this.models.get(this.modelKey())?.colors(this.gallery.partColors);
         this.requestDraw();
       }
+      this._updateLayers(state);
       // A committed snapshot supersedes any temporary render-only preview.
       this.clearDecorationPreview();
       this.setWeight(state.weight);
@@ -734,7 +874,7 @@
         return this.weight;
       const now = performance.now(), from = this._sizeAt(now), to = WEIGHT_SCALES[next];
       this.weight = next;
-      if (immediate || global.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      if (immediate || motionDisabled()
         || Math.abs(from - to) < 1e-8) {
         this.sizeScale = to;
         this.sizeTransition = null;
@@ -742,7 +882,7 @@
       else {
         this.sizeTransition = { from, to, started: now, duration: TRANSITION_MS };
       }
-      this._constrainZoom();
+      if (this.cameraBounds) this._refreshFitBaseline();
       this._reanchor();
       this.requestDraw();
       return this.weight;
@@ -763,18 +903,22 @@
       const pitch = rotateX(this.view.pitch), yaw = rotateY(this.view.yaw);
       const scale = this._sizeAt(now);
       const pivot = this.cameraBounds?.center || [0, this.view.pivotY ?? PIVOT_Y, 0];
-      const model = matMul(yaw, matMul(uniformScale(scale), translate(-pivot[0], -pivot[1], -pivot[2])));
-      const fov = 2 * Math.atan(HALF_FOV_TAN / Math.min(1, aspect));
+      const drop = this.cameraBounds ? this.cut * this.cameraBounds.structuralRadius * .02 : 0;
+      const model = matMul(yaw, matMul(uniformScale(scale), translate(-pivot[0], drop - pivot[1], -pivot[2])));
+      let fov = 2 * Math.atan(HALF_FOV_TAN / Math.min(1, aspect));
       let distance = CAMERA_DISTANCE / this.view.zoom;
       let near = .1, far = 70;
       if (this.cameraBounds) {
-        const radius = this._depthRadius() * scale;
-        const zoom = clamp(this.view.zoom, MIN_ZOOM, this._maxZoom(scale));
-        distance = Math.max(this._fitDistance(scale) / zoom, radius * CLOSE_CLEARANCE);
-        // A sphere remains in front of the lens throughout both complete turns.
-        // Keep the depth interval close to that sphere for better depth precision.
-        near = (distance - radius) * .75;
-        far = distance + radius * 1.15;
+        const radius = this.cameraBounds.visualRadius * scale;
+        distance = clamp(this._fitDistance(scale, aspect) / this.view.zoom,
+          radius * CLOSE_CLEARANCE, radius * FAR_CLEARANCE);
+        // Very narrow canvases run out of dolly travel at 4R. Widen the
+        // vertical lens only for the remaining portrait compensation.
+        fov = 2 * Math.atan(HALF_FOV_TAN * Math.max(1, FIT_RATIO / (FAR_CLEARANCE * aspect)));
+        const depth = this._depthRadius() * scale;
+        distance = Math.max(distance, depth * CLOSE_CLEARANCE);
+        near = distance / 100;
+        far = distance + depth * 1.15;
       }
       const view = matMul(translate(0, 0, -distance), pitch);
       const projection = perspective(fov, aspect, near, far);
@@ -847,20 +991,18 @@
           radius = Math.max(radius, this._structureRadius(item.mesh, bounds.center));
       return radius;
     }
-    _fitDistance(scale) {
-      // This lens holds the shorter axis at 40°. A sphere fits from every angle:
-      // distance = radius / sin(atan(tan(half FOV) * visible fraction)).
-      // Partial compensation still lets the requested weight show a size difference.
-      const fitScale = scale * (1 + .2 * (WEIGHT_SCALES['3kg'] - scale));
-      return this.cameraBounds.baselineRadius * fitScale * Math.hypot(1, 1 / (HALF_FOV_TAN * FIT_MARGIN));
+    _fitDistance(scale, aspect = this.viewportSize?.aspect || 1) {
+      const ratio = Math.min(FAR_CLEARANCE, FIT_RATIO / Math.min(1, aspect));
+      return this.cameraBounds.baselineRadius * scale * ratio;
     }
-    _maxZoom(scale = WEIGHT_SCALES[this.weight]) {
-      if (!this.cameraBounds)
-        return MAX_ZOOM;
-      return Math.max(MIN_ZOOM, this._fitDistance(scale) / (this.cameraBounds.visualRadius * scale * CLOSE_CLEARANCE));
+    _minZoom() {
+      return this.cameraBounds ? this._fitDistance(1) / (this.cameraBounds.visualRadius * FAR_CLEARANCE) : MIN_ZOOM;
+    }
+    _maxZoom() {
+      return this.cameraBounds ? this._fitDistance(1) / (this.cameraBounds.visualRadius * CLOSE_CLEARANCE) : MAX_ZOOM;
     }
     _reportZoomLimits() {
-      const limits = [this.view.zoom <= MIN_ZOOM, this.view.zoom >= this._maxZoom()];
+      const limits = [this.view.zoom <= this._minZoom(), this.view.zoom >= this._maxZoom()];
       if (limits[0] !== this.zoomLimits?.[0] || limits[1] !== this.zoomLimits?.[1]) {
         this.zoomLimits = limits;
         this.onZoomLimits?.({ min: limits[0], max: limits[1] });
@@ -871,11 +1013,13 @@
     }
     _refreshFitBaseline() {
       this.cameraBounds.baselineRadius = this.cameraBounds.visualRadius;
-      this._constrainZoom();
+      if (this.sceneMove) this.sceneMove.oldZoom = 1;
+      this._setZoom(1);
     }
     rotateYaw(radians) {
       if (!Number.isFinite(radians))
         return;
+      if (this.sceneMove) this.sceneMove.manual = true;
       this.view.yaw = wrapAngle(this.view.yaw + radians);
       this._reanchor();
       this.requestDraw();
@@ -883,6 +1027,7 @@
     rotatePitch(radians) {
       if (!Number.isFinite(radians))
         return;
+      if (this.sceneMove) this.sceneMove.manual = true;
       this.view.pitch = wrapAngle(this.view.pitch + radians);
       this._reanchor();
       this.requestDraw();
@@ -890,7 +1035,7 @@
     _setZoom(value) {
       if (!Number.isFinite(value))
         return;
-      const zoom = clamp(value, MIN_ZOOM, this._maxZoom());
+      const zoom = clamp(value, this._minZoom(), this._maxZoom());
       if (zoom !== this.view.zoom) {
         this.view.zoom = zoom;
         this.requestDraw();
@@ -898,13 +1043,17 @@
       this._reportZoomLimits();
     }
     adjustZoom(delta) {
+      if (this.sceneMove) this.sceneMove.manual = true;
       if (Number.isFinite(delta))
         this._setZoom(this.cameraBounds ? this.view.zoom * Math.exp(clamp(delta, -20, 20)) : this.view.zoom + delta);
       this._reanchor();
     }
     resetView() {
       this._cancelInput();
-      this.view = { ...DEFAULT_VIEW };
+      this.sceneMove = null;
+      const { yaw, pitch, cut } = this._stepView();
+      this.cut = cut;
+      this.view = { yaw, pitch, zoom: 1 };
       if (this.cameraBounds) {
         this.view.pivotY = this.cameraBounds.center[1];
         this.fitView();
@@ -1042,6 +1191,7 @@
         if (!this.pointers.has(event.pointerId) || !this.gesture
           || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY))
           return;
+        if (this.sceneMove) this.sceneMove.manual = true;
         const pointer = this.pointers.get(event.pointerId);
         pointer.x = event.clientX;
         pointer.y = event.clientY;
@@ -1163,9 +1313,8 @@
       }
       const aspect = width / height;
       if (width !== this.viewportSize?.width || height !== this.viewportSize?.height) {
-        const wasMeasured = Boolean(this.viewportSize);
         this.viewportSize = { width, height, aspect };
-        if (wasMeasured && this.cameraBounds)
+        if (this.cameraBounds)
           this._refreshFitBaseline();
         this._reanchor();
       }
@@ -1184,6 +1333,12 @@
     _drawMesh(mesh, opacity, visibleOpacity) {
       const gl = this.gl;
       gl.uniform1f(this.loc.asset, 0);
+      const body = mesh.material === 'cake';
+      const slice = body && this.drawCut;
+      const half = mesh.halfSize?.[0];
+      const offset = slice ? half * (1 - this.cut) * (mesh.square ? 1 : Math.SQRT1_2) : 0;
+      const reach = !slice ? 0 : mesh.square ? half : Math.sqrt(Math.max(0,half*half - offset*offset));
+      if (this.drawCut) gl.uniform4f(this.loc.cut,offset,reach,slice ? 1 : 0,half || 0);
       const tier = Number(mesh.name?.replace('tier_', '')) - 1;
       gl.uniform3fv(this.loc.color, mesh.color || (mesh.material === 'board' ? [.962, .922, .860]
         : this.tierColors[tier] ? this._colorChannels(this.tierColors[tier]) : this.cakeColor));
@@ -1205,6 +1360,21 @@
       gl.vertexAttribPointer(this.loc.normal, 3, gl.FLOAT, false, 24, 12);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.index);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+      if (slice) {
+        // Two cut faces share a unit buffer across all tiers and shapes. The
+        // shader projects the free edge onto the cylinder or square wall.
+        if (!this.cutBuffer) {
+          this.cutBuffer = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER,this.cutBuffer);
+          gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([
+            0,0,0, 1,0,0, 0,1,0, 0,1,0, 1,0,0, 1,1,0,
+            0,0,1, 0,1,1, 1,0,1, 0,1,1, 1,1,1, 1,0,1
+          ]),gl.STATIC_DRAW);
+        } else gl.bindBuffer(gl.ARRAY_BUFFER,this.cutBuffer);
+        gl.vertexAttribPointer(this.loc.pos,3,gl.FLOAT,false,12,0);
+        gl.uniform4f(this.loc.cut,offset,reach,2,half);
+        gl.drawArrays(gl.TRIANGLES,0,12);
+      }
     }
     _drawAssetInstances(instances, alphaFor) {
       if (!instances.some(instance => instance.mesh))
@@ -1313,11 +1483,26 @@
           return;
         }
       }
+      if (!force) this._moveScene(now);
+      this.drawCut = !this.gallery && !force && this.cut > .0001;
       const visible = this._weightsAt(now);
       const matrices = this.getMatrices(aspect, now);
       const { model, view, mvp } = matrices, rotation = this.getRotationMatrix();
       const visibleOpacity = new Map(visible.map(item => [item.mesh, item.opacity]));
       gl.useProgram(this.program);
+      if (this.drawCut) {
+        gl.activeTexture(gl.TEXTURE0 + 4);
+        this.crumbTexture ||= this._makeCrumbTexture();
+        gl.bindTexture(gl.TEXTURE_2D, this.crumbTexture);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(this.loc.crumb, 4);
+        // Use the same 28 cm reference base as the existing model assets.
+        gl.uniform1f(this.loc.cm, surfaces[0].halfSize[0] * 2 / 28);
+        const c = this.layerColors;
+        gl.uniform3f(this.loc.sponge,c[0],c[1],c[2]);
+        gl.uniform3f(this.loc.filling,c[3],c[4],c[5]);
+        gl.uniform3f(this.loc.ganache,c[6],c[7],c[8]);
+      }
       gl.uniformMatrix4fv(this.loc.mvp, false, mvp);
       const orientation = new Float32Array([
         rotation[0], rotation[1], rotation[2], rotation[4], rotation[5], rotation[6],
@@ -1344,7 +1529,8 @@
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       }
-      if (this.details && top) {
+      if (this.drawCut) gl.uniform4f(this.loc.cut,0,0,0,0);
+      if (this.details && top && !this.drawCut) {
         try {
           const alphaFor = tier => visibleOpacity.get(surfaces[(tier || surfaces.length) - 1]) || 0;
           gl.enable(gl.BLEND);
@@ -1388,7 +1574,7 @@
         this.frameMatrices = null;
         this.frameProjection = null;
       }
-      if (this.transition || this.sizeTransition)
+      if (this.transition || this.sizeTransition || this.sceneMove || this.layerFade)
         this.requestDraw();
     }
     // Top-face handles use the same tier surface as the rendered details.
@@ -1696,10 +1882,15 @@
       if (!(this.canvas.clientWidth > 0 && this.canvas.clientHeight > 0))
         throw Error('Show the 3D preview before exporting its image. Download JSON to keep the exact design.');
 
-      const view = { ...this.view };
+      const view = { ...this.view }, cut = this.cut;
       const bounds = this.cameraBounds, baseline = bounds?.baselineRadius;
       const now = performance.now() + TRANSITION_MS + 1;
       try {
+        // Export a whole cake even from the Flavors inspection camera.
+        if (cut) {
+          this.cut = 0;
+          Object.assign(this.view, DEFAULT_VIEW);
+        }
         this._draw(now, true);
         if (bounds) {
           this._updateCameraDetails({ constrain: false });
@@ -1711,9 +1902,11 @@
         return this.snapshot(size, options);
       } finally {
         this.view = view;
+        this.cut = cut;
         if (bounds) bounds.baselineRadius = baseline;
         if (!this.disposed && !this.contextLost) {
           this._draw(now, true);
+          if (this.cut) this.requestDraw();
           this._reportZoomLimits();
         }
       }
@@ -1784,6 +1977,8 @@
           this.gl.deleteBuffer(mesh.buffer);
           this.gl.deleteBuffer(mesh.index);
         }
+      if (this.cutBuffer) this.gl.deleteBuffer(this.cutBuffer);
+      if (this.crumbTexture) this.gl.deleteTexture(this.crumbTexture);
       this.details?.dispose();
       this.details = null;
       this.previews.clear();

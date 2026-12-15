@@ -257,7 +257,10 @@ test('presentation source does not write state/storage or intercept renderer poi
   assert.doesNotMatch(source, /\.setState\s*\(|localStorage|sessionStorage|new\s+CakeRenderer|preventDefault\([^)]*pointer|setPointerCapture/);
   assert.doesNotMatch(source, /['"](?:pointerdown|pointermove|touchstart|touchmove|wheel)['"]/);
   assert.match(read('css/builder.css'), /touch-action:\s*none/);
-  assert.doesNotMatch(read('css/builder-studio.css'), /position:\s*fixed/);
+  const studio = read('css/builder-studio.css');
+  // Only the mobile price bar is viewport-fixed. Keep pointer surfaces in flow.
+  assert.match(studio, /@media\s*\(max-width:\s*900px\)\s*\{[^@]*?\.cake-builder__step-footer\s*\{\s*position:\s*fixed/);
+  assert.equal(studio.match(/position:\s*fixed/g)?.length, 1);
   assert.match(read('css/builder-studio.css'), /data-interface-filtered/);
 });
 test('new DOM module is after its dependencies and all local script/style paths exist', () => {

@@ -291,7 +291,8 @@ test('W1 picking: exposed blueberry triangles remain selectable behind a larger 
   const before=h.api.getCommittedState(),history=h.api.getHistoryStatus();
   const box=h.viewer.getInstanceTransform('back').bounds,center=h.viewer.projectPoint(box.map(([a,b])=>(a+b)/2));
   assert.equal(h.viewer.pickDecoration(center.x,center.y).id,'front','occluded center does not select through topper');
-  const exposed={x:center.x+3,y:center.y+5},hit=h.viewer.pickDecoration(exposed.x,exposed.y);
+  // At the fitted 1.15 distance factor, the exposed sliver is two pixels right.
+  const exposed={x:center.x+2,y:center.y+5},hit=h.viewer.pickDecoration(exposed.x,exposed.y);
   assert.equal(hit.id,'back');assert.equal(hit.approximate,false,'actual supplied triangles, not marker bounds');
   h.event('pointerdown',center);h.event('pointerup',center);assert.equal(h.api.getState().selectedId,'front');
   h.event('pointerdown',exposed);h.event('pointerup',exposed);assert.equal(h.api.getState().selectedId,'back');
