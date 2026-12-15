@@ -1,5 +1,24 @@
 # Course requirements check
 
+## Submission status
+
+| Requirement | How it is met and where to check | Status |
+| --- | --- | --- |
+| Vanilla static site | Seven HTML entries, local CSS and ES modules. See builder.html 569–570. No package manifest, build system, server code, import map or remote JS. Only Google Fonts supplies an external stylesheet. | Met locally |
+| Graphics and prohibited libraries | js/builder/viewer/preview.js 94 starts native WebGL, glb.js 5 reads models and reference.js 168 mounts Gallery geometry. No three.js, UI framework or third-party loader. | Met |
+| Home, About, products, Contact | Main headings in index.html 69, about.html 67, cakes.html 69, contact.html 61. Extras in freebies.html 66, cart.html 61 and builder.html 74. | Met |
+| Menu and navigation | js/shared/nav.js 14 setMenuOpen and 88 updateBackToTop. js/pages/home.js 15 showOccasion. | Passed |
+| Form | js/pages/contact.js 134 validateField, 145 validateAll, 157 showSummary. contact.html 86 and 186 disclose local practice only. Lines 90 and 184 announce feedback. | Passed |
+| Catalog and cart | js/pages/gallery.js 29 applyFilter, js/pages/freebies.js 84 togglePastry, js/shared/cart-store.js 242 updateQty and 247 removeItem. Demo disclosure in freebies.html 62. Inquiry limits in cart.html 98–107 and 144–150. | Passed |
+| Builder | js/builder/state/store.js 155 setState, state/history.js 17 remember, ui/connect.js 54 subscribeViews, logic/pricing.js 111 calculatePrice and logic/serialize.js 305 share. | Ten matching designs and estimates |
+| Responsive and accessible controls | css/base.css 70 focus ring, js/builder/ui/components/choices.js 5–30 radio groups and keyboard handling. Four widths and 48 states checked. See [testing](TESTING.md). | Automated checks passed |
+| Static paths and assets | 1,152 references checked using exact case. All 29 GLBs used. No broken internal paths, 404s or unused website files found. | Passed |
+| Maintainability | 70 lines in the builder entry and a dedicated module for each step. 43 functions still exceed 40 lines. The longest is the 73-line placement search. Some geometric and validation routines retain deeper nesting. | Partial |
+| Business facts and attribution | See the inventory below and [credits](THIRD-PARTY.md). Confirm business facts, photo permission and asset licenses. | Owner review |
+| Deployment | Clean clone served from the repository root without dependencies. No production deployment or external submission performed. | Live test pending |
+
+The eleven files above 1 MiB are required by the Gallery. In `assets/models/cakes/` they are `birthday-blueberry-rectangular.glb`, `birthday-draped-floral.glb`, `birthday-three-tier-sculpted.glb`, `christening-wavy-fluted-cross.glb`, `custom-moana.glb`, `custom-star-wars.glb`, `sculpted-robot-cake.glb`, `tulip-vase-cake.glb`, `wedding-greenery-citrus.glb`, `wedding-two-tier-sheer.glb` and `white-cross-peony-cake.glb`. Each is selected on demand.
+
 ## Findings before cleanup
 
 The local baseline is commit 4927c23 on polish. The tag before-polish marks the earlier starting commit f134af9. The two differ because the working copy already included the new builder and assets.
@@ -24,10 +43,10 @@ The local baseline is commit 4927c23 on polish. The tag before-polish marks the 
 
 The public statements are project inputs. The studio should check the claims, numbers and destinations before launch.
 
-- Home introduces a fine art cake business in Iloilo and a starting price of ₱6,000. About lines 84–171 describe a November 2019 start, a home studio, long working days, founders Sofia and Paul, limited capacity, materials, process and a ₱600 custom sketch. The follower claim on line 255 is dated November 2026. Confirm those statements and the featured cake descriptions.
-- The October 2025 guide in About lines 198–223 and js/builder-data.js 72 onward lists one standard tier ₱6,000, tall ₱10,000, two ₱15,000, three ₱25,000, four ₱40,000 and five ₱60,000. Only the bottom tier is edible in the standard multi tier estimate. A custom quote is needed for an all edible stack. Confirm the guide and the ten servings per kg estimate.
-- The sample square surcharge is ₱100. Chocolate and vanilla fillings add zero. Ube, mocha and strawberry add ₱100 each. Smooth adds zero and other finishes need a quote. Sample piece prices are candle zero, star and heart ₱50 each, strawberry ₱30, sprinkles ₱20, flower ₱40, macaron ₱60 and birthday topper ₱80. Variants without a price require review. Greenery is included. Historical fallback values ₱800, ₱1,500, ₱2,200 and ₱500 per extra tier do not set the active guide.
-- About lines 234–248 list pickup from 1 to 5 pm, delivery subject to availability, Iloilo from ₱300, Guimaras and Carles ₱4,000 each, Capiz ₱5,000, Aklan ₱6,000, Antique ₱7,000, Boracay ₱8,000 and outside Panay from ₱15,000. Check every rate and date with the owner.
+- Home line 221 lists the starting amount. Home introduces a fine art cake business in Iloilo and a starting price of ₱6,000. About lines 85–171 describe a November 2019 start, a home studio, long working days, founders Sofia and Paul, limited capacity, materials, process and a ₱600 custom sketch. The follower claim on line 252 is dated November 2026. Confirm those statements and the featured cake descriptions.
+- The October 2025 guide in About lines 195–223 and js/builder/data/prices.js 1–17 lists one standard tier ₱6,000, tall ₱10,000, two ₱15,000, three ₱25,000, four ₱40,000 and five ₱60,000. Only the bottom tier is edible in the standard multi tier estimate. A custom quote is needed for an all edible stack. Confirm the guide and the ten servings per kg estimate.
+- The sample amounts come from js/builder/data/prices.js and js/builder/data/options.js. The sample square surcharge is ₱100. Chocolate and vanilla fillings add zero. Ube, mocha and strawberry add ₱100 each. Smooth adds zero and other finishes need a quote. Sample piece prices are candle zero, star and heart ₱50 each, strawberry ₱30, sprinkles ₱20, flower ₱40, macaron ₱60 and birthday topper ₱80. Variants without a price require review. Greenery is included. Historical fallback values ₱800, ₱1,500, ₱2,200 and ₱500 per extra tier do not set the active guide.
+- About lines 228–245 list pickup from 1 to 5 pm, delivery subject to availability, Iloilo from ₱300, Guimaras and Carles ₱4,000 each, Capiz ₱5,000, Aklan ₱6,000, Antique ₱7,000, Boracay ₱8,000 and outside Panay from ₱15,000. Check every rate and date with the owner.
 - Contact lines 67–79 give Alta Tierra Village, Jaro, Iloilo City 5000, +639613292717 and 9 am to 5 pm. Confirm the number, hours, pickup distinction and Maps pin.
 - Gallery shows examples for inquiry. Freebies are explicitly a three item demo at zero. The contact page checks input and prepares a copyable summary. The cart stores an inquiry locally and does not place an order or take payment.
 
