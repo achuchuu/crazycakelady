@@ -833,7 +833,7 @@
     if (cartAction)
       cartAction.hidden = currentStep !== total - 1;
     if (moveFocus) {
-      const heading = panels[currentStep]?.querySelector('h3');
+      const heading = document.getElementById(panels[currentStep]?.getAttribute?.('aria-labelledby')) || panels[currentStep]?.querySelector('h3');
       if (!window.BuilderWorkspace?.focusStep(heading))
         heading?.focus();
     }

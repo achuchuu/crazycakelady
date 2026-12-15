@@ -653,3 +653,23 @@ body.builder-page main:has(.cake-studio) { border-bottom:56px solid var(--color-
     position:absolute;
   }
 }
+
+/* The ribbon and heading share a stationary row above the scrollport. */
+.cake-studio .cake-builder__steps .studio-orientation {
+  justify-content:flex-start; gap:6px 12px; flex-wrap:wrap;
+}
+.cake-studio .studio-orientation .cake-builder__step-title {
+  margin:0; font-size:clamp(25px,2.3vw,34px);
+}
+.cake-studio .studio-orientation #cake-subtabs { margin-left:auto; }
+.cake-studio .cake-studio__decoration-heading:not(:has(h3)) { display:none; }
+.builder-page .cake-studio:is(.cake-studio--bounded,.cake-studio--compact) .cake-studio__options {
+  min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable;
+  scroll-padding-top:var(--panel-head);
+  --edge-fade:linear-gradient(to bottom, transparent, black var(--fade-top,0px),
+    black calc(100% - var(--fade-bottom,0px)), transparent);
+  -webkit-mask-image:var(--edge-fade);
+  mask-image:var(--edge-fade);
+}
+.cake-studio__options.has-above { --fade-top:10px; }
+.cake-studio__options.has-below { --fade-bottom:12px; }

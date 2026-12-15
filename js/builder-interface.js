@@ -180,7 +180,7 @@
     });
     listen(byId('cake-jump-options'), 'click', () => {
       const panel = [...root.querySelectorAll('[data-builder-panel]')].find(node => !node.hidden);
-      focusStep(panel?.querySelector('h3'));
+      focusStep(byId(panel?.getAttribute('aria-labelledby')));
     });
     const remove = byId('cake-decoration-remove');
     listen(remove, 'click', () => {

@@ -32,7 +32,35 @@
   });
   picker.append(previewJump);
   nav.prepend(picker);
+  // Keep the original labelled headings and tab order. Only options scroll.
+  const ribbon = byId('cake-step-progress');
+  const sections = [...body.querySelectorAll('[data-builder-panel]')];
+  const titles = sections.map(section => byId(section.getAttribute('aria-labelledby')));
+  ribbon.after(...titles);
+  function syncHeading() {
+    titles.forEach((title, i) => { title.hidden = sections[i].hidden; });
+  }
+  // A tall card may exceed the scrollport minus scroll-padding. Keep its
+  // focus outline clear of both fades, including when tabbing backwards.
+  body.addEventListener('focusin', event => {
+    if (!event.target.matches(':focus-visible') || body.scrollHeight <= body.clientHeight) return;
+    const box = body.getBoundingClientRect(), control = event.target.getBoundingClientRect();
+    const inset = Math.min(14, Math.max(0, (box.height - control.height) / 2));
+    if (control.top < box.top + inset) body.scrollTop += control.top - box.top - inset;
+    else if (control.bottom > box.bottom - inset) body.scrollTop += control.bottom - box.bottom + inset;
+  });
+  function updateEdges() {
+    body.classList.toggle('has-above', body.scrollTop > 1);
+    body.classList.toggle('has-below', body.scrollHeight - body.clientHeight - body.scrollTop > 1);
+  }
+  const panelObserver = new ResizeObserver(() => {
+    body.style.setProperty('--panel-head', nav.getBoundingClientRect().height + 'px');
+    updateEdges();
+  });
+  [nav, body, ...sections].forEach(node => panelObserver.observe(node));
+  body.addEventListener('scroll', updateEdges, { passive: true });
   function syncStep() {
+    syncHeading();
     select.value = String(Math.max(0, steps.findIndex(step => step.getAttribute('aria-current') === 'step')));
   }
   const stepObserver = new MutationObserver(syncStep);
@@ -131,10 +159,15 @@
   window.visualViewport?.addEventListener('resize', schedule);
   const originalFocus = window.BuilderWorkspace?.focusStep;
   if (window.BuilderWorkspace) window.BuilderWorkspace.focusStep = heading => {
-    if (root.classList.contains('cake-studio--bounded')) {
+    if (titles.includes(heading)) {
+      syncHeading();
+      body.scrollTop = 0;
       heading.focus({ preventScroll: true });
-      if (heading.classList.contains('cake-builder__step-title')) body.scrollTop = 0;
-      else heading.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      return true;
+    }
+    if (root.classList.contains('cake-studio--bounded') || root.classList.contains('cake-studio--compact')) {
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
       return true;
     }
     return originalFocus?.(heading);
@@ -143,6 +176,8 @@
   measure();
   window.addEventListener('pagehide', event => {
     if (event.persisted) return;
+    panelObserver.disconnect();
+    body.removeEventListener('scroll', updateEdges);
     stepObserver.disconnect(); reviewObserver.disconnect();
     if (frame !== null) cancelAnimationFrame(frame);
     window.removeEventListener('resize', schedule);
