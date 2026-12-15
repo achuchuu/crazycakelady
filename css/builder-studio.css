@@ -616,3 +616,40 @@
 
 /* Closed disclosures must also suppress any out-of-flow controls they contain. */
 .cake-studio details:not([open]) > :not(summary) { display: none; }
+
+/* The awning occupies the top of the studio, inside the viewport budget.
+   Keep the site footer and its 12px scallops outside the working area. */
+body.builder-page main:has(.cake-studio) { border-bottom:56px solid var(--color-cream); }
+.builder-page main:has(.cake-studio:is(.cake-studio--bounded,.cake-studio--compact)) {
+  display:grid; grid-template-columns:minmax(0,1fr);
+}
+.builder-page main > :is(.awning,.cake-studio) { grid-area:1 / 1; }
+.builder-page main > .awning { z-index:6; pointer-events:none; }
+.builder-page .cake-studio:is(.cake-studio--bounded,.cake-studio--compact) .cake-builder__workspace {
+  position:relative; height:calc(100dvh - var(--builder-header-height)); min-height:560px;
+}
+.builder-page .cake-studio--bounded .cake-builder__workspace {
+  padding-top:var(--awning-height);
+  grid-template-rows:minmax(0,1fr) auto;
+}
+.builder-page .cake-studio--bounded .cake-builder__controls { margin-block:20px 12px; }
+.builder-page .cake-studio--bounded .cake-builder__step-footer { grid-area:2 / 1 / 3 / -1; }
+@media (max-width:959px) {
+  .builder-page #main .cake-studio.cake-studio--compact .cake-builder__workspace {
+    grid-template-rows:clamp(220px,36vh,320px) minmax(0,1fr) auto;
+    padding-bottom:0;
+  }
+  .builder-page .cake-studio--compact #cake-preview-region { padding-top:var(--awning-height); }
+  .builder-page .cake-studio--compact .cake-builder__step-footer { position:static; grid-row:3; }
+}
+@media (max-width:900px) {
+  .builder-page #main .cake-studio.cake-studio--compact .cake-builder__workspace {
+    padding-bottom:var(--design-footer-height);
+  }
+  .builder-page .cake-studio--compact .cake-builder__step-footer { position:fixed; grid-row:auto; }
+  /* Once the page itself moves to the footer, let the bar leave with the
+     shell. The measured reservation doesn't change, so nothing reflows. */
+  .builder-page .site-header.is-scrolled + main .cake-studio--compact .cake-builder__step-footer {
+    position:absolute;
+  }
+}

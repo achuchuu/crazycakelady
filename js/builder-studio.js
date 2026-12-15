@@ -122,9 +122,9 @@
   function measure() {
     frame = null;
     const height = window.visualViewport?.height || window.innerHeight;
-    const keyboardOpen = height < 500 || window.innerHeight - height > 140;
+    const keyboardOpen = window.innerHeight - height > 140;
     root.classList.toggle('cake-studio--short', keyboardOpen);
-    root.classList.toggle('cake-studio--bounded', window.innerWidth >= 960 && height >= 580 && !keyboardOpen);
+    root.classList.toggle('cake-studio--bounded', window.innerWidth >= 960 && !keyboardOpen);
   }
   const schedule = () => { if (frame === null) frame = requestAnimationFrame(measure); };
   window.addEventListener('resize', schedule);
