@@ -1,3 +1,4 @@
+// pairs the picture choices with their form controls
 import { BuilderChoices } from './components/choices.js';
 import { BuilderCatalog } from '../logic/catalog.js';
 import { PRICES } from '../data/prices.js';
@@ -13,31 +14,33 @@ function diagram(shape, tiers) {
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('viewBox', '0 0 64 52');
   if (shape) {
-    svg.innerHTML = shape === 'round'
-      ? '<circle cx="32" cy="26" r="22"/><circle cx="32" cy="26" r="17" class="icing"/>'
-      : '<rect x="11" y="5" width="42" height="42" rx="5"/><rect x="16" y="10" width="32" height="32" rx="3" class="icing"/>';
+    svg.innerHTML = shape === 'round' ?
+      '<circle cx="32" cy="26" r="22"/><circle cx="32" cy="26" r="17" class="icing"/>' :
+      '<rect x="11" y="5" width="42" height="42" rx="5"/><rect x="16" y="10" width="32" height="32" rx="3" class="icing"/>';
   } else {
     for (let i = 0; i < tiers; i++) {
       const x = 4 + 4 * i, y = 40 - 8 * i;
-      svg.innerHTML += '<rect x="' + x + '" y="' + y + '" width="' + (64-2*x) + '" height="8" rx="2"/>';
+      svg.innerHTML += '<rect x="' + x + '" y="' + y + '" width="' + (64 - 2 * x) + '" height="8" rx="2"/>';
     }
   }
   return svg;
 }
+
 const prices = PRICES;
 const updates = [];
+// let keyboard and pointer choices use the same change event
 function radios(id, label, variant, decorate = () => {}) {
   const select = $(id);
   const host = document.createElement('div');
   host.id = select.id + '-cards';
-  const sync = group(host, label, variant);
+  const sync = group(host, label, variant, item => {
+    select.value = item.dataset.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   for (const option of select.options) {
     if (!option.value && id !== 'ganache') continue;
     const [title, price] = option.textContent.split(' — ');
-    const item = card(host, option.value, title, () => {
-      select.value = option.value;
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    }, null, price);
+    const item = card(host, option.value, title, null, price);
     decorate(item, option.value);
   }
   select.after(host);
@@ -46,6 +49,7 @@ function radios(id, label, variant, decorate = () => {}) {
   return host;
 }
 
+// the tier cards use the same amounts as the estimate
 function sizeCards() {
   radios('shape-options', 'Shape', 'cake-studio__shapes', (item, value) => {
     item.dataset.shape = value;
@@ -76,7 +80,6 @@ function sizeCards() {
   }));
   const tierNote = $('tier-note');
   const normal = tierNote.querySelector('p');
-  // An existing all-edible or unspecified design must retain its selection.
   const edible = $('edibility');
   updates.push(state => {
     toggle.setAttribute('aria-checked', String(state.heightProfile === 'tall'));
@@ -93,11 +96,11 @@ function flavorAndMessageCards() {
     item.firstChild.textContent = 'Serves ~' + catalog.servings(value);
     item.append(kg);
   });
-  radios('ganache','Under the fondant','design-three');
-  const style = radios('message-style','Style','design-three');
-  style.setAttribute('aria-describedby','cake-message-help');
-  radios('message-lettering','Lettering');
-  radios('message-color','Letter color','design-swatches', (item, value) => {
+  radios('ganache', 'Under the fondant', 'design-three');
+  const style = radios('message-style', 'Style', 'design-three');
+  style.setAttribute('aria-describedby', 'cake-message-help');
+  radios('message-lettering', 'Lettering');
+  radios('message-color', 'Letter color', 'design-swatches', (item, value) => {
     if (value === 'auto') return;
     item.setAttribute('aria-label', item.textContent);
     item.title = item.textContent;
@@ -106,6 +109,8 @@ function flavorAndMessageCards() {
     item.replaceChildren(dot);
   });
 }
+
+// keep the message within the space allowed for lettering
 function typeOptions() {
   const message = $('message').value;
   $('type-options').hidden = !message && $('message-lettering').value === 'serif' &&
@@ -115,7 +120,6 @@ function typeOptions() {
   warning.hidden = !emoji;
   warning.textContent = emoji ? 'That emoji counts as 2' : '';
 }
-// maxlength may reject a keystroke without firing an input event.
 
 function watchText() {
   const input = $('message');
@@ -132,6 +136,7 @@ function watchText() {
   input.addEventListener('blur', typeOptions);
   updates.push(typeOptions);
 }
+
 function refresh() {
   const state = Builder.getState();
   for (const update of updates) update(state);
@@ -145,7 +150,7 @@ function mount() {
   $('color-target').addEventListener('change', refresh);
   refresh();
   const share = $('share-panel'), save = $('save-panel');
-  for (const panel of [share,save]) {
+  for (const panel of [share, save]) {
     const result = document.createElement('p');
     result.className = 'hint';
     result.setAttribute('role', 'status');
@@ -161,9 +166,10 @@ function mount() {
       }
     });
     new MutationObserver(() => {
-      if (panel.matches(':popover-open')) result.textContent = [$('tools-status'),document.getElementById('tools-status')]
+      if (panel.matches(':popover-open')) result.textContent = [$('tools-status'), document.getElementById('tools-status')]
         .find(el => el?.textContent)?.textContent || '';
-    }).observe($('interface-feedback'), { childList:true, subtree:true });
+    }).observe($('interface-feedback'), { childList: true, subtree: true });
   }
 }
+
 export const BuilderPanels = { mount };

@@ -1,16 +1,11 @@
-/* =========================================================
-   about.css - about page
-   owner: kate
-   loaded after pages.css
-   ========================================================= */
-
+/* lays out the studio story and cake guide */
 .small-print {
   max-width: 70ch;
   margin-top: var(--space-4);
   font-size: 0.85rem;
 }
 
-/* ---------- hero ---------- */
+/* studio introduction */
 .about-hero {
   overflow: hidden;
   text-align: center;
@@ -26,7 +21,6 @@
   line-height: 1.05;
 }
 
-/* tagline with big quote marks */
 .motto {
   max-width: 32ch;
   margin: 0 auto;
@@ -52,8 +46,8 @@
   content: "”";
 }
 
-/* ---------- shelf of cakes ---------- */
-/* photos on a plank */
+/* cake shelf */
+
 .shelf {
   position: relative;
   display: flex;
@@ -65,7 +59,6 @@
   padding: 0 var(--space-3) 20px;
 }
 
-/* the plank */
 .shelf::after {
   content: "";
   position: absolute;
@@ -87,14 +80,13 @@
   box-shadow: var(--shadow);
 }
 
-/* middle cake is the biggest */
 .shelf img:nth-child(2) {
   width: 34%;
   max-width: 250px;
 }
 
-/* ---------- story ---------- */
-/* their logo as a round badge */
+/* story */
+
 .story-logo {
   width: 110px;
   margin-bottom: var(--space-4);
@@ -103,7 +95,6 @@
   box-shadow: var(--shadow);
 }
 
-/* timeline: dashed line and dots */
 .story {
   margin-left: var(--space-2);
   padding-left: var(--space-5);
@@ -131,7 +122,6 @@
   border-radius: 50%;
 }
 
-/* date tag, a little crooked */
 .when {
   display: inline-block;
   margin-bottom: var(--space-2);
@@ -154,7 +144,7 @@
   max-width: 45ch;
 }
 
-/* ---------- team ---------- */
+/* team */
 .pull-quote {
   margin: var(--space-4) 0;
   padding-left: var(--space-4);
@@ -174,7 +164,6 @@
   font-style: normal;
 }
 
-/* lined notepad page */
 .job-card {
   max-width: 380px;
   margin-inline: auto;
@@ -199,7 +188,6 @@
   border-bottom: 2px solid var(--color-blush);
 }
 
-/* tick: two borders turned 45deg */
 .job-list li::before {
   content: "";
   position: absolute;
@@ -222,7 +210,7 @@
   color: var(--color-accent-strong);
 }
 
-/* ---------- design brief ---------- */
+/* cake designs */
 .tilted-photo {
   position: relative;
   max-width: 300px;
@@ -236,7 +224,6 @@
   transform: rotate(-4deg);
 }
 
-/* tape on top */
 .tilted-photo::before {
   content: "";
   position: absolute;
@@ -250,7 +237,6 @@
   transform: translateX(-50%) rotate(3deg);
 }
 
-/* graph paper lines */
 .brief {
   margin: var(--space-4) 0;
   padding: var(--space-3) var(--space-4);
@@ -291,7 +277,7 @@
   font-style: italic;
 }
 
-/* ---------- inside every cake ---------- */
+/* cake layers */
 .layers {
   display: grid;
   gap: var(--space-5);
@@ -299,7 +285,6 @@
   margin-top: var(--space-5);
 }
 
-/* the cake, cut open */
 .slice {
   position: relative;
   width: 260px;
@@ -312,7 +297,6 @@
   display: block;
 }
 
-/* the plate */
 .slice::after {
   content: "";
   position: absolute;
@@ -324,7 +308,6 @@
   border-radius: 6px;
 }
 
-/* sugar flowers */
 .b-flowers {
   height: 52px;
   background:
@@ -345,7 +328,6 @@
   background: var(--color-text);
 }
 
-/* sponge layers */
 .b-sponge {
   height: 150px;
   background: repeating-linear-gradient(var(--color-cream) 0 26px, var(--color-blush) 26px 32px);
@@ -353,8 +335,6 @@
   border-top: none;
 }
 
-
-/* numbered list */
 .layer-list {
   max-width: 420px;
   margin-inline: auto;
@@ -400,8 +380,8 @@
   }
 }
 
-/* ---------- sizes lineup ---------- */
-/* 3 per row, 6 from tablet up */
+/* sizes */
+
 .lineup {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -418,7 +398,6 @@
   font-size: 1.25rem;
 }
 
-/* tiers stack upward. % widths shrink on phones */
 .tiers {
   display: flex;
   flex-direction: column-reverse;
@@ -429,7 +408,6 @@
   border-bottom: 5px solid var(--color-accent-strong);
 }
 
-/* one tier with a ribbon */
 .tiers span {
   display: block;
   height: 34px;
@@ -452,7 +430,7 @@
   }
 }
 
-/* ---------- delivery stamps ---------- */
+/* delivery */
 .stamps {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -460,7 +438,6 @@
   margin-top: var(--space-5);
 }
 
-/* .stamp-frame gives the stamp edge */
 .stamp {
   position: relative;
   display: grid;
@@ -469,7 +446,6 @@
   text-align: center;
 }
 
-/* dashed line inside the stamp */
 .stamp::before {
   content: "";
   position: absolute;
@@ -499,14 +475,12 @@
   transform: rotate(2deg);
 }
 
-/* 4 per row from tablet up */
 @media (min-width: 768px) {
   .stamps {
     grid-template-columns: repeat(4, 1fr);
   }
 }
 
-/* pickup stamp links to the map */
 .stamp-home {
   color: var(--color-white);
   background: var(--color-accent-strong);
@@ -527,13 +501,12 @@
   color: var(--color-white);
 }
 
-/* the edge hides the focus ring, so change color */
 .stamp-home:hover,
 .stamp-home:focus-within {
   background: var(--color-text);
 }
 
-/* ---------- social links ---------- */
+/* studio links */
 .socials {
   display: flex;
   flex-wrap: wrap;

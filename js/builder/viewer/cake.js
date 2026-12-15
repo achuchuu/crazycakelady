@@ -1,3 +1,4 @@
+// builds the surfaces of round and square tiers
 const baseWidth = 2.5;
 const widthStep = .8;
 const heightRatios = [.46, .49, .52, .55, .58];
@@ -10,15 +11,19 @@ const bevelSegments = 5;
 const descriptors = {};
 const modelCache = {};
 const epsilon = 1e-9;
-
+// use rounded corners so the side can turn smoothly
 function outline(shape, half, corner) {
   const points = [];
+
   function add(angle, cx, cz) {
     const nx = Math.cos(angle), nz = Math.sin(angle);
     const previous = points[points.length - 1];
     const x = cx + corner * nx, z = cz + corner * nz;
-    points.push({ x, z, nx, nz, distance: previous
-      ? previous.distance + Math.hypot(x - previous.x, z - previous.z) : 0 });
+    points.push({
+      x, z, nx, nz,
+      distance: previous ?
+        previous.distance + Math.hypot(x - previous.x, z - previous.z) : 0
+    });
   }
   if (shape === 'round') {
     for (let i = 0; i < roundSegments; i++)
@@ -38,19 +43,27 @@ function outline(shape, half, corner) {
   return points;
 }
 
+// soften the join between the top and the wall
 function rimProfile(height, lower, upper) {
   const rings = [];
   for (let i = 0; i <= bevelSegments; i++) {
     const angle = i * Math.PI / (2 * bevelSegments);
-    rings.push({ y: lower * (1 - Math.cos(angle)), inset: lower * (1 - Math.sin(angle)),
-      horizontal: Math.sin(angle), vertical: -Math.cos(angle) });
+    rings.push({
+      y: lower * (1 - Math.cos(angle)),
+      inset: lower * (1 - Math.sin(angle)),
+      horizontal: Math.sin(angle),
+      vertical: -Math.cos(angle)
+    });
   }
   for (let i = 0; i <= bevelSegments; i++) {
     const angle = i * Math.PI / (2 * bevelSegments);
-    rings.push({ y: height - upper + upper * Math.sin(angle), inset: upper * (1 - Math.cos(angle)),
-      horizontal: Math.cos(angle), vertical: Math.sin(angle) });
+    rings.push({
+      y: height - upper + upper * Math.sin(angle),
+      inset: upper * (1 - Math.cos(angle)),
+      horizontal: Math.cos(angle),
+      vertical: Math.sin(angle)
+    });
   }
-  // Give shared horizontal planes exact endpoints despite trigonometric rounding.
   rings[0] = { y: 0, inset: lower, horizontal: 0, vertical: -1 };
   rings[rings.length - 1] = { y: height, inset: upper, horizontal: 0, vertical: 1 };
   return rings;
@@ -66,17 +79,21 @@ function describe(shape, name, bottom, width, height) {
   const top = bottom + height;
   const perimeter = outline(shape, half, corner);
   return {
-    name, shape, width, depth: width, height, bottom, top, corner, lower, upper,
-    center: [0, bottom + height / 2, 0], halfSize: [half, half],
+    name, shape, width,
+    depth: width,
+    height, bottom, top, corner, lower, upper,
+    center: [0, bottom + height / 2, 0],
+    halfSize: [half, half],
     bounds: [[-half, half], [bottom, top], [-half, half]],
     radiusXZ: Math.max(...perimeter.map(point => Math.hypot(point.x, point.z))),
-    // Tier-local origin is the center of its base. Rotation/scaling are inherited from the assembly.
     translation: [0, bottom, 0],
-    perimeter, perimeterLength: perimeter[perimeter.length - 1].distance,
+    perimeter,
+    perimeterLength: perimeter[perimeter.length - 1].distance,
     rings: rimProfile(height, lower, upper)
   };
 }
 
+// start with the bottom tier so the next one sits on it
 function getStack(shape, profile = 'standard') {
   if (shape !== 'round' && shape !== 'square')
     return null;
@@ -95,6 +112,7 @@ function getStack(shape, profile = 'standard') {
   return descriptors[shape][profile === 'tall' ? 'tall' : 'standard'];
 }
 
+// join neighboring rings to make the surface
 function makeMesh(surface) {
   const { perimeter, perimeterLength, rings } = surface;
   const positions = [], normals = [], uvs = [], indices = [];
@@ -118,7 +136,6 @@ function makeMesh(surface) {
       indices.push(a, c, b, b, c, d);
     }
   }
-  // Each cap owns a planar UV island. Its boundary welds to the bevel by position.
   for (const isTop of [false, true]) {
     const base = positions.length / 3;
     const y = isTop ? surface.top : surface.bottom;
@@ -135,12 +152,16 @@ function makeMesh(surface) {
       indices.push(base, isTop ? b : a, isTop ? a : b);
     }
   }
-  return { name: surface.name, active: true, material: surface.name === 'board' ? 'board' : 'cake',
-    surface, positions, normals, uvs, indices };
+  return {
+    name: surface.name,
+    active: true,
+    material: surface.name === 'board' ? 'board' : 'cake',
+    surface, positions, normals, uvs,
+    indices
+  };
 }
 
 function footprintRadius(surface, x, z, inset) {
-  // Intersect a ray with the exact tessellated cap or outer footprint.
   let radius = Infinity;
   const points = surface.perimeter;
   for (let i = 0; i + 1 < points.length; i++) {
@@ -155,7 +176,7 @@ function footprintRadius(surface, x, z, inset) {
   return radius;
 }
 
-// Distance from an exterior point to the upper tier's widest footprint.
+// square corners need a different distance check from round sides
 function footprintDistance(surface, x, z) {
   if (within(surface, x, z, 0))
     return 0;
@@ -180,7 +201,6 @@ function frame(surface, localPosition, normal, tangent, bitangent) {
   return { tier: surface.name, localPosition, position, normal, tangent, bitangent };
 }
 
-// Uses signed tier-local X/Z distances, in preview units. Missing points lie beyond the flat cap.
 function top(surface, x, z) {
   if (!surface || !Number.isFinite(x) || !Number.isFinite(z) || !within(surface, x, z, surface.upper))
     return null;
@@ -197,7 +217,7 @@ const normalized = values => {
   const length = Math.hypot(...values);
   return values.map(value => value / length);
 };
-
+// follow the outline so decorations can move around corners
 function side(surface, u, v) {
   if (!surface || !Number.isFinite(u) || !Number.isFinite(v) || v < 0 || v > 1)
     return null;
@@ -222,10 +242,10 @@ function side(surface, u, v) {
     normal, tangent, bitangent);
 }
 
+// keep the rim clear when finding places for decorations
 function regions(surface, above = null) {
   return {
     flatTop: { elevation: surface.top, inset: surface.upper },
-    // Occlusion uses the upper tier's widest projection. Contact uses its actual bottom cap.
     occupiedTop: above ? { surface: above, contactInset: above.lower, projectionInset: 0 } : null,
     wall: [surface.bottom + surface.lower, surface.top - surface.upper],
     upperRim: [surface.top - surface.upper, surface.top],

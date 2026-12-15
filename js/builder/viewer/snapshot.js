@@ -1,3 +1,4 @@
+// provides a still picture of the current design
 import { isDesignTransactionActive, state, revision } from '../state/store.js';
 import { renderer } from '../ui/session.js';
 
@@ -30,5 +31,4 @@ async function snapshot(size = 240, options = {}) {
   }
   return renderer.snapshot(size, options);
 };
-
 export { snapshot };

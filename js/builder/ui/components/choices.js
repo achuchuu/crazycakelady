@@ -1,11 +1,13 @@
+// builds picture cards that work like radio buttons
 import { BuilderCatalog } from '../../logic/catalog.js';
 
-function group(host, label, variant = '', onArrow = item => item.click()) {
+function group(host, label, variant = '', choose) {
   host.setAttribute('role', 'radiogroup');
   if (label) host.setAttribute('aria-label', label);
   host.classList.add('design-choices');
   if (variant) host.classList.add(variant);
   const cards = () => [...host.children].filter(el => el.matches('button:enabled:not([hidden])'));
+  // only the selected card needs a stop in the tab order
   function sync(isSelected) {
     const items = cards();
     const selected = items.find(isSelected);
@@ -18,14 +20,24 @@ function group(host, label, variant = '', onArrow = item => item.click()) {
   host.addEventListener('keydown', event => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     const items = cards(), index = items.indexOf(event.target);
-    const next = { ArrowUp: index - 1, ArrowLeft: index - 1, ArrowRight: index + 1,
-      ArrowDown: index + 1, Home: 0, End: items.length - 1 }[event.key];
+    const next = {
+      ArrowUp: index - 1,
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      ArrowDown: index + 1,
+      Home: 0,
+      End: items.length - 1
+    } [event.key];
     if (index < 0 || next === undefined) return;
     event.preventDefault();
     event.stopPropagation();
     const item = items[(next + items.length) % items.length];
     item.focus();
-    onArrow(item);
+    item.click();
+  });
+  if (choose) host.addEventListener('click', event => {
+    const item = event.target.closest('button:enabled');
+    if (item?.parentElement === host) choose(item);
   });
   return sync;
 }
@@ -36,7 +48,8 @@ function chip(text) {
   note.textContent = text;
   return note;
 }
-function card(host, value, label, action, artwork, price) {
+
+function card(host, value, label, artwork, price) {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.value = value;
@@ -45,12 +58,11 @@ function card(host, value, label, action, artwork, price) {
   if (artwork) button.append(artwork);
   button.append(title);
   if (price) button.append(chip(price));
-  button.addEventListener('click', action);
   host.append(button);
   return button;
 }
-// The same slice colors feed the cutaway and the illustrations. Shapes use
-// fixed coordinates and catalog pigments only, never user-entered strings.
+
+// use the same sponge and filling colors as the cut cake
 function illustration(kind, item) {
   const catalog = BuilderCatalog;
   const filling = kind === 'filling';
@@ -100,7 +112,9 @@ function flavor(kind, item) {
   frame.innerHTML = illustration(kind, item);
   if (item.image) {
     const image = document.createElement('img');
-    image.width = 400; image.height = 300; image.alt = '';
+    image.width = 400;
+    image.height = 300;
+    image.alt = '';
     image.loading = 'lazy';
     image.addEventListener('load', () => { image.className = 'ready'; }, { once: true });
     image.addEventListener('error', () => image.remove(), { once: true });
@@ -109,4 +123,5 @@ function flavor(kind, item) {
   }
   return frame;
 }
+
 export const BuilderChoices = { group, card, chip, flavor, illustration };

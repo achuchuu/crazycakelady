@@ -1,4 +1,4 @@
-// browsers can block access before a read or write even starts
+// handles browsers that block access to local storage
 export function withStorage(action, explain) {
   try {
     return action(window.localStorage);

@@ -1,3 +1,4 @@
+// sets how light, color and texture appear on the cake
 const vertex = `attribute vec3 aPos; attribute vec3 aNorm; attribute vec2 aPigment;
   attribute vec2 aAssetUv; attribute vec4 aAssetTangent;
   uniform mat4 uMVP; uniform mat3 uRotation;
@@ -86,7 +87,7 @@ const fragment = `precision mediump float;
       float y = vPosition.y - uSurface.x;
       float rim = min(uCut.w - radius, min(y, height - y)) / uCm;
       if (rim < -.01) discard;
-      // Match at the join, but sample different crumbs on either face.
+
       vec2 cm = vec2(vPosition.z + vPosition.x, y) / uCm;
       float wave = .10 * sin(cm.x * 1.2) + .05 * sin(cm.x * 2.3);
       float band = min(abs(cm.y - .34 * height / uCm - wave),
@@ -95,7 +96,7 @@ const fragment = `precision mediump float;
       vec3 layer = mix(uFilling, uSponge * (1. + .06 * crumb), smoothstep(.44,.56,band));
       layer = mix(uGanache, layer, smoothstep(.43,.51,rim));
       layer = mix(uColor, layer, smoothstep(.19,.27,rim));
-      // Matte cut surfaces use diffuse shading only, with no icing gloss.
+
       float shade = .84 + .12*step(.5,vLocalNorm.z) + .04*h;
       shade *= .86 + .14*smoothstep(0.,.25,radius);
       gl_FragColor = vec4(layer*shade*uOpacity,uOpacity);
@@ -104,7 +105,7 @@ const fragment = `precision mediump float;
     if (uCut.z > .5 && vPosition.x < -uCut.x && vPosition.z > uCut.x) discard;
     vec3 n = normalize(vNorm);
     if (uBump > 0.0 && abs(vLocalNorm.y) < .95) {
-      // Mipmapped, mirrored swatch height gradients follow the tier wall.
+
       vec2 uv = vec2(vPosition.x + vPosition.z, vPosition.y) * vec2(.78,1.36);
       vec2 slope = texture2D(uIcing,uv).rg - .5;
       n = normalize(n + vec3(slope*.45*uStrength,0.)*(1.-abs(vLocalNorm.y)));
@@ -123,8 +124,8 @@ const fragment = `precision mediump float;
       roughness = orm.g;
       metallic *= orm.b;
     }
-    // Broad studio key and a weaker rear fill. Light and material factors
-    // stay linear until display conversion. Keep headroom on pale caps.
+
+
     vec3 key = normalize(vec3(-0.64,0.86,0.58));
     vec3 fill = normalize(vec3(0.86,0.38,-0.48));
     float diffuse = max(0.0, (dot(n,key)+0.14)/1.14);
@@ -140,8 +141,8 @@ const fragment = `precision mediump float;
     float sheen = mix(uFinish.z,1.0,uSurface.z) * pow(facing,mix(14.0,32.0,uSurface.z))
       * mix(.021,.032,uSurface.z);
     vec3 pigment = uAsset > .5 ? mix(uIvory,uColor,vPigment.y)*vPigment.x : toLinear(uColor);
-    // Object-space detail follows the cake. Vary the reflected light
-    // without changing geometry, UVs or the artist's color factors.
+
+
     if (uPattern > .5) {
       vec3 plain = light;
       vec3 p = vPosition;
@@ -187,6 +188,7 @@ const fragment = `precision mediump float;
     if (uAsset > .5) rgb = mix(rgb,vec3(1.,.93,.7),uPop.y);
     gl_FragColor = vec4(rgb * uOpacity, uOpacity);
   }`;
+// report a drawing error before starting the preview
 function compileShader(gl, type, source) {
   const sh = gl.createShader(type);
   if (!sh)

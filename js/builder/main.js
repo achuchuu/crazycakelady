@@ -1,5 +1,13 @@
+// starts the cake builder and connects the controls to the preview
 import { Builder } from './state/api.js';
-import { subscribe, getState, setState, getPrice, getPriceBreakdown, getPriceInfo, getCommittedState, getPresentationState, getRevision, getLimits, getHistoryStatus, isDesignTransactionActive, beginDecorationProposal, previewDecorationProposal, normalizeDesign, applyDesign, switchToCustomCake, changeStructure, correctMessage, selectDecoration, undo, redo, beginInteraction, previewInteraction, invalidateInteraction, previewTextInteraction, commitInteraction, cancelInteraction, getInteraction, state, selectedId, render } from './state/store.js';
+import {
+  subscribe, getState, setState, getPrice, getPriceBreakdown, getPriceInfo, getCommittedState,
+  getPresentationState, getRevision, getLimits, getHistoryStatus, isDesignTransactionActive,
+  beginDecorationProposal, previewDecorationProposal, normalizeDesign, applyDesign,
+  switchToCustomCake, changeStructure, correctMessage, selectDecoration, undo, redo,
+  beginInteraction, previewInteraction, invalidateInteraction, previewTextInteraction,
+  commitInteraction, cancelInteraction, getInteraction, state, selectedId, render
+} from './state/store.js';
 import { snapshot } from './viewer/snapshot.js';
 import { BuilderDesignCodec } from './logic/serialize.js';
 import { CCLDesignJSON } from './logic/json.js';
@@ -23,13 +31,26 @@ import { loadThumbnails } from './ui/components/thumbnails.js';
 import { mountInterface } from './ui/interface.js';
 import { watchCartLinks } from './storage/delivery.js';
 
-Object.assign(Builder, { subscribe, snapshot, codec: BuilderDesignCodec, json: CCLDesignJSON, gallery: GalleryCakes, getState, setState, getPrice, getPriceBreakdown, getPriceInfo, presentEstimate,
-  getCommittedState, getPresentationState, getRevision, getLimits, getHistoryStatus, isDesignTransactionActive,
-  beginDecorationProposal, previewDecorationProposal,
-  normalizeDesign, applyDesign, switchToCustomCake, changeStructure, correctMessage, getStep: () => currentStep, getDesignCapacity: () => MAX_DECORATIONS,
-  selectDecoration, undo, redo, beginInteraction, previewInteraction, invalidateInteraction, previewTextInteraction, commitInteraction, cancelInteraction, getInteraction });
-
+// keep the same browser tools for saved designs and downloads
+Object.assign(Builder, {
+  subscribe, snapshot,
+  codec: BuilderDesignCodec,
+  json: CCLDesignJSON,
+  gallery: GalleryCakes,
+  getState, setState, getPrice, getPriceBreakdown, getPriceInfo, presentEstimate,
+  getCommittedState, getPresentationState, getRevision, getLimits,
+  getHistoryStatus, isDesignTransactionActive, beginDecorationProposal,
+  previewDecorationProposal, normalizeDesign, applyDesign, switchToCustomCake,
+  changeStructure, correctMessage,
+  getStep: () => currentStep,
+  getDesignCapacity: () => MAX_DECORATIONS,
+  selectDecoration, undo, redo, beginInteraction, previewInteraction,
+  invalidateInteraction, previewTextInteraction, commitInteraction,
+  cancelInteraction,
+  getInteraction
+});
 window.Builder = Builder;
+// the first undo needs a copy of the untouched cake
 startHistory(state, selectedId);
 mountSize();
 mountSteps();

@@ -1,14 +1,11 @@
-/* Cakes page only (Shanti): candy-stripe background, a lace "menu card"
-   header and doily-framed cake cards. Loaded only by cakes.html. */
-
-/* Candy stripes behind the page content (header and footer stay plain) */
+/* frames the gallery filters and cake pictures */
 main {
   background: repeating-linear-gradient(90deg,
     var(--color-cream) 0 28px,
-    #F1D3CB 28px 56px);  /* a little deeper than blush so the white lace stands out */
+    #F1D3CB 28px 56px);
 }
 
-/* ---------- Lace menu card ---------- */
+/* menu card */
 .cakes-menu {
   position: relative;
   max-width: 760px;
@@ -16,13 +13,11 @@ main {
   padding: var(--space-6) var(--space-5) var(--space-5);
   background: var(--color-white);
   text-align: center;
-  outline: 2px dotted var(--color-accent);   /* perforated lace line */
+  outline: 2px dotted var(--color-accent);
   outline-offset: -12px;
-  filter: drop-shadow(0 4px 12px rgba(59, 36, 24, 0.12)); /* shadows the scallops too */
+  filter: drop-shadow(0 4px 12px rgba(59, 36, 24, 0.12));
 }
 
-/* Scalloped doily edge: a row of white half-circles on each side, bulging
-   outward. "round" fits whole bumps on each side. */
 .cakes-menu::before {
   content: "";
   position: absolute;
@@ -57,7 +52,6 @@ main {
   font-size: clamp(2.5rem, 8vw, 3.5rem);
 }
 
-/* "—— ♥ ——" divider under the title */
 .cakes-divider {
   display: flex;
   align-items: center;
@@ -90,15 +84,15 @@ main {
   color: var(--color-muted);
 }
 
-/* ---------- Doily cake cards ---------- */
+/* cake cards */
 .cakes-page .grid {
   gap: var(--space-6);
-  padding-inline: var(--space-2);  /* room for the frame on phones */
+  padding-inline: var(--space-2);
 }
 
 .cakes-page .cake-card {
-  box-shadow: 0 0 0 10px var(--color-white), var(--shadow);  /* white lace border */
-  outline: 2px dotted var(--color-accent);                   /* perforation holes */
+  box-shadow: 0 0 0 10px var(--color-white), var(--shadow);
+  outline: 2px dotted var(--color-accent);
   outline-offset: 4px;
 }
 
@@ -108,7 +102,7 @@ main {
 
 @media (max-width: 599px) {
   .cakes-menu {
-    margin-inline: var(--space-2);  /* keep the scallops off the screen edge */
+    margin-inline: var(--space-2);
     padding: var(--space-6) var(--space-4) var(--space-4);
   }
 

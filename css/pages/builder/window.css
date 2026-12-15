@@ -1,4 +1,4 @@
-/* The same lace and dotted rule as the Gallery menu. */
+/* fits the cake and step panels around the navigation and price bar */
 .builder-page { --studio-paper: var(--color-cream); --studio-gutter: clamp(18px, 2vw, 30px); }
 .cake-studio .cake-builder__controls {
   position:relative; min-width:0; background:var(--studio-paper); border:0;
@@ -86,8 +86,7 @@
 }
 .cake-studio .cake-builder__step-title { display:block; }
 
-/* Size adapts to the space left by the real navigation and price bar.
-   Keep natural flow for the keyboard and short-window layouts. */
+/* size choices */
 .cake-studio:is(.cake-studio--bounded,.cake-studio--compact) .cake-studio__options:has(> #cake-step-size:not([hidden])) {
   container:size-panel / size;
   padding-bottom:14px;
@@ -132,7 +131,7 @@
   #cake-step-size #cake-weight-options-cards button { padding-inline:1px; }
 }
 
-/* The modeled board stays attached to the cake through orbit and zoom. */
+/* cake board */
 .cake-studio #cake-preview-region { background:transparent; isolation:isolate; }
 .studio-wall { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1; }
 .studio-wall::before,.studio-light {
@@ -160,7 +159,7 @@
 }
 @media(max-width:959px) {
   .cake-studio .cake-builder__preview .cake-builder__intro { clip-path:inset(50%); height:1px; width:1px; overflow:hidden; }
-  /* The fixed bar's measured border box already includes the safe area. */
+  /* the measured bar already includes space for the phone edge */
   .cake-studio--compact .cake-builder__workspace {
     padding-bottom:var(--design-footer-height,0px);
     grid-template-rows:clamp(154px,28svh,310px) minmax(0,1fr);
@@ -179,7 +178,7 @@
   }
 }
 
-/* One price and navigation bar spans both columns. */
+/* price and navigation bar */
 @media(min-width:960px) {
   .cake-studio--bounded .cake-builder__workspace { grid-template-rows:minmax(0,1fr) auto; }
   .cake-studio--bounded .cake-builder__step-footer { grid-row:2; grid-column:1 / -1; }
@@ -211,7 +210,7 @@
 }
 .cake-studio #cake-finish-choices button img.studio-photo { filter:none; mix-blend-mode:normal; }
 
-/* The receipt shows the confirmed choices. Private inputs stay outside it. */
+/* review receipt */
 .cake-studio #cake-step-review .receipt { margin:6px 1px 28px; padding:24px 16px 16px; }
 .cake-studio #cake-step-review #cake-design-review { margin:0; gap:0; padding:0 0 8px; }
 .cake-studio #cake-design-review > div {
@@ -233,11 +232,9 @@
   .cake-studio #cake-design-review dd { text-align:left; }
 }
 
-/* Motion is opt-in through builder-motion.js. */
-/* At the negative end of the awning swing, the outer scallop extends
-   about half a pixel beyond the window. Keep that paint off the page edge. */
+/* leave clearance for the moving awning */
 .builder-page main { overflow-x:clip; }
-/* Don't let a closing mobile menu intercept taps through its fade. */
+/* keep a closing menu away from the controls */
 @media (max-width:1199px) {
   .builder-page .site-nav:not(.is-open) { pointer-events:none; }
 }
@@ -292,7 +289,7 @@
 #cake-start:hover { background:var(--color-cream); }
 @media(max-width:959px) { #cake-start { padding:16px 20px; gap:10px; } }
 @media(max-width:959px) and (max-height:710px) {
-  /* Leave room to tap the catalog when the quote and tray are both present. */
+
   .cake-studio--compact .cake-builder__workspace { grid-template-rows:195px minmax(0,1fr); }
   .cake-studio--compact .cake-builder__workspace > .cake-builder__step-footer {
     padding-block:4px calc(4px + env(safe-area-inset-bottom));

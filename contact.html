@@ -1,3 +1,4 @@
+<!-- shows how to reach the studio and try the inquiry form -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +18,7 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- site navigation -->
   <header class="site-header">
     <div class="site-header__inner">
       <a class="logo" href="index.html">
@@ -38,7 +40,6 @@
         </ul>
       </nav>
 
-      <!-- Cart stays visible on every screen size; cart-store.js fills in .cart-count -->
       <a class="nav-cart" href="cart.html">
         <svg class="nav-cart__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
           <path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -55,13 +56,13 @@
     </div>
   </header>
 
-    <main id="main">
+  <main id="main">
     <section class="section container contact-hero">
       <h1>Contact &amp; Inquiries</h1>
       <p>Reach Crazy Cake Lady through the links below, or fill in the practice inquiry form further down.</p>
     </section>
 
-    <!-- Contact info: only facts from A3-->
+    <!-- visit the studio -->
     <section class="section container contact-find" aria-labelledby="contact-info-heading">
       <div class="contact-find__info">
       <h2 id="contact-info-heading">Find Us</h2>
@@ -79,7 +80,7 @@
       </ul>
     </section>
 
-    <!-- Inquiry form: validated by js/validation.js. novalidate turns off the browser's own popups so our messages show instead. -->
+    <!-- practice inquiry -->
     <section class="section container" aria-labelledby="inquiry-heading">
       <h2 id="inquiry-heading">Inquiry Form</h2>
       <p><strong>Demo only:</strong> this form does not send or store anything. To actually reach the bakery, use Messenger or the order form above.</p>
@@ -130,7 +131,6 @@
           <p class="field-error" id="time-error" hidden></p>
         </div>
 
-        <!-- The FIRST radio has id="occasion" so the error summary link (#occasion) jumps to it -->
         <fieldset aria-describedby="occasion-error">
           <legend>Occasion</legend>
           <label class="form-option"><input type="radio" id="occasion" name="occasion" value="Birthday"> Birthday</label>
@@ -180,7 +180,7 @@
         <button class="btn btn-primary" type="submit">Check my details</button>
       </form>
 
-      <!-- Shown by validation.js after a valid submit. Wording must never say "sent", "submitted" or "received". -->
+      <!-- summary to copy -->
       <section class="form-success" id="form-success" aria-live="polite" tabindex="-1" aria-labelledby="success-heading" hidden>
         <h2 id="success-heading">Thank you!</h2>
         <p><strong>Demo: this page does not send or store your message.</strong></p>
@@ -198,7 +198,6 @@
       </section>
       </div>
 
-      <!-- Side card: explains the demo flow, so nobody thinks the form sends anything -->
       <aside class="inquiry-aside" aria-labelledby="how-heading">
         <h3 id="how-heading">How it works</h3>
         <ol class="inquiry-steps">
@@ -212,6 +211,7 @@
     </section>
   </main>
 
+  <!-- studio links and contact details -->
   <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">

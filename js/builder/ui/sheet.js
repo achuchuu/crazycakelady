@@ -1,19 +1,23 @@
+// draws the picture and cake details for a design sheet
 import { Builder } from '../state/api.js';
 import { GalleryCakes } from '../logic/gallery.js';
 
 const WIDTH = 1600, MAX_HEIGHT = 12000;
+// measure each line so longer choices fit the sheet
 function wrapText(context, text, width) {
   const lines = [];
   for (const paragraph of String(text).split('\n')) {
     let line = '';
-    // Keep significant spaces in the dedication and private notes.
     for (const word of paragraph.match(/\s+|\S+/g) || []) {
       const candidate = line + word;
       if (context.measureText(candidate).width <= width) { line = candidate; continue; }
       if (line) lines.push(line);
       line = '';
       for (const letter of word) {
-        if (line && context.measureText(line + letter).width > width) { lines.push(line); line = ''; }
+        if (line && context.measureText(line + letter).width > width) {
+          lines.push(line);
+          line = '';
+        }
         line += letter;
       }
     }
@@ -21,6 +25,78 @@ function wrapText(context, text, width) {
   }
   return lines;
 }
+
+function placeEstimate(layout, estimate, y) {
+  const { text, lines, colors, heading, body } = layout;
+  text(estimate.summary, 80, y, '700 34px ' + heading, colors.accent);
+  y += 60;
+  for (const row of estimate.rows) {
+    const left = lines([row.label, row.basis].filter(Boolean).join(' · '), '28px ' + body, 1100);
+    const right = lines(row.amount, '28px ' + body, 300);
+    left.forEach((line, i) => text(line, 80, y + i * 40, '28px ' + body));
+    right.forEach((line, i) => text(line, 1520, y + i * 40, '28px ' + body, colors.text, 'right'));
+    y += Math.max(left.length, right.length, 1) * 40 + 12;
+  }
+  y += 24;
+  const basis = estimate.basis + (estimate.pending.length ? '. Price on inquiry for the unpriced selections.' : '');
+  for (const line of lines(basis, '26px ' + body, 1440)) {
+    text(line, 80, y, '26px ' + body, colors.muted);
+    y += 38;
+  }
+  y += 36;
+  return y;
+}
+
+function placeNotes(layout, state, y) {
+  const { text, lines, colors, heading, body } = layout;
+  const notes = GalleryCakes?.bakerNotes(state) ?? state.notes;
+  if (notes) {
+    text('Private notes for the baker', 80, y, '700 30px ' + heading);
+    y += 48;
+    for (const line of lines(notes, '30px ' + body, 1440)) {
+      text(line, 80, y, '30px ' + body);
+      y += 42;
+    }
+    y += 30;
+  }
+  const footer = [
+    'Design guide only. Not an order or confirmed charge. Nothing has been submitted.',
+    'The studio confirms feasibility, availability, final appearance and the quotation.',
+    'PNG is a visual reference, not editable scene data. Keep the exact JSON from the complete design sheet.',
+    'Private notes are included in local design files. Share them only with intended recipients.'
+  ].filter(Boolean);
+  for (const paragraph of footer) {
+    for (const line of lines(paragraph, '24px ' + body, 1440)) {
+      text(line, 80, y, '24px ' + body, colors.muted);
+      y += 36;
+    }
+    y += 8;
+  }
+  return y;
+}
+
+// measure the text before setting the height so the last line fits
+function paintSheet(canvas, context, image, colors, operations, y) {
+  const height = Math.max(2000, Math.ceil(y + 64));
+  if (height > MAX_HEIGHT) throw Error('This design sheet exceeds the image-height budget. Download the complete design JSON; no text or pieces were truncated.');
+  canvas.width = WIDTH;
+  canvas.height = height;
+  context.fillStyle = colors.paper;
+  context.fillRect(0, 0, WIDTH, height);
+  const scale = Math.min(1440 / image.width, 700 / image.height);
+  const w = image.width * scale, h = image.height * scale;
+  context.drawImage(image, (WIDTH - w) / 2, 240 + (700 - h) / 2, w, h);
+  for (const op of operations) {
+    context.font = op.font;
+    context.fillStyle = op.color;
+    context.textAlign = op.align;
+    context.fillText(op.value, op.x, op.y);
+  }
+  const result = canvas.toDataURL('image/png');
+  if (!/^data:image\/png;base64,/.test(result)) throw Error('The browser could not allocate the design-sheet image. Download JSON and retry with fewer open tabs.');
+  return result;
+}
+
 function draw(image, { state, specifications, prices, total, pricing, previewKind = 'rendered' }) {
   if (!(image.width > 0 && image.height > 0) || !Array.isArray(specifications) || !Array.isArray(prices))
     throw Error('The design sheet is missing its image or specification. Download the design JSON instead.');
@@ -30,8 +106,12 @@ function draw(image, { state, specifications, prices, total, pricing, previewKin
   const heading = style?.getPropertyValue('--font-heading').trim() || 'Georgia';
   const body = style?.getPropertyValue('--font-body').trim() || 'Arial';
   const token = (name, fallback) => style?.getPropertyValue(name).trim() || fallback;
-  const colors = { paper: token('--color-cream', '#FFF8F0'), text: token('--color-text', '#3B2418'),
-    muted: token('--color-muted', '#7A6458'), accent: token('--color-accent-strong', '#B85A17') };
+  const colors = {
+    paper: token('--color-cream', '#FFF8F0'),
+    text: token('--color-text', '#3B2418'),
+    muted: token('--color-muted', '#7A6458'),
+    accent: token('--color-accent-strong', '#B85A17')
+  };
   const operations = [];
   const text = (value, x, y, font, color = colors.text, align = 'left') => operations.push({ value, x, y, font, color, align });
   const lines = (value, font, width) => { context.font = font; return wrapText(context, value, width); };
@@ -48,59 +128,24 @@ function draw(image, { state, specifications, prices, total, pricing, previewKin
   }
   y += 25;
   const estimate = Builder.presentEstimate(prices, total, pricing);
-  text(estimate.summary, 80, y, '700 34px ' + heading, colors.accent);
-  y += 60;
-  for (const row of estimate.rows) {
-    const left = lines([row.label, row.basis].filter(Boolean).join(' · '), '28px ' + body, 1100);
-    const right = lines(row.amount, '28px ' + body, 300);
-    left.forEach((line, i) => text(line, 80, y + i * 40, '28px ' + body));
-    right.forEach((line, i) => text(line, 1520, y + i * 40, '28px ' + body, colors.text, 'right'));
-    y += Math.max(left.length, right.length, 1) * 40 + 12;
-  }
-  y += 24;
-  const basis = estimate.basis + (estimate.pending.length ? '. Price on inquiry for the unpriced selections.' : '');
-  for (const line of lines(basis, '26px ' + body, 1440)) {
-    text(line, 80, y, '26px ' + body, colors.muted); y += 38;
-  }
-  y += 36;
-  const notes = GalleryCakes?.bakerNotes(state) ?? state.notes;
-  if (notes) {
-    text('Private notes for the baker', 80, y, '700 30px ' + heading); y += 48;
-    for (const line of lines(notes, '30px ' + body, 1440)) { text(line, 80, y, '30px ' + body); y += 42; }
-    y += 30;
-  }
-  const footer = [
-    'Design guide only. Not an order or confirmed charge. Nothing has been submitted.',
-    'The studio confirms feasibility, availability, final appearance and the quotation.',
-    'PNG is a visual reference, not editable scene data. Keep the exact JSON from the complete design sheet.',
-    'Private notes are included in local design files. Share them only with intended recipients.'
-  ].filter(Boolean);
-  for (const paragraph of footer) {
-    for (const line of lines(paragraph, '24px ' + body, 1440)) { text(line, 80, y, '24px ' + body, colors.muted); y += 36; }
-    y += 8;
-  }
-  const height = Math.max(2000, Math.ceil(y + 64));
-  if (height > MAX_HEIGHT) throw Error('This design sheet exceeds the image-height budget. Download the complete design JSON; no text or pieces were truncated.');
-  canvas.width = WIDTH; canvas.height = height;
-  context.fillStyle = colors.paper; context.fillRect(0, 0, WIDTH, height);
-  const scale = Math.min(1440 / image.width, 700 / image.height);
-  const w = image.width * scale, h = image.height * scale;
-  context.drawImage(image, (WIDTH - w) / 2, 240 + (700 - h) / 2, w, h);
-  for (const op of operations) {
-    context.font = op.font; context.fillStyle = op.color; context.textAlign = op.align;
-    context.fillText(op.value, op.x, op.y);
-  }
-  const result = canvas.toDataURL('image/png');
-  if (!/^data:image\/png;base64,/.test(result)) throw Error('The browser could not allocate the design-sheet image. Download JSON and retry with fewer open tabs.');
-  return result;
+  const layout = { text, lines, colors, heading, body };
+  y = placeEstimate(layout, estimate, y);
+  y = placeNotes(layout, state, y);
+  return paintSheet(canvas, context, image, colors, operations, y);
 }
+
+// avoid a blank sheet if the picture is slow to load
 function wait(promise, deadline, signal, cleanup = () => {}) {
   return new Promise((resolve, reject) => {
     let settled = false;
     const finish = (error, value) => {
-      if (settled) return; settled = true;
-      clearTimeout(timer); signal?.removeEventListener('abort', abort); cleanup();
-      if (error) reject(error); else resolve(value);
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+      cleanup();
+      if (error) reject(error);
+      else resolve(value);
     };
     const abort = () => finish(signal.reason || Error('The export was cancelled. Download JSON to keep the exact design.'));
     const timer = setTimeout(() => finish(Error('The design-sheet image or fonts did not finish loading. Download JSON and retry the sheet.')), Math.max(1, deadline - Date.now()));
@@ -118,8 +163,12 @@ async function create(imageUrl, details, { signal, timeoutMs = 15000 } = {}) {
     image.onload = resolve;
     image.onerror = () => reject(Error('The cake image could not be loaded. Download JSON and retry the preview.'));
     image.src = imageUrl;
-  }), deadline, signal, () => { image.onload = null; image.onerror = null; });
+  }), deadline, signal, () => {
+    image.onload = null;
+    image.onerror = null;
+  });
   if (signal?.aborted) throw signal.reason || Error('The export was cancelled.');
   return draw(image, details);
 }
+
 export const CakeDesignSheet = Object.freeze({ create, draw, wrapText, WIDTH, MAX_HEIGHT });

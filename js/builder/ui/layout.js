@@ -1,3 +1,4 @@
+// fits the preview and controls into the available window
 import { withStorage } from '../../shared/storage.js';
 import { Builder } from '../state/api.js';
 import { BuilderPanels } from './panels.js';
@@ -8,31 +9,35 @@ const nav = root.querySelector('.cake-builder__steps');
 const body = root.querySelector('.cake-studio__options');
 const steps = [...nav.querySelectorAll('[data-builder-step]')];
 const strip = nav.querySelector('ol');
-// Keep the original labelled headings and tab order. Only options scroll.
 const ribbon = byId('cake-step-progress');
 const sections = [...body.querySelectorAll('[data-builder-panel]')];
 const titles = sections.map(section => byId(section.getAttribute('aria-labelledby')));
+
 function syncHeading() {
   titles.forEach((title, i) => { title.hidden = sections[i].hidden; });
 }
-// A tall card may exceed the scrollport minus scroll-padding. Keep its
-// focus outline clear of both fades, including when tabbing backwards.
+
 function updateEdges() {
   body.classList.toggle('has-above', body.scrollTop > 1);
   body.classList.toggle('has-below', body.scrollHeight - body.clientHeight - body.scrollTop > 1);
 }
+
+// keep the active step visible without moving the entire page
 function syncStep() {
   syncHeading();
   const active = steps.find(step => step.getAttribute('aria-current') === 'step');
   if (!active) return;
   const item = active.getBoundingClientRect(), box = strip.getBoundingClientRect();
   if (item.left < box.left || item.right > box.right) {
-    strip.scrollTo({ left: strip.scrollLeft + item.left - box.left - (box.width-item.width)/2,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    strip.scrollTo({
+      left: strip.scrollLeft + item.left - box.left - (box.width - item.width) / 2,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
   }
   const section = byId(active.getAttribute('aria-controls'));
   section.querySelectorAll('img[loading=lazy]').forEach(image => { image.loading = 'eager'; });
 }
+
 const footer = root.querySelector('.cake-builder__step-footer');
 const footerObserver = new ResizeObserver(() => {
   root.style.setProperty('--design-footer-height', Math.ceil(footer.getBoundingClientRect().height) + 'px');
@@ -54,12 +59,13 @@ function watchSteps() {
   });
   [nav, body, ...sections].forEach(node => panelObserver.observe(node));
   body.addEventListener('scroll', updateEdges, { passive: true });
-  footerObserver.observe(footer, {box:'border-box'});
+  footerObserver.observe(footer, { box: 'border-box' });
   steps.forEach(step => stepObserver.observe(step, { attributes: true, attributeFilter: ['aria-current'] }));
   syncStep();
 }
 
 const previewJump = document.createElement('button');
+// let keyboard users skip the list of decorations
 function addPreviewJump() {
   previewJump.type = 'button';
   previewJump.id = 'cake-jump-preview';
@@ -68,43 +74,45 @@ function addPreviewJump() {
   previewJump.setAttribute('aria-controls', 'cake-preview-region');
   previewJump.addEventListener('click', () => {
     const viewport = byId('cake-viewport');
-    viewport.focus({preventScroll:true});
-    viewport.scrollIntoView({block:'start',behavior:'instant'});
+    viewport.focus({ preventScroll: true });
+    viewport.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   nav.append(previewJump);
 }
 
+// allow a saved color that has no matching swatch
 function watchColors() {
   const colorSelect = byId('cake-color-options');
   const colorLabel = root.querySelector('label[for="cake-color-options"]');
   colorLabel.id = 'cake-studio-color-label';
   byId('cake-color-swatches').setAttribute('aria-labelledby', colorLabel.id);
   const choices = byId('cake-color-swatches').querySelectorAll('button');
+
   function sync() {
     const state = Builder.getState();
     byId('cake-height-profile').closest('.cake-builder__input').hidden = state.tiers !== 1;
-
     byId('cake-color-scope').hidden = state.tiers === 1 && !state.tierColors.some(Boolean);
     byId('cake-tier-color-summary').hidden = state.tiers === 1 && !state.tierColors.some(Boolean);
     byId('cake-colors-reset').hidden = !state.tierColors.some(Boolean);
-    // Preserve imported/custom/mixed colors without a second preset selector.
     colorSelect.hidden = choices.length > 0;
-
   }
   document.addEventListener('builder:change', sync);
   byId('cake-color-target').addEventListener('change', sync);
   sync();
 }
+
 const review = byId('cake-design-review');
 const reviewObserver = new MutationObserver(() => {
   [...review.children].forEach(row => {
     if (row.querySelector('.cake-studio__edit')) return;
     const term = row.querySelector('dt');
     const name = term?.textContent;
-    const index = { Size: 0, Flavors: 1, Look: 2, Personalize: 3 }[name];
+    const index = { Size: 0, Flavors: 1, Look: 2, Personalize: 3 } [name];
     if (index === undefined) return;
     const button = document.createElement('button');
-    button.type = 'button'; button.className = 'cake-studio__edit'; button.textContent = row.classList.contains('is-empty') ? 'Add' : 'Edit';
+    button.type = 'button';
+    button.className = 'cake-studio__edit';
+    button.textContent = row.classList.contains('is-empty') ? 'Add' : 'Edit';
     button.setAttribute('aria-label', button.textContent + ' ' + name.toLowerCase());
     button.addEventListener('click', () => {
       button.dataset.return = 'true';
@@ -117,11 +125,11 @@ const reviewObserver = new MutationObserver(() => {
 
 function watchReview() {
   reviewObserver.observe(review, { childList: true });
-  // Trigger once for the already-rendered review without touching design state.
   review.append(document.createComment('review navigation'));
-
 }
+
 let frame = null;
+// use the real price bar height including phone padding
 function measure() {
   frame = null;
   const height = window.visualViewport?.height || window.innerHeight;
@@ -133,12 +141,8 @@ function measure() {
   root.classList.toggle('cake-studio--compact', compact);
   syncStep();
   root.classList.toggle('cake-studio--bounded', window.innerWidth >= 960 && !keyboardOpen);
-  // Keep an active editor above the keyboard, including subsequent height
-  // changes while the page is already using short-screen flow.
   const focused = document.activeElement;
   if (compact && !wasCompact && body.contains(focused)) {
-    // The short keyboard layout may have scrolled the document several
-    // screens down. Restore the dock before aligning the inner editor.
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   if ((wasCompact !== compact || keyboardOpen) && body.contains(focused) && focused.matches('input,textarea')) {
@@ -150,8 +154,9 @@ function measure() {
       focused.scrollIntoView({ block: 'center', behavior: 'instant', container: 'nearest' });
   }
 }
-const schedule = () => { if (frame === null) frame = requestAnimationFrame(measure); };
 
+const schedule = () => { if (frame === null) frame = requestAnimationFrame(measure); };
+// keep the focus ring clear of the edges and the phone keyboard
 function watchFocus() {
   window.addEventListener('resize', schedule);
   window.visualViewport?.addEventListener('resize', schedule);
@@ -170,10 +175,9 @@ function watchFocus() {
     }
     return originalFocus?.(heading);
   };
-  // A keyboard user can pass the catalog without tabbing through every model.
   const skipCatalog = byId('cake-skip-catalog');
   skipCatalog.hidden = false;
-  skipCatalog.addEventListener('click', () => byId('cake-step-next').focus({preventScroll:true}));
+  skipCatalog.addEventListener('click', () => byId('cake-step-next').focus({ preventScroll: true }));
 }
 
 function showPreviewHint() {
@@ -186,16 +190,16 @@ function showPreviewHint() {
       hint.classList.remove('is-visible');
       withStorage(storage => storage.setItem(hintKey, '1'));
       clearTimeout(timer);
-      for (const type of ['pointerdown','wheel','keydown']) root.removeEventListener(type, dismiss, true);
+      for (const type of ['pointerdown', 'wheel', 'keydown']) root.removeEventListener(type, dismiss, true);
     };
     const timer = setTimeout(dismiss, 4000);
-    for (const type of ['pointerdown','wheel','keydown']) root.addEventListener(type, dismiss, {capture:true,passive:true});
+    for (const type of ['pointerdown', 'wheel', 'keydown']) root.addEventListener(type, dismiss, { capture: true, passive: true });
   }
-  // Close floating tools when tabbing out so they cannot cover the next control.
 }
 
+// close floating panels before they cover the next control
 function closeFloatingTools() {
-  const floating = ['cake-preview-help','cake-view-controls'].map(byId);
+  const floating = ['cake-preview-help', 'cake-view-controls'].map(byId);
   root.addEventListener('focusin', event => {
     for (const panel of floating) {
       if (panel?.open && !panel.contains(event.target)) panel.open = false;
@@ -212,6 +216,7 @@ function closeFloatingTools() {
     }
   });
 }
+
 export function mountLayout() {
   watchSteps();
   addPreviewJump();
@@ -227,7 +232,9 @@ export function mountLayout() {
     if (event.persisted) return;
     panelObserver.disconnect();
     body.removeEventListener('scroll', updateEdges);
-    footerObserver.disconnect(); stepObserver.disconnect(); reviewObserver.disconnect();
+    footerObserver.disconnect();
+    stepObserver.disconnect();
+    reviewObserver.disconnect();
     if (frame !== null) cancelAnimationFrame(frame);
     window.removeEventListener('resize', schedule);
     window.visualViewport?.removeEventListener('resize', schedule);

@@ -1,9 +1,6 @@
-/* =========================================================
-   home
-   ========================================================= */
+/* arranges the studio introduction and featured cakes */
+/* featured cake */
 
-/* ---------- hero ---------- */
-/* polka dots. overflow hidden stops the polaroids from causing sideways scroll */
 .hero {
   overflow: hidden;
   background: var(--studio-dots);
@@ -22,7 +19,6 @@
   line-height: 1.05;
 }
 
-/* wavy underline like piped icing */
 .hero h1 em {
   color: var(--color-accent-strong);
   text-decoration: underline wavy var(--color-accent);
@@ -51,7 +47,6 @@
   z-index: 1;
 }
 
-/* spinning badge */
 .spin-badge {
   position: absolute;
   top: 0;
@@ -76,14 +71,12 @@
   fill: var(--color-accent);
 }
 
-/* base.css turns animations off for reduced motion */
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-/* caption card on the photo */
 .hero-figure figcaption {
   position: absolute;
   left: 0;
@@ -104,7 +97,6 @@
   font-size: 1.1rem;
 }
 
-/* small polaroids behind the photo, hidden on phones */
 .hero-polaroid {
   display: none;
 }
@@ -146,7 +138,7 @@
   }
 }
 
-/* ---------- moving words ---------- */
+/* moving words */
 .ticker {
   overflow: hidden;
   padding-block: var(--space-3);
@@ -154,7 +146,6 @@
   background: var(--color-text);
 }
 
-/* the words are written twice, so moving by -50% loops with no gap */
 .ticker-track {
   display: flex;
   width: max-content;
@@ -170,7 +161,6 @@
   white-space: nowrap;
 }
 
-/* sugar pearl between phrases */
 .ticker-track span::after {
   content: "";
   display: inline-block;
@@ -188,8 +178,8 @@
   }
 }
 
-/* ---------- menu board ---------- */
-/* dashed inner line is an outline with a negative offset */
+/* menu board */
+
 .board {
   max-width: 900px;
   margin-inline: auto;
@@ -214,7 +204,6 @@
   margin-inline: auto;
 }
 
-/* name, dots, action, then the description underneath */
 .menu-item {
   position: relative;
   display: flex;
@@ -257,7 +246,6 @@
   text-decoration-color: var(--color-accent);
 }
 
-/* light focus ring on the dark board */
 .board a:focus-visible {
   outline-color: var(--color-cream);
 }
@@ -268,18 +256,16 @@
   }
 }
 
-/* ---------- studio photo zoom ---------- */
+/* studio photo */
 .studio-frame {
   overflow: hidden;
 }
 
-/* zoom toward the painted part */
 .studio-photo {
   transform-origin: 55% 58%;
   transition: transform 0.6s ease;
 }
 
-/* added by home.js */
 .studio-frame.is-zoomed .studio-photo {
   transform: scale(2.2);
 }
@@ -301,7 +287,7 @@
   background: var(--color-cream);
 }
 
-/* ---------- occasion picker ---------- */
+/* occasion picker */
 .picker-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -309,7 +295,6 @@
   margin-bottom: var(--space-4);
 }
 
-/* keep the hidden attribute working */
 .picker-tabs[hidden],
 .picker-panel[hidden] {
   display: none;
@@ -327,7 +312,6 @@
   cursor: pointer;
 }
 
-/* chosen button, set by home.js */
 .picker-tab[aria-pressed="true"] {
   color: var(--color-white);
   background: var(--color-accent-strong);
@@ -369,8 +353,8 @@
   }
 }
 
-/* ---------- price tag ---------- */
-/* pointed end with clip-path, sits under the panel on phones */
+/* price tag */
+
 .price-tag {
   position: relative;
   width: max-content;
@@ -383,7 +367,6 @@
   transform: rotate(-6deg);
 }
 
-/* the hole */
 .price-tag::before {
   content: "";
   position: absolute;
@@ -409,7 +392,6 @@
   font-weight: 700;
 }
 
-/* hangs off the panel corner on bigger screens */
 @media (min-width: 768px) {
   .price-tag {
     position: absolute;
@@ -422,8 +404,8 @@
   }
 }
 
-/* ---------- steps ---------- */
-/* dotted line down the left on phones, across on bigger screens */
+/* steps */
+
 .trail {
   position: relative;
   display: grid;

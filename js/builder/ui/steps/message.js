@@ -1,3 +1,4 @@
+// checks how the message looks among the decorations
 import { DecorationPlacement } from '../../logic/placement.js';
 import { Builder } from '../../state/api.js';
 import { CakeDetails } from '../../viewer/details.js';
@@ -13,8 +14,8 @@ const title = $('cake-coverage-title'), announcement = $('cake-message-announcem
 const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 let signature = '', acknowledged = false, previous = '', pending = '';
 const views = [$('cake-read-message'), $('cake-review-message')].filter(Boolean);
-// Keep the lettering inspection temporary. A manual turn takes priority.
 let inspection = null;
+// keep the reading angle in step with the preview
 function syncView() {
   if (!inspection) return;
   const view = context.renderer.getView();
@@ -23,11 +24,14 @@ function syncView() {
     for (const button of views) setText(button, 'View lettering');
   }
 }
+
 function turnTo(target) {
   const view = context.renderer.getView();
   context.renderer.rotateYaw(target.yaw - view.yaw);
   context.renderer.rotatePitch(target.pitch - view.pitch);
 }
+
+// return to the previous view after checking the lettering
 function leaveInspection() {
   syncView();
   if (!inspection) return;
@@ -36,12 +40,15 @@ function leaveInspection() {
   turnTo(original);
   for (const button of views) setText(button, 'View lettering');
 }
+
 function expand(open) {
   list.hidden = !open;
   show.setAttribute('aria-expanded', String(open));
   setText(show, open ? 'Hide affected pieces' : 'Show affected pieces');
   actions.hidden = acknowledged && !open;
 }
+
+// show a warning without changing the words or the design
 function render(state, changes, draft) {
   if (changes && !changes.fields.some(key => relevant.has(key)) && !changes.interactionClosed) return;
   if (inspection && !draft && (!state.message.trim() || inspection.upright !== (state.messageStyle === 'topper')))
@@ -49,9 +56,9 @@ function render(state, changes, draft) {
   for (const button of views) button.hidden = !state.message.trim() || !context.renderer?.getView;
   const placement = DecorationPlacement;
   const { ids, lowContrast, geometric, primary, inspection: lettering } =
-    (placement.readingCheck || placement.messageIssues)(state, context.menu.decorations);
-  const labels = state.decorations.flatMap((piece, index) => ids.includes(piece.id)
-    ? [{ id: piece.id, label: nameOf(piece) + ' · tier ' + (piece.tier || state.tiers) + ' · piece ' + (index + 1) }] : []);
+  (placement.readingCheck || placement.messageIssues)(state, context.menu.decorations);
+  const labels = state.decorations.flatMap((piece, index) => ids.includes(piece.id) ?
+    [{ id: piece.id, label: nameOf(piece) + ' · tier ' + (piece.tier || state.tiers) + ' · piece ' + (index + 1) }] : []);
   const next = JSON.stringify(labels);
   if (signature !== next) {
     signature = next;
@@ -78,28 +85,29 @@ function render(state, changes, draft) {
     error.hidden = true;
   }
   const viewsOnly = ids.length && geometric?.length === 0;
-  const coverage = viewsOnly
-    ? 'Your message may be obscured in ' + (primary.length && lettering.length ? 'both checked views.'
-      : primary.length ? 'the default view.' : 'the lettering view.')
-    : ids.length ? (ids.length === 1 ? 'A decoration may cover your message.'
-      : ids.length + ' decorations may cover your message.') : '';
+  const coverage = viewsOnly ?
+    'Your message may be obscured in ' + (primary.length && lettering.length ? 'both checked views.' :
+      primary.length ? 'the default view.' : 'the lettering view.') :
+    ids.length ? (ids.length === 1 ? 'A decoration may cover your message.' :
+      ids.length + ' decorations may cover your message.') : '';
   warning.hidden = !coverage;
   setText(title, coverage);
   $('cake-contrast-warning').hidden = !lowContrast;
   panel.hidden = !coverage && !lowContrast;
   pending = [coverage, lowContrast ? $('cake-contrast-warning').textContent : ''].filter(Boolean).join(' ');
-  // During pointer movement and typing only update the visual warning.
   if (!draft) announce();
 }
+
 function announce() {
   if (previous === pending) return;
   setText(announcement, pending || 'Message checks cleared.');
   previous = pending;
 }
+
 function moveTo(activePanel) {
-  const anchor = activePanel?.id === 'cake-step-message'
-    ? $('cake-message').parentElement
-    : activePanel?.querySelector('.cake-studio__decoration-heading') || activePanel?.querySelector('h3');
+  const anchor = activePanel?.id === 'cake-step-message' ?
+    $('cake-message').parentElement :
+    activePanel?.querySelector('.cake-studio__decoration-heading') || activePanel?.querySelector('h3');
   if (anchor) anchor.after?.(panel);
   else activePanel?.prepend?.(panel);
 }
@@ -116,6 +124,7 @@ function mount(editor, describe) {
   return { render, moveTo, syncView, leaveInspection };
 }
 
+// let the customer inspect the message from another angle
 function bindInspection() {
   for (const button of views) button.addEventListener('click', () => {
     syncView();
@@ -157,6 +166,6 @@ function bindWarnings() {
     const heading = document.querySelector('.cake-builder__step-title:not([hidden])');
     heading?.focus({ preventScroll: true });
   });
-  // Keep a single set of controls in the tab order, near the active step.
 }
+
 export const BuilderMessage = Object.freeze({ mount });

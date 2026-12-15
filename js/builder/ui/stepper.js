@@ -1,3 +1,4 @@
+// moves between steps and keeps the current step in focus
 import { resetInteraction } from '../state/store.js';
 import { root } from './elements.js';
 import { clamp } from '../state/validate.js';
@@ -9,6 +10,7 @@ import { onClick } from './toolbar.js';
 
 let currentStep = 0;
 let reviewEdit = false;
+// move focus only when the customer asks for another step
 function showStep(index, moveFocus = true) {
   resetInteraction('step-changed');
   const wasMessage = index === 4;
@@ -31,7 +33,10 @@ function showStep(index, moveFocus = true) {
   const next = document.getElementById('cake-step-next');
   if (back)
     back.hidden = currentStep === 0 && !reviewEdit;
-  if (next) { next.hidden = currentStep === 5; setText(next, 'Next'); }
+  if (next) {
+    next.hidden = currentStep === 5;
+    setText(next, 'Next');
+  }
   setText(document.getElementById('cake-step-progress'), `Step ${active + 1} of ${stepIds.length}`);
   const cartAction = document.getElementById('cake-cart-action');
   if (cartAction)
@@ -43,6 +48,7 @@ function showStep(index, moveFocus = true) {
     if (returning) root.dispatchEvent?.(new Event('builder:return-review'));
   }
 }
+
 function mountSteps() {
   root.querySelectorAll('[data-builder-step]').forEach((button, i) => {
     button.addEventListener('click', () => showStep(stepIds[i]));

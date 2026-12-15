@@ -1,3 +1,4 @@
+// loads model shapes and pictures and keeps them ready to draw
 import { CakeGeometry } from './cake.js';
 import { DecorationCatalog } from '../logic/decorations.js';
 import { StudioGLB } from './glb.js';
@@ -5,7 +6,7 @@ import { StudioGLB } from './glb.js';
 const cpu = new Map();
 const images = new Map();
 const materialMaps = ['baseColorTexture', 'normalTexture', 'metallicRoughnessTexture'];
-
+// do not draw a texture before the picture is ready
 function loadImage(url) {
   if (!images.has(url)) {
     const image = new window.Image();
@@ -19,13 +20,11 @@ function loadImage(url) {
   }
   return images.get(url);
 }
+
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const safe = (value, fallback) => Number.isFinite(value) ? value : fallback;
-const wrap = value => {
-  const fraction = value % 1;
-  return fraction < 0 ? fraction + 1 : fraction;
-};
-const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const wrap = value => { const fraction = value % 1; return fraction < 0 ? fraction + 1 : fraction; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const normalizeTint = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toUpperCase() : null;
 const toLinear = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
 const toDisplay = value => value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055;
@@ -34,23 +33,29 @@ function tintHex(variant) {
   return '#' + variant.defaultTintLinear.map(channel =>
     Math.round(clamp(toDisplay(channel), 0, 1) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
+
 function colorLinear(hex) {
   return [1, 3, 5].map(i => toLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
 }
 
+// check where the model can safely rest on the tier
 function normalize(piece, definition, tier, surface, above, project = true) {
   const geometry = CakeGeometry, catalog = DecorationCatalog;
   const variant = catalog.variant(definition, piece.variant);
   const { suggestedScaleRange: [min, max], surfaces } = variant.placement;
   const tiltMax = variant.behavior.manualTiltDegrees;
-  // A fixed tier retains its ID. Omitted tier continues following the top.
   const position = piece.surface === 'side' && surfaces.includes('side') ? 'side' : 'top';
   const x = clamp(safe(piece.x, 50), 0, 100), y = clamp(safe(piece.y, 50), 0, 100);
   const [across, depth] = project && position === 'top' ? geometry.decorationPercent(surface, above, x, y) : [x, y];
   const tint = variant.tintMaterial ? normalizeTint(piece.tint) : null;
   return {
-    id: piece.id, type: definition.id, ...(tier ? { tier } : {}), variant: variant.id,
-    surface: position, x: across, y: depth,
+    id: piece.id,
+    type: definition.id,
+    ...(tier ? { tier } : {}),
+    variant: variant.id,
+    surface: position,
+    x: across,
+    y: depth,
     ...(position === 'side' ? { u: wrap(safe(piece.u, .25)), v: clamp(safe(piece.v, .5), 0, 1) } : {}),
     scale: clamp(safe(piece.scale, 1), min, max),
     rotation: Math.round(wrap(safe(piece.rotation, 0) / 360) * 360) % 360,
@@ -59,8 +64,7 @@ function normalize(piece, definition, tier, surface, above, project = true) {
   };
 }
 
-// Representation scale only: the base width maps to a 28 cm reference cake.
-// The existing assembly scale continues to resize cake and all its attachments together.
+// use the contact points to keep the piece on the surface
 function attachment(piece, variant, surface, baseWidth, supports) {
   const geometry = CakeGeometry;
   const [x, z] = geometry.percentToLocal(surface, piece.x, piece.y);
@@ -78,36 +82,26 @@ function attachment(piece, variant, surface, baseWidth, supports) {
   const [normal, tangent] = [frame.normal, frame.tangent];
   const zAxis = cross(tangent, normal);
   const basis = (a, b, c) => [0, 1, 2].map(i => a * tangent[i] + b * normal[i] + c * zAxis[i]);
-  // These stems grow in +Y with the leaf face along -Z. Allow a small
-  // outward lean without ever pointing the growing tip into the icing.
-  const tilt = (variant.growth ? -(variant.placement.suggestedTiltDegrees+piece.tilt) : piece.tilt) * radians;
+  const tilt = (variant.growth ? -(variant.placement.suggestedTiltDegrees + piece.tilt) : piece.tilt) * radians;
   const rotation = piece.rotation * radians;
   const cos = Math.cos(rotation), sin = Math.sin(rotation);
   const tc = Math.cos(tilt), ts = Math.sin(tilt);
   let axes = [basis(cos, 0, -sin), basis(sin * ts, tc, cos * ts), basis(sin * tc, -ts, cos * tc)];
   if (variant.growth) {
-    // Express the export's right/growth/outward frame in the surface frame.
     const right = cross(variant.outward, variant.growth);
     const [across, outward, along] = axes;
-    axes = right.map((r,i) => across.map((x,j) =>
-      r*x + variant.growth[i]*along[j] + variant.outward[i]*outward[j]));
+    axes = right.map((r, i) => across.map((x, j) =>
+      r * x + variant.growth[i] * along[j] + variant.outward[i] * outward[j]));
   }
   const sideMount = piece.surface === 'side' ? variant.sidePlacementHint : null;
   if (sideMount)
     axes = [axes[0].map(value => -value), axes[2], axes[1]];
-  // Validity belongs to the placement service. Saved designs keep the same
-  // requested geometry even when loaded onto a surface too small for it.
   const scale = piece.scale * baseWidth / .28;
-  const bearing = sideMount ? supports?.sideAnchor || [0, 0, sideMount.contactPlaneZ - variant.origin[2]]
-    : [0, variant.insertionDepthM || 0, 0];
-  // Tilt around the attachment. If the low edge would cut through the icing,
-  // lift only the excess along the surface normal. Profiles use the actual
-  // exported vertices, relative to the uninserted base or the rear bearing.
+  const bearing = sideMount ? supports?.sideAnchor || [0, 0, sideMount.contactPlaneZ - variant.origin[2]] :
+    [0, variant.insertionDepthM || 0, 0];
   const profile = sideMount ? supports?.sideLow : supports?.low;
   const zero = profile ? (profile.length - 1) / 2 : 0;
   const low = profile?.[zero + piece.tilt];
-  // A rear bearing may already be recessed at zero tilt. Keep its original
-  // depth across zero rather than jumping when a one-degree lean starts.
   const depth = Math.max(variant.behavior.maximumSeatingDepth, sideMount ? -(profile?.[zero] || 0) : 0);
   const lift = low == null ? 0 : Math.max(0, -low - depth);
   const position = frame.position.map((value, axis) =>
@@ -130,15 +124,75 @@ function attachment(piece, variant, surface, baseWidth, supports) {
   return { matrix, bounds, normal, point: frame.position, scale, axes, bearing, low, lift, seatingDepth: depth };
 }
 
-// A pose preset is a proposed edit, not a new state field or an alternate
-// placement algorithm. The owner commits the returned piece only on success.
+const vector = (value, n) => Array.isArray(value) && value.length === n && value.every(Number.isFinite);
+
+function modelGroup(raw, part, indices, variant, packed, element) {
+  const color = raw.materials?.[part.material];
+  const detail = packed ? raw.materialDetails?.[part.material] : null;
+  const count = part.positions?.length;
+  const tintable = part.material === variant.tintMaterial;
+  const ivory = raw.tintModel?.material === part.material ? raw.tintModel.ivoryLinear : null;
+  const maps = detail ? materialMaps.map(key => detail[key]) : [];
+  const textured = maps.some(Boolean);
+  if (packed && (!detail || !Number.isFinite(detail.roughness) || !Number.isFinite(detail.metallic) ||
+      part.tangents?.length !== count || (textured && !maps.every(url =>
+        typeof url === 'string' && /^\.\.\/textures\/[a-z0-9_-]+\.png$/i.test(url)))))
+    throw Error('Invalid decoration surface attributes.');
+  if (!vector(color, 4) || color[3] !== 1 || !count || part.normals?.length !== count ||
+    part.uv?.length !== count || part.colorWeight?.length !== count ||
+    (ivory && (!vector(ivory, 3) || part.tintWeight?.length !== count || part.vertexColorLinear?.length !== count)) ||
+    !indices?.length || indices.length % 3 ||
+    !indices.every(index => Number.isInteger(index) && index >= 0 && index < count))
+    throw Error('Invalid decoration material or attributes.');
+  return {
+    material: part.material,
+    tintable,
+    ivory,
+    color: color.slice(0, 3),
+    ...(detail ? {
+      roughness: clamp(detail.roughness, 0, 1),
+      metallic: clamp(detail.metallic, 0, 1),
+      ...(textured ? { maps, replaceFactor: detail.baseColorTextureReplacesFactor === true } : {})
+    } : {}),
+    count: indices.length,
+    offset: element * Uint16Array.BYTES_PER_ELEMENT
+  };
+}
+
+// the extra six values hold the texture position and surface direction
+function copyVertices(part, variant, ivory, vertices, vertex, stride) {
+  const packed = stride === 14;
+  const count = part.positions.length;
+  for (let i = 0; i < count; i++) {
+    const position = part.positions[i], normal = part.normals[i], weight = part.colorWeight[i];
+    const blend = ivory ? part.tintWeight[i] : 1;
+    if (!vector(position, 3) || !vector(normal, 3) || Math.abs(Math.hypot(...normal) - 1) > .002 ||
+      !vector(part.uv[i], 2) || !Number.isFinite(weight) || !Number.isFinite(blend) || blend < 0 || blend > 1)
+      throw Error('Invalid decoration vertex.');
+    const tangent = part.tangents?.[i];
+    if (packed && !vector(tangent, 4))
+      throw Error('Invalid decoration tangent.');
+    const offset = (vertex + i) * stride;
+    for (let axis = 0; axis < 3; axis++) {
+      vertices[offset + axis] = position[axis] - variant.origin[axis];
+      vertices[offset + 3 + axis] = normal[axis];
+    }
+    vertices[offset + 6] = weight;
+    vertices[offset + 7] = blend;
+    if (packed) {
+      vertices.set(part.uv[i], offset + 8);
+      vertices.set(tangent, offset + 10);
+    }
+  }
+}
+
+// make sure all faces point to real vertices before drawing
 function adapt(raw, variant) {
-  const vector = (value, n) => Array.isArray(value) && value.length === n && value.every(Number.isFinite);
   const packed = raw?.schemaVersion === '1.1';
-  const validAxis = packed
-    ? raw.units === 'm' && raw.outwardAxis === '+Y' && raw.coordinateSystem?.handedness === 'right'
-    : raw?.units === 'meters' && vector(raw.outwardAxis, 3)
-      && raw.outwardAxis.every((value, i) => value === variant.outward[i]);
+  const validAxis = packed ?
+    raw.units === 'm' && raw.outwardAxis === '+Y' && raw.coordinateSystem?.handedness === 'right' :
+    raw?.units === 'meters' && vector(raw.outwardAxis, 3) &&
+    raw.outwardAxis.every((value, i) => value === variant.outward[i]);
   if (!validAxis || !Array.isArray(raw.meshes) || !raw.meshes.length)
     throw Error('Invalid decoration mesh format.');
   const size = raw.meshes.reduce((sum, part) => sum + (part.positions?.length || 0), 0);
@@ -159,59 +213,17 @@ function adapt(raw, variant) {
   let vertex = 0, element = 0;
   for (const [partIndex, part] of raw.meshes.entries()) {
     const indices = partIndices[partIndex];
-    const color = raw.materials?.[part.material];
-    const detail = packed ? raw.materialDetails?.[part.material] : null;
-    const count = part.positions?.length;
-    const tintable = part.material === variant.tintMaterial;
-    const ivory = raw.tintModel?.material === part.material ? raw.tintModel.ivoryLinear : null;
-    const maps = detail ? materialMaps.map(key => detail[key]) : [];
-    const textured = maps.some(Boolean);
-    if (packed && (!detail || !Number.isFinite(detail.roughness) || !Number.isFinite(detail.metallic)
-      || part.tangents?.length !== count || (textured && !maps.every(url =>
-        typeof url === 'string' && /^\.\.\/textures\/[a-z0-9_-]+\.png$/i.test(url)))))
-      throw Error('Invalid decoration surface attributes.');
-    if (!vector(color, 4) || color[3] !== 1 || !count || part.normals?.length !== count
-      || part.uv?.length !== count || part.colorWeight?.length !== count
-      || (ivory && (!vector(ivory, 3) || part.tintWeight?.length !== count || part.vertexColorLinear?.length !== count))
-      || !indices?.length || indices.length % 3
-      || !indices.every(index => Number.isInteger(index) && index >= 0 && index < count))
-      throw Error('Invalid decoration material or attributes.');
-    for (let i = 0; i < count; i++) {
-      const position = part.positions[i], normal = part.normals[i], weight = part.colorWeight[i];
-      const blend = ivory ? part.tintWeight[i] : 1;
-      if (!vector(position, 3) || !vector(normal, 3) || Math.abs(Math.hypot(...normal) - 1) > .002
-        || !vector(part.uv[i], 2) || !Number.isFinite(weight) || !Number.isFinite(blend) || blend < 0 || blend > 1)
-        throw Error('Invalid decoration vertex.');
-      const tangent = part.tangents?.[i];
-      if (packed && !vector(tangent, 4))
-        throw Error('Invalid decoration tangent.');
-      const offset = (vertex + i) * stride;
-      for (let axis = 0; axis < 3; axis++) {
-        vertices[offset + axis] = position[axis] - variant.origin[axis];
-        vertices[offset + 3 + axis] = normal[axis];
-      }
-      vertices[offset + 6] = weight;
-      vertices[offset + 7] = blend;
-      if (packed) {
-        vertices.set(part.uv[i], offset + 8);
-        vertices.set(tangent, offset + 10);
-      }
-    }
-    groups.push({ material: part.material, tintable, ivory, color: color.slice(0, 3),
-      ...(detail ? {
-        roughness: clamp(detail.roughness, 0, 1), metallic: clamp(detail.metallic, 0, 1),
-        ...(textured ? { maps, replaceFactor: detail.baseColorTextureReplacesFactor === true } : {})
-      } : {}),
-      count: indices.length, offset: element * Uint16Array.BYTES_PER_ELEMENT });
+    const group = modelGroup(raw, part, indices, variant, packed, element);
+    copyVertices(part, variant, group.ivory, vertices, vertex, stride);
+    groups.push(group);
     for (const index of indices)
       elements[element++] = vertex + index;
-    vertex += count;
+    vertex += part.positions.length;
   }
   return { vertices, elements, groups, stride };
 }
 
-// Reuse the existing shared mesh format and pigment shader. Supplied
-// COLOR_0 is grayscale shading, independent of the GLB material color.
+// greenery uses the same drawing path as the other pieces
 function foliageMesh(buffer, variant) {
   const parts = StudioGLB.parse(buffer);
   const vertices = new Float32Array(variant.vertices * 8);
@@ -219,25 +231,33 @@ function foliageMesh(buffer, variant) {
   const groups = [];
   let base = 0, at = 0;
   for (const part of parts) {
-    const {positions, normals, colors, indices, baseColorFactor} = part;
-    for (let i=0; i<positions.length/3; i++) {
-      const offset = (base+i)*8;
-      for (let j=0; j<3; j++) {
-        vertices[offset+j] = positions[i*3+j]-variant.origin[j];
-        vertices[offset+j+3] = normals[i*3+j];
+    const { positions, normals, colors, indices, baseColorFactor } = part;
+    for (let i = 0; i < positions.length / 3; i++) {
+      const offset = (base + i) * 8;
+      for (let j = 0; j < 3; j++) {
+        vertices[offset + j] = positions[i * 3 + j] - variant.origin[j];
+        vertices[offset + j + 3] = normals[i * 3 + j];
       }
-      vertices[offset+6] = colors[i*4]/255;
-      vertices[offset+7] = 1;
+      vertices[offset + 6] = colors[i * 4] / 255;
+      vertices[offset + 7] = 1;
     }
-    groups.push({material:part.material, tintable:false, color:baseColorFactor.slice(0,3),
-      roughness:part.roughnessFactor, metallic:part.metallicFactor, count:indices.length, offset:at*2});
-    for (const i of indices) elements[at++] = base+i;
-    base += positions.length/3;
+    groups.push({
+      material: part.material,
+      tintable: false,
+      color: baseColorFactor.slice(0, 3),
+      roughness: part.roughnessFactor,
+      metallic: part.metallicFactor,
+      count: indices.length,
+      offset: at * 2
+    });
+    for (const i of indices) elements[at++] = base + i;
+    base += positions.length / 3;
   }
-  if (base!==variant.vertices || at!==elements.length || base>65535) throw Error('Unexpected foliage geometry');
-  return {vertices,elements,groups,stride:8};
+  if (base !== variant.vertices || at !== elements.length || base > 65535) throw Error('Unexpected foliage geometry');
+  return { vertices, elements, groups, stride: 8 };
 }
 
+// share a model download when several pieces use it
 function load(variant) {
   if (!cpu.has(variant.mesh)) {
     const pending = Promise.resolve().then(async () => {
@@ -262,7 +282,6 @@ function load(variant) {
   }
   return cpu.get(variant.mesh);
 }
-
 class SceneAssets {
   constructor(gl, changed = () => {}) {
     this.gl = gl;
@@ -271,11 +290,12 @@ class SceneAssets {
     this.textures = new Map();
     this.disposed = false;
   }
+  // redraw when the requested piece is ready
   request(variant) {
     let record = this.entries.get(variant.mesh);
     if (record)
       return record;
-    record = {foliage:Boolean(variant.growth)};
+    record = { foliage: Boolean(variant.growth) };
     this.entries.set(variant.mesh, record);
     record.promise = load(variant).then(data => {
       record.data = data;
@@ -295,7 +315,6 @@ class SceneAssets {
     if (!texture) throw Error('Not enough graphics memory for decoration textures.');
     try {
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      // These maps use glTF UVs. The uploaded first row is v=0.
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
@@ -316,6 +335,7 @@ class SceneAssets {
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
     }
   }
+  // reuse the uploaded shape for copies of the same decoration
   gpu(variant) {
     const record = this.request(variant);
     if (!record.data || record.error || this.disposed)
@@ -329,8 +349,8 @@ class SceneAssets {
       gl.bufferData(gl.ARRAY_BUFFER, record.data.vertices, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, record.data.elements, gl.STATIC_DRAW);
-      const groups = record.data.groups.map(group => group.maps
-        ? { ...group, textures: group.maps.map(map => this.texture(map)) } : group);
+      const groups = record.data.groups.map(group => group.maps ?
+        { ...group, textures: group.maps.map(map => this.texture(map)) } : group);
       record.gpu = { buffer, index, groups, stride: record.data.stride };
       return record.gpu;
     } catch (error) {
@@ -340,6 +360,7 @@ class SceneAssets {
       return null;
     }
   }
+  // release greenery that is no longer part of the cake
   retainFoliage(active) {
     for (const [key, record] of this.entries) {
       if (!record.foliage || active.has(key)) continue;
@@ -356,6 +377,7 @@ class SceneAssets {
       if (record.error) this.entries.delete(key);
     this.changed();
   }
+  // free the graphics memory when the preview closes
   dispose(release = true) {
     this.disposed = true;
     for (const { gpu } of this.entries.values())

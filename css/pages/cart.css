@@ -1,10 +1,5 @@
-/* =========================================================
-   cart.css - Cart page only (cart.html)
-   Cart items, the receipt summary and the inquiry form.
-   Mobile-first, tokens from base.css. Loaded after components.css.
-   ========================================================= */
-
-/* ---------- Page heading ---------- */
+/* lays out the saved items, estimate and inquiry */
+/* heading */
 .cart-page h1 {
   margin-bottom: var(--space-1);
 }
@@ -14,7 +9,6 @@
   color: var(--color-muted);
 }
 
-/* Small numbered titles: "1 Your cakes", "2 Inquiry message" */
 .cart-section-title {
   display: flex;
   align-items: center;
@@ -37,9 +31,8 @@
   font-weight: 700;
 }
 
-/* ---------- Layout: items | receipt, then the inquiry form ---------- */
-/* Phones and tablets: items, receipt, form. Desktop: the receipt is a sticky
-   right-hand column next to both. */
+/* items and estimate */
+
 .cart-full:not([hidden]) {
   display: grid;
   gap: var(--space-6);
@@ -61,7 +54,7 @@
   .cart-inquiry { grid-column: 1; grid-row: 2; }
 }
 
-/* ---------- Empty cart ---------- */
+/* empty cart */
 .cart-empty:not([hidden]) {
   display: grid;
   justify-items: center;
@@ -93,7 +86,7 @@
   margin-top: var(--space-2);
 }
 
-/* ---------- Cart items ---------- */
+/* cart items */
 .cart-list {
   display: grid;
   gap: var(--space-3);
@@ -102,7 +95,6 @@
   list-style: none;
 }
 
-/* Photo | name, details and price | controls. Rows without a photo skip the first column. */
 .cart-item {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
@@ -116,7 +108,7 @@
 }
 
 .cart-item:hover {
-  border-color: #EBCFC7;                 /* a touch deeper than blush */
+  border-color: #EBCFC7;
   box-shadow: var(--shadow);
 }
 
@@ -128,7 +120,7 @@
   width: 72px;
   height: 72px;
   border-radius: var(--radius-sm);
-  background: var(--color-blush);      /* a missing photo still looks tidy */
+  background: var(--color-blush);
   object-fit: cover;
 }
 
@@ -143,7 +135,6 @@
   margin: var(--space-1) 0 0;
 }
 
-/* Category or design summary: quiet, and long builder summaries stay readable */
 .cart-details {
   color: var(--color-muted);
   font-size: 0.875rem;
@@ -159,7 +150,6 @@
   font-weight: 600;
 }
 
-/* Controls span the whole row on phones: stepper on the left, Remove on the right */
 .cart-actions {
   grid-column: 1 / -1;
   display: flex;
@@ -168,7 +158,6 @@
   border-top: 1px dashed var(--color-blush);
 }
 
-/* Quantity stepper: − [ 2 ] + joined into one small pill */
 .qty-btn,
 .qty-input {
   height: 36px;
@@ -217,11 +206,10 @@
 
 .qty-btn:focus-visible,
 .qty-input:focus-visible {
-  position: relative;                  /* keeps the focus ring above its neighbours */
+  position: relative;
   z-index: 1;
 }
 
-/* Remove: a quiet text action, not a big button */
 .cart-remove {
   min-height: 36px;
   margin-left: auto;
@@ -243,7 +231,6 @@
   color: var(--color-error);
 }
 
-/* Freebies: "FREE" as a small pill */
 .cart-item[data-type="freebie"] .cart-price {
   display: inline-block;
   padding: 0 var(--space-2);
@@ -253,7 +240,6 @@
   letter-spacing: 0.08em;
 }
 
-/* Tablet and up: controls sit in their own column on the right */
 @media (min-width: 600px) {
   .cart-item {
     grid-template-columns: 88px minmax(0, 1fr) auto;
@@ -270,7 +256,6 @@
     height: 88px;
   }
 
-  /* Stepper on one line, Remove under it, both aligned right */
   .cart-actions {
     grid-column: auto;
     display: grid;
@@ -288,7 +273,6 @@
   }
 }
 
-/* Under the list: the total on the left, Clear cart on the right */
 .cart-list-footer {
   display: flex;
   flex-wrap: wrap;
@@ -328,18 +312,16 @@
   color: var(--color-error);
 }
 
-/* Desktop: right-hand column that stays in view. After the base .receipt rule
-   on purpose, so "sticky" wins over its "position: relative". */
 @media (min-width: 1024px) {
   .receipt {
     grid-column: 2;
     grid-row: 1 / span 2;
     position: sticky;
-    top: calc(73px + var(--space-4));  /* below the sticky header */
+    top: calc(73px + var(--space-4));
   }
 }
 
-/* ---------- Inquiry form ---------- */
+/* inquiry */
 .cart-inquiry .cart-lead {
   margin-bottom: var(--space-3);
 }
@@ -352,7 +334,6 @@
   background: var(--color-white);
 }
 
-/* Event date and time side by side from 600px */
 .cart-form-row {
   display: grid;
   gap: 0 var(--space-3);
@@ -383,7 +364,6 @@
   background: var(--color-white);
 }
 
-/* Keep the red error border (the rules above are stronger than the shared one) */
 #inquiry-form .form-field :is(input, textarea)[aria-invalid="true"] {
   border: 2px solid var(--color-error);
 }
@@ -404,7 +384,6 @@
   margin: 0;
 }
 
-/* The generated message */
 .inquiry-result:not([hidden]) {
   display: block;
   margin-top: var(--space-4);

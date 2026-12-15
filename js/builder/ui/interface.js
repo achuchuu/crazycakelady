@@ -1,3 +1,4 @@
+// filters the decoration tray and shows the selected piece
 import { Builder } from '../state/api.js';
 import { DecorationCatalog } from '../logic/decorations.js';
 
@@ -5,10 +6,12 @@ function normalizeSearch(value) {
   return String(value || '').normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
+
 function matchesSearch(text, query) {
   const haystack = normalizeSearch(text);
   return normalizeSearch(query).split(' ').filter(Boolean).every(word => haystack.includes(word));
 }
+
 function describeAsset(asset, fallback) {
   const variants = Object.values(asset?.variants || {});
   return {
@@ -16,6 +19,7 @@ function describeAsset(asset, fallback) {
     variantCount: variants.length
   };
 }
+
 function setText(node, value) {
   if (node && node.textContent !== value) node.textContent = value;
 }
@@ -40,24 +44,28 @@ function listen(node, type, callback, options) {
   node.addEventListener(type, callback, options);
   disposers.push(() => node.removeEventListener(type, callback, options));
 }
+
 function observe(node, callback, options) {
   if (!node || !window.MutationObserver) return;
   const observer = new window.MutationObserver(callback);
   observer.observe(node, options);
   observers.push(observer);
 }
+
 function focus(node) {
   if (!node) return;
   node.focus({ preventScroll: true });
   if (!node.closest?.('.cake-studio__options')) node.scrollIntoView({ block: 'nearest', behavior: 'auto' });
 }
+
 function focusStep(node) {
   if (!node) return;
   if (!Builder.workspace?.focusStep?.(node)) focus(node);
 }
+
+// a missing thumbnail must leave a usable button
 function imageFallback(image, card) {
   if (!image) return;
-  // A failed thumbnail is not a failed model. Keep the real Add action usable.
   const failed = () => {
     image.hidden = true;
     if (!card.querySelector('.cake-interface__image-missing')) {
@@ -71,6 +79,8 @@ function imageFallback(image, card) {
   if (image.complete && !image.naturalWidth) failed();
   image.decoding = 'async';
 }
+
+// keep the search text with the cards so filtering stays quick
 function indexCards() {
   const byName = new Map((DecorationCatalog?.entries || []).map(asset => [asset.name, asset]));
   cards = [...palette.querySelectorAll('button')].filter(card => !card.closest?.('.tile-count')).map(card => {
@@ -99,31 +109,33 @@ function indexCards() {
   });
   filterCards();
 }
+
 function filterCards() {
   const query = search.value.trim();
   let total = 0, shown = 0;
   const elsewhere = new Set();
   for (const { card, text, category } of cards) {
     const matches = matchesSearch(text, query);
-    // Never overwrite category visibility or recreate a card's Add listener.
     card.toggleAttribute('data-interface-filtered', !matches);
-    if (!card.hidden) { total++; if (matches) shown++; }
-    else if (query && matches && category) elsewhere.add(category);
+    if (!card.hidden) { total++; if (matches) shown++; } else if (query && matches && category) elsewhere.add(category);
   }
   const category = categories?.querySelector('[aria-pressed="true"]')?.textContent.trim() || 'Decorations';
   setText(results, query ? shown + (shown === 1 ? ' match' : ' matches') + ' in ' + category : '');
   if (empty) {
     empty.hidden = shown !== 0;
-    setText(empty, elsewhere.size ? 'Try ' + [...elsewhere].join(' or ') + ' for matches. Clear the search to see all ' + category.toLowerCase() + '.'
-      : total ? 'No matches. Clear the search or try a shorter name, such as “rose”.'
-      : 'Choose another category to browse decorations.');
+    setText(empty, elsewhere.size ? 'Try ' + [...elsewhere].join(' or ') + ' for matches. Clear the search to see all ' + category.toLowerCase() + '.' :
+      total ? 'No matches. Clear the search or try a shorter name, such as “rose”.' :
+      'Choose another category to browse decorations.');
   }
   if (clear) clear.hidden = !query;
 }
+
 function refreshFeedback() {
   if (feedback) feedback.hidden = ![...feedback.querySelectorAll('[role="status"]')]
     .some(node => node.textContent.trim());
 }
+
+// keep the tools in sync when selection changes on the cake
 function refreshSelection() {
   const state = Builder.getState();
   const selected = state.decorations?.find(piece => piece.id === state.selectedId);
@@ -139,6 +151,7 @@ function refreshSelection() {
     } else selectedImage.hidden = true;
   }
 }
+
 function dispose() {
   if (disposed) return;
   disposed = true;
@@ -146,19 +159,17 @@ function dispose() {
   disposers.forEach(disposeListener => disposeListener());
 }
 
-// If a status clears while the catalog is at its scroll limit, the
-// options row grows and the browser would scroll the last card down.
-// Keep just enough room below the cards until the customer browses again.
-
 function watchCatalog() {
   const options = root.querySelector('.cake-studio__options');
   const decorations = byId('cake-step-decorations');
+
   function keepCatalogPosition() {
     if (!options || decorations.hidden || !options.scrollTop) return;
-    decorations.style.minHeight = 'calc(100% + '+options.scrollTop+'px)';
+    decorations.style.minHeight = 'calc(100% + ' + options.scrollTop + 'px)';
   }
+
   function resumeBrowsing() {
-    if (decorations?.style?.minHeight) decorations.style.minHeight='';
+    if (decorations?.style?.minHeight) decorations.style.minHeight = '';
   }
   listen(byId('cake-viewport'), 'focusin', keepCatalogPosition);
   listen(options, 'click', resumeBrowsing);
@@ -171,14 +182,21 @@ function watchCatalog() {
   listen(search, 'input', filterCards);
   listen(search, 'keydown', event => {
     if (event.key !== 'Escape' || !search.value) return;
-    event.preventDefault(); search.value = ''; filterCards();
+    event.preventDefault();
+    search.value = '';
+    filterCards();
   });
-  listen(clear, 'click', () => { search.value = ''; filterCards(); focus(search); });
-  listen(categories, 'click', filterCards); // The original category listener runs first.
+  listen(clear, 'click', () => {
+    search.value = '';
+    filterCards();
+    focus(search);
+  });
+  listen(categories, 'click', filterCards);
   observe(categories, filterCards, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   observe(palette, indexCards, { childList: true });
 }
 
+// a keyboard user can also select a piece from the list
 function watchSelection() {
   listen(byId('cake-decoration-list'), 'click', event => {
     if (event.target.closest('button[data-decoration-id]') && !selectedControls.hidden)
@@ -198,14 +216,13 @@ function watchSelection() {
   });
   const remove = byId('cake-decoration-remove');
   listen(remove, 'click', () => {
-    // Capture focus BEFORE the owner's delete handler hides the inspector.
     const hadFocus = document.activeElement === remove;
     window.queueMicrotask(() => {
       if (disposed || !hadFocus || !selectedControls?.hidden || byId('cake-editor')) return;
       const firstPiece = byId('cake-decoration-list')?.querySelector('button');
       if (firstPiece) {
         byId('cake-piece-list').open = true;
-        focus(firstPiece); // Focus only; selection/history still belong to Builder.
+        focus(firstPiece);
       } else focus(search);
     });
   }, true);
@@ -215,6 +232,7 @@ function watchSelection() {
     observe(status, refreshFeedback, { childList: true, subtree: true, characterData: true });
   }
 }
+
 export function mountInterface() {
   watchCatalog();
   watchSelection();
@@ -222,5 +240,7 @@ export function mountInterface() {
   byId('cake-decoration-search-tools').hidden = false;
   if (byId('cake-jump-options')) byId('cake-jump-options').hidden = false;
   root.classList.add('cake-interface');
-  indexCards(); refreshSelection(); refreshFeedback();
+  indexCards();
+  refreshSelection();
+  refreshFeedback();
 }

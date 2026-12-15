@@ -1,3 +1,4 @@
+/* shows the fixed gallery size and editable part colors */
 #cake-reference-notes { white-space:pre-line; overflow-wrap:anywhere; font-size:.875rem; margin:8px 0; }
 #cake-gallery-size { margin-bottom:18px; }
 #cake-gallery-size h4 { font:700 1.35rem/1.18 var(--font-heading,serif); text-wrap:balance; }

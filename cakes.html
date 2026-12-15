@@ -1,3 +1,4 @@
+<!-- shows gallery cakes by occasion with links to the builder -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,11 +14,12 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages/gallery.css">
-  <!-- page-specific CSS here -->
+
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- site navigation -->
   <header class="site-header">
     <div class="site-header__inner">
       <a class="logo" href="index.html">
@@ -39,7 +41,6 @@
         </ul>
       </nav>
 
-      <!-- Cart stays visible on every screen size; cart-store.js fills in .cart-count -->
       <a class="nav-cart" href="cart.html">
         <svg class="nav-cart__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
           <path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -69,6 +70,7 @@
       <p class="cakes-divider" aria-hidden="true">&hearts;</p>
       <p>Cakes from the Crazy Cake Lady Facebook page. Prices are on inquiry. Add a cake to your cart, or customize your own in the builder.</p>
 
+      <!-- occasion filters -->
       <div class="filter-buttons" role="group" aria-label="Filter cakes by category">
         <button class="btn btn-secondary" type="button" data-filter="all" aria-pressed="true">All</button>
         <button class="btn btn-secondary" type="button" data-filter="birthday" aria-pressed="false">Birthday</button>
@@ -80,6 +82,7 @@
       <p class="filter-status" aria-live="polite">Showing 11 cakes</p>
       </div>
 
+      <!-- gallery cakes -->
       <div class="grid">
         <article class="card cake-card" data-category="birthday" data-name="Rectangular blueberry floral birthday cake" data-price="">
           <img src="images/cakes/birthday-blueberry-rectangular.webp" alt="Rectangular white cake with scattered flowers and blueberries" width="800" height="600" loading="lazy">
@@ -207,6 +210,7 @@
     </section>
   </main>
 
+  <!-- studio links and contact details -->
   <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">

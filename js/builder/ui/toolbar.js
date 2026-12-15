@@ -1,9 +1,9 @@
+// connects the preview tools and camera buttons
 import { renderer } from './session.js';
 import { interaction, cancelInteraction } from '../state/store.js';
 
-const onClick = (id, callback) => {
-  document.getElementById(id)?.addEventListener('click', callback);
-};
+const onClick = (id, callback) => { document.getElementById(id)?.addEventListener('click', callback); };
+
 function mountToolbar() {
   const ROTATE_STEP = 10 * Math.PI / 180;
   onClick('cake-rotate-left', () => renderer?.rotateYaw(-ROTATE_STEP));

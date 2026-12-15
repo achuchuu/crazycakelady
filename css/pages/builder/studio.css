@@ -1,4 +1,4 @@
-/* The studio uses the shared brand, with its own workspace and control layout. */
+/* styles the preview and the editing panels */
 .builder-page {
   --studio-paper: #fffcf8;
   --studio-canvas: #f0e1d6;
@@ -285,7 +285,7 @@
 }
 .cake-studio .cake-studio__options details[open] > summary::after { transform: rotate(225deg); margin-top: 3px; }
 
-/* Keep the palette in reach. Optional layouts expand to the full panel. */
+/* decoration tray */
 .cake-studio__decoration-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
 .cake-studio .cake-studio__decoration-heading h3 { margin: 0; }
 .cake-studio .cake-studio__layouts { margin-block: 0; border: 0; }
@@ -559,10 +559,10 @@
 }
 .cake-studio #cake-decoration-palette[data-quote-only] .cake-studio__option-note { display: none; }
 
-/* Closed disclosures must also suppress any out-of-flow controls they contain. */
+/* expandable sections */
 .cake-studio details:not([open]) > :not(summary) { display: none; }
 
-/* Message advice occupies the active panel, never the WebGL stage. */
+/* message advice */
 .cake-studio__message-check {
   margin-block: 12px 16px;
   padding: 10px 14px;
@@ -619,8 +619,6 @@
     scroll-margin-top: calc(var(--builder-header-height) + 72px);
   }
 
-  /* The single canvas and toolbar stay in their own grid row while the
-     options scroll. Short screens and on-screen keyboards use page flow. */
   .cake-studio--compact .cake-builder__workspace {
     display: grid;
     height: calc(100dvh - var(--builder-header-height) - var(--awning-height));
@@ -766,10 +764,11 @@
     padding-right: max(var(--studio-gutter),env(safe-area-inset-right));
   }
 }
+/* reduced motion takes priority over local effects */
 @media (prefers-reduced-motion: reduce) {
   .cake-studio, .cake-studio *, .cake-studio *::before, .cake-studio *::after {
     scroll-behavior: auto;
-    /* Override the shared near-zero duration for the studio only. */
+
     animation: none !important;
     transition: none !important;
   }
@@ -796,8 +795,7 @@
   border: 2px solid var(--studio-ink-accent);
   font-weight: 600;
 }
-/* The page's existing fixed return button occupies the lower right corner
-   when scrolling in page flow. Reserve its width only in the builder. */
+/* return to top */
 .cake-studio:not(.cake-studio--compact,.cake-studio--bounded) .cake-builder__step-footer {
   padding-right: max(76px, env(safe-area-inset-right));
 }
@@ -812,8 +810,7 @@
   .cake-studio .cake-builder__price { font-size: 1.25rem; }
 }
 
-/* With preview and options already docked together the jump is redundant.
-   Keep the keyboard shortcut without wrapping the toolbar on phones. */
+/* docked preview */
 .cake-studio--compact .cake-builder__preview-toolbar #cake-jump-options:not(:focus),
 .cake-studio #cake-skip-catalog:not(:focus) {
   position: absolute;
@@ -824,7 +821,7 @@
   overflow: hidden;
 }
 
-/* Review and estimates use the builder's existing paper and accent colors. */
+/* estimate */
 .cake-studio #cake-review-pricing {
   display: block;
   color: var(--color-text);
@@ -837,8 +834,7 @@
 .cake-studio #cake-price-breakdown > div { grid-template-columns: minmax(0, 1fr) minmax(0, 45%); gap: 8px; }
 .cake-studio #cake-price-breakdown dd { white-space: normal; overflow-wrap: anywhere; }
 .cake-studio .cake-studio__pricing { overflow-wrap: anywhere; }
-/* Keep provenance below both columns on the narrow page-flow layout.
-   The existing right inset stays reserved for the site's return button. */
+/* price notes */
 @media (max-width: 359px) {
   .cake-studio:not(.cake-studio--compact) .cake-builder__step-footer {
     display: grid;
@@ -850,14 +846,14 @@
   .cake-studio:not(.cake-studio--compact) .cake-builder__step-actions { grid-area: 1 / 2 / 3 / 3; }
 }
 
-/* Keep thumbnail detail and long decoration names legible on narrow phones. */
+/* decoration pictures */
 @media (max-width: 399px) {
   .cake-studio #cake-decoration-palette.cake-builder__decoration-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Preserve a usable first row on short phones with the preview docked. */
+/* short phone screens */
 @media (max-width: 480px) and (max-height: 740px) {
   .cake-studio--compact .cake-studio__options:has(#cake-step-decorations:not([hidden])) { padding-top: 2px; }
   .cake-studio--compact #cake-decoration-search-tools { margin: 0; }
@@ -876,8 +872,7 @@
   .cake-studio--compact #cake-decoration-palette .cake-interface__variants { grid-column: 2 / -1; }
 }
 
-/* The awning occupies the top of the studio, inside the viewport budget.
-   Keep the site footer and its 12px scallops outside the working area. */
+/* studio awning */
 body.builder-page main:has(.cake-studio) { border-bottom:56px solid var(--color-cream); }
 .builder-page main:has(.cake-studio:is(.cake-studio--bounded,.cake-studio--compact)) {
   display:grid; grid-template-columns:minmax(0,1fr);
@@ -906,14 +901,13 @@ body.builder-page main:has(.cake-studio) { border-bottom:56px solid var(--color-
     padding-bottom:var(--design-footer-height);
   }
   .builder-page .cake-studio--compact .cake-builder__step-footer { position:fixed; grid-row:auto; }
-  /* Once the page itself moves to the footer, let the bar leave with the
-     shell. The measured reservation doesn't change, so nothing reflows. */
+
   .builder-page .site-header.is-scrolled + main .cake-studio--compact .cake-builder__step-footer {
     position:absolute;
   }
 }
 
-/* The ribbon and heading share a stationary row above the scrollport. */
+/* step ribbon */
 .cake-studio .cake-builder__steps .studio-orientation {
   justify-content:flex-start; gap:6px 12px; flex-wrap:wrap;
 }

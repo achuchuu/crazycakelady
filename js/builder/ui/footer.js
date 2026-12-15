@@ -1,3 +1,4 @@
+// keeps the estimate and navigation in the price bar
 import { pricingRows, getPrice, getPriceInfo } from '../state/store.js';
 import { setText } from './feedback.js';
 import { BuilderMotion } from './motion.js';
@@ -5,9 +6,9 @@ import { formatPrice } from '../logic/pricing.js';
 
 const priceLabel = document.getElementById('cake-price');
 let lastPrice, chipTimer;
+// show the known amount even if other choices need a quote
 function renderPrice() {
   if (!priceLabel) return;
-  // An all-edible stack may have priced extras but no base to quote.
   const value = pricingRows()[0].amount === null ? null : getPrice() ?? getPriceInfo().knownSubtotal;
   setText(document.getElementById('cake-price-heading'), value === null ? '' : 'From');
   const quote = document.getElementById('cake-quote');
@@ -25,7 +26,7 @@ function renderPrice() {
     return;
   }
   if (!chip || previous == null || !BuilderMotion?.price || !window.setTimeout ||
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     setText(priceLabel, formatPrice(value));
     return;
   }
@@ -34,6 +35,7 @@ function renderPrice() {
   chipTimer = setTimeout(() => { chip.hidden = true; }, 1500);
   const start = performance.now();
   priceLabel.setAttribute('aria-busy', 'true');
+
   function tick(now) {
     const t = Math.min(1, Math.max(0, (now - start) / 300));
     setText(priceLabel, formatPrice(Math.round(value + (previous - value) * (1 - t) ** 3)));

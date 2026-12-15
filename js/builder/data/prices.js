@@ -1,10 +1,11 @@
+// lists starting prices and sample extras in whole pesos
 export const PRICES = {
+  // designs with no tier guide use weight and extra tiers instead
   base: { "1kg": 800, "2kg": 1500, "3kg": 2200 },
-  extraTier: 500, // added for each tier after the first
-  square: 100,    // sample extra when the shape is square
-  // Group's About page, October 2025 starting guide. These bases already include
-  // the visible tier count: never also add base[weight] or extraTier to them.
+  extraTier: 500,
+  square: 100,
   guideDate: "October 2025",
+  // each amount already covers all the tiers shown
   formats: [
     { tiers: 1, profile: "standard", amount: 6000 },
     { tiers: 1, profile: "tall", amount: 10000 },

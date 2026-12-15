@@ -1,27 +1,29 @@
+<!-- keeps the cake preview beside the choices for each step -->
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Design a Cake | Crazy Cake Lady</title>
-    <meta name="description" content="Design your cake in 3D and prepare it for a studio quotation.">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design a Cake | Crazy Cake Lady</title>
+  <meta name="description" content="Design your cake in 3D and prepare it for a studio quotation.">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/pages/builder/base.css?v=canvas1">
-    <link rel="stylesheet" href="css/pages/builder/studio.css?v=canvas1">
-    <link rel="stylesheet" href="css/pages/builder/composer.css?v=studio11">
-    <link rel="stylesheet" href="css/pages/builder/design.css">
-    <link rel="stylesheet" href="css/pages/builder/window.css">
-    <link rel="stylesheet" href="css/pages/builder/reference.css">
-  </head>
-  <body class="builder-page">
-    <a class="skip-link" href="#main">Skip to content</a>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/builder/base.css?v=canvas1">
+  <link rel="stylesheet" href="css/pages/builder/studio.css?v=canvas1">
+  <link rel="stylesheet" href="css/pages/builder/composer.css?v=studio11">
+  <link rel="stylesheet" href="css/pages/builder/design.css">
+  <link rel="stylesheet" href="css/pages/builder/window.css">
+  <link rel="stylesheet" href="css/pages/builder/reference.css">
+</head>
+<body class="builder-page">
+  <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- site navigation -->
   <header class="site-header">
     <div class="site-header__inner">
       <a class="logo" href="index.html">
@@ -43,7 +45,6 @@
         </ul>
       </nav>
 
-      <!-- Cart stays visible on every screen size; cart-store.js fills in .cart-count -->
       <a class="nav-cart" href="cart.html">
         <svg class="nav-cart__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
           <path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -60,468 +61,481 @@
     </div>
   </header>
 
-    <main id="main" tabindex="-1">
-      <div class="awning" aria-hidden="true"></div>
-      <section class="cake-builder" aria-labelledby="builder-heading">
-        <div class="cake-builder__workspace">
-          <section class="cake-builder__preview" id="cake-preview-region" aria-labelledby="preview-heading">
-            <div class="studio-wall" aria-hidden="true"><div class="studio-light"></div></div>
+  <main id="main" tabindex="-1">
+    <div class="awning" aria-hidden="true"></div>
+    <section class="cake-builder" aria-labelledby="builder-heading">
+      <div class="cake-builder__workspace">
+        <!-- cake preview -->
+        <section class="cake-builder__preview" id="cake-preview-region" aria-labelledby="preview-heading">
+          <div class="studio-wall" aria-hidden="true"><div class="studio-light"></div></div>
 
-            <div class="cake-builder__intro">
-              <div class="cake-builder__intro-copy">
-                <h1 id="builder-heading">Design your <em>cake</em></h1>
-              </div>
+          <div class="cake-builder__intro">
+            <div class="cake-builder__intro-copy">
+              <h1 id="builder-heading">Design your <em>cake</em></h1>
             </div>
-            <h2 id="preview-heading" class="visually-hidden">Cake preview</h2>
-            <p class="visually-hidden" id="cake-preview-instructions-summary">Drag to turn or move a decoration. With the preview focused, use the arrow keys to turn and plus or minus to zoom. Tab moves to the next control.</p>
+          </div>
+          <h2 id="preview-heading" class="visually-hidden">Cake preview</h2>
+          <p class="visually-hidden" id="cake-preview-instructions-summary">Drag to turn or move a decoration. With the preview focused, use the arrow keys to turn and plus or minus to zoom. Tab moves to the next control.</p>
 
-            <p class="visually-hidden" id="cake-summary-details"></p>
-            <div class="cake-builder__stage">
-              <div class="studio-welcome" id="cake-welcome" hidden>
-                <button type="button" id="cake-start">
-                  <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                    <path d="M5 40h38M9 39V26c0-6 30-6 30 0v13M9 29q4 6 10 1t10 0q6 5 10-1M16 22v-6c0-4 16-4 16 0v6M24 13V9M24 6V3"/>
-                  </svg>
-                  <span>Start from scratch</span>
-                  <span aria-hidden="true">→</span>
+          <p class="visually-hidden" id="cake-summary-details"></p>
+          <div class="cake-builder__stage">
+            <div class="studio-welcome" id="cake-welcome" hidden>
+              <button type="button" id="cake-start">
+                <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 40h38M9 39V26c0-6 30-6 30 0v13M9 29q4 6 10 1t10 0q6 5 10-1M16 22v-6c0-4 16-4 16 0v6M24 13V9M24 6V3"/>
+                </svg>
+                <span>Start from scratch</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div class="cake-builder__viewport" id="cake-viewport" role="region" tabindex="0" aria-label="Interactive 3D cake preview" aria-describedby="cake-preview-instructions-summary cake-description cake-summary-details">
+              <span id="cake-piece-announcement" role="status" class="visually-hidden"></span>
+              <div id="cake-decoration-handles" class="cake-builder__handles" role="group" aria-label="Edit decoration" hidden>
+                <div id="cake-piece-outline" aria-hidden="true"></div>
+                <button type="button" data-tool="resize" id="cake-resize-nw" aria-label="Resize decoration from top left" title="Drag to resize · Arrow keys change size" aria-keyshortcuts="ArrowUp ArrowDown">
+                  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12V5h7m0 14h7v-7M5 5l14 14"/></svg></span>
                 </button>
-              </div>
-              <div class="cake-builder__viewport" id="cake-viewport" role="region" tabindex="0" aria-label="Interactive 3D cake preview" aria-describedby="cake-preview-instructions-summary cake-description cake-summary-details">
-                <span id="cake-piece-announcement" role="status" class="visually-hidden"></span>
-                <div id="cake-decoration-handles" class="cake-builder__handles" role="group" aria-label="Edit decoration" hidden>
-                  <div id="cake-piece-outline" aria-hidden="true"></div>
-                  <button type="button" data-tool="resize" id="cake-resize-nw" aria-label="Resize decoration from top left" title="Drag to resize · Arrow keys change size" aria-keyshortcuts="ArrowUp ArrowDown">
-                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12V5h7m0 14h7v-7M5 5l14 14"/></svg></span>
-                  </button>
-                  <button type="button" data-tool="rotate" id="cake-turn-piece" aria-label="Rotate decoration" aria-keyshortcuts="ArrowLeft ArrowRight" title="Drag around the piece to turn · Left or right arrow">
-                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.7 7M20 4v6h-6"/></svg></span>
-                  </button>
-                  <button type="button" id="cake-trash" aria-label="Delete decoration" title="Delete decoration">
-                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></span>
-                  </button>
-                  <button type="button" id="cake-piece-color" aria-label="Change decoration color" title="Change color" aria-expanded="false" aria-controls="cake-color-popover">
-                    <span><i></i></span>
-                  </button>
-                  <button type="button" data-tool="tilt" id="cake-lean-piece" aria-label="Tilt decoration" aria-keyshortcuts="ArrowUp ArrowDown" title="Drag up or down to tilt · Up or down arrow">
-                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l8-16M9 20a5 5 0 0 0-2-4m11-2V5m-3 3 3-3 3 3m-6 3 3 3 3-3"/></svg></span>
-                  </button>
-                  <button type="button" data-tool="resize" id="cake-resize-se" aria-label="Resize decoration from bottom right" title="Drag to resize · Arrow keys change size" aria-keyshortcuts="ArrowUp ArrowDown">
-                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12V5h7m0 14h7v-7M5 5l14 14"/></svg></span>
-                  </button>
-                  <span id="cake-transform-hint" hidden></span>
-                  <div id="cake-color-popover" role="group" aria-label="Decoration color" hidden>
-                    <div id="cake-piece-swatches"></div>
-                    <label>Custom <input type="color" id="cake-custom-tint"></label>
-                    <button type="button" id="cake-original-tint">Restore original</button>
-                    <button type="button" id="cake-close-tint">Done</button>
-                  </div>
+                <button type="button" data-tool="rotate" id="cake-turn-piece" aria-label="Rotate decoration" aria-keyshortcuts="ArrowLeft ArrowRight" title="Drag around the piece to turn · Left or right arrow">
+                  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.7 7M20 4v6h-6"/></svg></span>
+                </button>
+                <button type="button" id="cake-trash" aria-label="Delete decoration" title="Delete decoration">
+                  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></span>
+                </button>
+                <button type="button" id="cake-piece-color" aria-label="Change decoration color" title="Change color" aria-expanded="false" aria-controls="cake-color-popover">
+                  <span><i></i></span>
+                </button>
+                <button type="button" data-tool="tilt" id="cake-lean-piece" aria-label="Tilt decoration" aria-keyshortcuts="ArrowUp ArrowDown" title="Drag up or down to tilt · Up or down arrow">
+                  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l8-16M9 20a5 5 0 0 0-2-4m11-2V5m-3 3 3-3 3 3m-6 3 3 3 3-3"/></svg></span>
+                </button>
+                <button type="button" data-tool="resize" id="cake-resize-se" aria-label="Resize decoration from bottom right" title="Drag to resize · Arrow keys change size" aria-keyshortcuts="ArrowUp ArrowDown">
+                  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12V5h7m0 14h7v-7M5 5l14 14"/></svg></span>
+                </button>
+                <span id="cake-transform-hint" hidden></span>
+                <div id="cake-color-popover" role="group" aria-label="Decoration color" hidden>
+                  <div id="cake-piece-swatches"></div>
+                  <label>Custom <input type="color" id="cake-custom-tint"></label>
+                  <button type="button" id="cake-original-tint">Restore original</button>
+                  <button type="button" id="cake-close-tint">Done</button>
                 </div>
-                <canvas class="cake-builder__canvas" id="cake-scene" aria-hidden="true"></canvas>
-                <img class="cake-builder__fallback" id="cake-fallback" src="images/cake-bases/preview-round-1.png" width="640" height="480" alt="Static rendering of a round, one-tier cake in blush. Reference image only.">
               </div>
-
+              <canvas class="cake-builder__canvas" id="cake-scene" aria-hidden="true"></canvas>
+              <img class="cake-builder__fallback" id="cake-fallback" src="images/cake-bases/preview-round-1.png" width="640" height="480" alt="Static rendering of a round, one-tier cake in blush. Reference image only.">
             </div>
 
-            <div class="cake-builder__preview-footer">
-              <p id="cake-status" role="status" aria-live="polite" aria-atomic="true" class="cake-studio__preview-status">Loading 3D cake… Reference image only.</p>
-              <p id="cake-current-summary" hidden></p>
-              <div class="cake-interface__asset-feedback">
-                <p class="hint" id="cake-decoration-assets-status" role="status" aria-atomic="true"></p>
-                <button id="cake-decoration-retry" class="cake-builder__text-button" type="button" hidden>Retry decoration preview</button>
-              </div>
-              <div class="cake-builder__preview-toolbar" role="group" aria-label="Preview tools">
-                <div id="cake-history-actions" role="group" aria-label="Design history" data-interface-slot="history">
-                  <button id="undo-btn" class="cake-builder__text-button" type="button" title="Undo last change (Ctrl/Cmd+Z)" aria-keyshortcuts="Control+z Meta+z" disabled aria-label="Undo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h10a7 7 0 0 1 7 7v2"/></svg></button>
-                  <button id="redo-btn" class="cake-builder__text-button" type="button" title="Redo last undone change (Ctrl/Cmd+Shift+Z)" aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled aria-label="Redo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H11a7 7 0 0 0-7 7v2"/></svg></button>
-                </div>
-                <div class="cake-builder__camera-actions" id="cake-camera-actions" aria-label="3D view controls">
-                  <div class="cake-builder__zoom-actions" role="group" aria-label="Zoom cake">
-                    <button type="button" class="cake-builder__icon-button" id="cake-zoom-out" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-                    <button type="button" class="cake-builder__icon-button" id="cake-zoom-in" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-                  </div>
-                  <details class="cake-builder__view-controls" id="cake-view-controls">
-                    <summary aria-label="View presets" title="View presets"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/></svg></summary>
-                    <div class="cake-builder__view-panel">
-                      <div class="cake-builder__view-row" role="group" aria-label="Rotate cake">
-                        <span>Rotate</span>
-                        <button type="button" class="cake-builder__icon-button" id="cake-rotate-left" aria-label="Rotate left">↶</button>
-                        <button type="button" class="cake-builder__icon-button" id="cake-rotate-right" aria-label="Rotate right">↷</button>
-                      </div>
-                      <div class="cake-builder__view-row" role="group" aria-label="Tilt cake">
-                        <span>Tilt</span>
-                        <button type="button" class="cake-builder__icon-button" id="cake-tilt-up" aria-label="Tilt up">↑</button>
-                        <button type="button" class="cake-builder__icon-button" id="cake-tilt-down" aria-label="Tilt down">↓</button>
-                      </div>
-                      <button type="button" class="cake-builder__reset-button" id="cake-reset-view">Fit cake</button>
-                      <button type="button" class="cake-builder__reset-button" id="cake-front-view">Front</button>
-                      <button type="button" class="cake-builder__reset-button" id="cake-top-view">Top</button>
-                    </div>
-                  </details>
-                  <button type="button" class="cake-builder__reset-button" id="cake-fit-view" aria-label="Reset view" title="Reset view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+          </div>
 
+          <!-- preview tools -->
+          <div class="cake-builder__preview-footer">
+            <p id="cake-status" role="status" aria-live="polite" aria-atomic="true" class="cake-studio__preview-status">Loading 3D cake… Reference image only.</p>
+            <p id="cake-current-summary" hidden></p>
+            <div class="cake-interface__asset-feedback">
+              <p class="hint" id="cake-decoration-assets-status" role="status" aria-atomic="true"></p>
+              <button id="cake-decoration-retry" class="cake-builder__text-button" type="button" hidden>Retry decoration preview</button>
+            </div>
+            <div class="cake-builder__preview-toolbar" role="group" aria-label="Preview tools">
+              <div id="cake-history-actions" role="group" aria-label="Design history" data-interface-slot="history">
+                <button id="undo-btn" class="cake-builder__text-button" type="button" title="Undo last change (Ctrl/Cmd+Z)" aria-keyshortcuts="Control+z Meta+z" disabled aria-label="Undo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h10a7 7 0 0 1 7 7v2"/></svg></button>
+                <button id="redo-btn" class="cake-builder__text-button" type="button" title="Redo last undone change (Ctrl/Cmd+Shift+Z)" aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled aria-label="Redo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H11a7 7 0 0 0-7 7v2"/></svg></button>
+              </div>
+              <div class="cake-builder__camera-actions" id="cake-camera-actions" aria-label="3D view controls">
+                <div class="cake-builder__zoom-actions" role="group" aria-label="Zoom cake">
+                  <button type="button" class="cake-builder__icon-button" id="cake-zoom-out" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+                  <button type="button" class="cake-builder__icon-button" id="cake-zoom-in" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
                 </div>
-                <details id="cake-preview-help" class="cake-interface__preview-help">
-                  <summary aria-label="Help" title="Help"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 17h.01"/></svg></summary>
-                  <div>
-                    <p class="hint" id="cake-preview-instructions">Drag to rotate · Scroll or pinch to zoom</p>
-                    <p class="hint">Arrow keys rotate. Plus and minus zoom. Drag a decoration to move it. Escape cancels an edit.</p>
-                    <p class="cake-studio__summary-label">Design details</p>
-                    <p id="cake-description" class="cake-builder__description" aria-live="polite" aria-atomic="true"><span id="cake-summary-shape">Round</span> · <span id="cake-summary-tiers">1</span> <span id="cake-summary-tier-unit">tier</span> · <span id="cake-summary-weight">1 kg</span> · <span id="cake-summary-filling">Chocolate</span> · <span id="cake-summary-color">Blush</span> · <span id="cake-summary-finish">Smooth</span></p>
+                <details class="cake-builder__view-controls" id="cake-view-controls">
+                  <summary aria-label="View presets" title="View presets"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/></svg></summary>
+                  <div class="cake-builder__view-panel">
+                    <div class="cake-builder__view-row" role="group" aria-label="Rotate cake">
+                      <span>Rotate</span>
+                      <button type="button" class="cake-builder__icon-button" id="cake-rotate-left" aria-label="Rotate left">↶</button>
+                      <button type="button" class="cake-builder__icon-button" id="cake-rotate-right" aria-label="Rotate right">↷</button>
+                    </div>
+                    <div class="cake-builder__view-row" role="group" aria-label="Tilt cake">
+                      <span>Tilt</span>
+                      <button type="button" class="cake-builder__icon-button" id="cake-tilt-up" aria-label="Tilt up">↑</button>
+                      <button type="button" class="cake-builder__icon-button" id="cake-tilt-down" aria-label="Tilt down">↓</button>
+                    </div>
+                    <button type="button" class="cake-builder__reset-button" id="cake-reset-view">Fit cake</button>
+                    <button type="button" class="cake-builder__reset-button" id="cake-front-view">Front</button>
+                    <button type="button" class="cake-builder__reset-button" id="cake-top-view">Top</button>
                   </div>
                 </details>
-                <button type="button" id="cake-jump-options" class="cake-builder__text-button" hidden>Customize</button>
-              </div>
-              <p class="cake-builder__drag-tip" id="cake-drag-tip">Drag to rotate · Scroll to zoom</p>
+                <button type="button" class="cake-builder__reset-button" id="cake-fit-view" aria-label="Reset view" title="Reset view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
 
+              </div>
+              <details id="cake-preview-help" class="cake-interface__preview-help">
+                <summary aria-label="Help" title="Help"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 17h.01"/></svg></summary>
+                <div>
+                  <p class="hint" id="cake-preview-instructions">Drag to rotate · Scroll or pinch to zoom</p>
+                  <p class="hint">Arrow keys rotate. Plus and minus zoom. Drag a decoration to move it. Escape cancels an edit.</p>
+                  <p class="cake-studio__summary-label">Design details</p>
+                  <p id="cake-description" class="cake-builder__description" aria-live="polite" aria-atomic="true"><span id="cake-summary-shape">Round</span> · <span id="cake-summary-tiers">1</span> <span id="cake-summary-tier-unit">tier</span> · <span id="cake-summary-weight">1 kg</span> · <span id="cake-summary-filling">Chocolate</span> · <span id="cake-summary-color">Blush</span> · <span id="cake-summary-finish">Smooth</span></p>
+                </div>
+              </details>
+              <button type="button" id="cake-jump-options" class="cake-builder__text-button" hidden>Customize</button>
             </div>
-          </section>
+            <p class="cake-builder__drag-tip" id="cake-drag-tip">Drag to rotate · Scroll to zoom</p>
 
-          <aside class="cake-builder__controls" aria-labelledby="customize-heading">
-            <h2 class="visually-hidden" id="customize-heading">Customize your cake</h2>
-            <nav class="cake-builder__steps" aria-label="Cake customization steps">
-              <ol>
-                <li><button type="button" id="cake-step-button-size" data-builder-step="0" aria-controls="cake-step-size" aria-current="step" aria-label="Step 1: Size and shape"><span aria-hidden="true">1</span> Size</button></li>
-                <li><button type="button" id="cake-step-button-filling" data-builder-step="1" aria-controls="cake-step-filling" aria-label="Step 2: Flavors"><span aria-hidden="true">2</span> Flavors</button></li>
-                <li><button type="button" id="cake-step-button-color" data-builder-step="2" aria-controls="cake-step-color" aria-label="Step 3: Look"><span aria-hidden="true">3</span> Look</button></li>
-                <li><button type="button" data-builder-step="3" aria-controls="cake-step-decorations" aria-label="Step 4: Personalize"><span aria-hidden="true">4</span> Personalize</button></li>
-                <li><button type="button" data-builder-step="5" aria-controls="cake-step-review" aria-label="Step 5: Review"><span aria-hidden="true">5</span> Review</button></li>
-              </ol>
-              <div class="studio-orientation">
-                <p class="label" id="cake-step-progress">Step 1 of 5</p>
-                <div id="cake-subtabs" role="tablist" aria-label="Personalize" hidden>
-                  <button type="button" role="tab" id="cake-flowers-tab" aria-controls="cake-flowers">Flowers</button>
-                  <button type="button" role="tab" id="cake-message-tab" aria-controls="cake-step-message">Message</button>
-                </div>
+          </div>
+        </section>
+
+        <!-- size and servings -->
+        <aside class="cake-builder__controls" aria-labelledby="customize-heading">
+          <h2 class="visually-hidden" id="customize-heading">Customize your cake</h2>
+          <nav class="cake-builder__steps" aria-label="Cake customization steps">
+            <ol>
+              <li><button type="button" id="cake-step-button-size" data-builder-step="0" aria-controls="cake-step-size" aria-current="step" aria-label="Step 1: Size and shape"><span aria-hidden="true">1</span> Size</button></li>
+              <li><button type="button" id="cake-step-button-filling" data-builder-step="1" aria-controls="cake-step-filling" aria-label="Step 2: Flavors"><span aria-hidden="true">2</span> Flavors</button></li>
+              <li><button type="button" id="cake-step-button-color" data-builder-step="2" aria-controls="cake-step-color" aria-label="Step 3: Look"><span aria-hidden="true">3</span> Look</button></li>
+              <li><button type="button" data-builder-step="3" aria-controls="cake-step-decorations" aria-label="Step 4: Personalize"><span aria-hidden="true">4</span> Personalize</button></li>
+              <li><button type="button" data-builder-step="5" aria-controls="cake-step-review" aria-label="Step 5: Review"><span aria-hidden="true">5</span> Review</button></li>
+            </ol>
+            <div class="studio-orientation">
+              <p class="label" id="cake-step-progress">Step 1 of 5</p>
+              <div id="cake-subtabs" role="tablist" aria-label="Personalize" hidden>
+                <button type="button" role="tab" id="cake-flowers-tab" aria-controls="cake-flowers">Flowers</button>
+                <button type="button" role="tab" id="cake-message-tab" aria-controls="cake-step-message">Message</button>
               </div>
-            </nav>
+            </div>
+          </nav>
 
-            <div class="cake-studio__options">
+          <div class="cake-studio__options">
 
-              <div id="cake-message-check" class="cake-studio__message-check" hidden>
-                <p id="cake-contrast-warning" hidden>These letters may be hard to read. We added an outline. Choose Auto for more contrast.</p>
-                <div id="cake-coverage-warning" hidden>
-                  <strong id="cake-coverage-title"></strong>
-                  <button type="button" id="cake-show-conflicts" aria-controls="cake-conflict-list" aria-expanded="false">Show affected pieces</button>
-                  <div id="cake-conflict-list" hidden></div>
-                  <div id="cake-correction-actions">
-                    <button type="button" id="cake-fix-message">Move affected pieces</button>
-                    <button type="button" id="cake-keep-placement">Keep arrangement</button>
-                  </div>
-                  <p id="cake-correction-error" hidden></p>
+            <div id="cake-message-check" class="cake-studio__message-check" hidden>
+              <p id="cake-contrast-warning" hidden>These letters may be hard to read. We added an outline. Choose Auto for more contrast.</p>
+              <div id="cake-coverage-warning" hidden>
+                <strong id="cake-coverage-title"></strong>
+                <button type="button" id="cake-show-conflicts" aria-controls="cake-conflict-list" aria-expanded="false">Show affected pieces</button>
+                <div id="cake-conflict-list" hidden></div>
+                <div id="cake-correction-actions">
+                  <button type="button" id="cake-fix-message">Move affected pieces</button>
+                  <button type="button" id="cake-keep-placement">Keep arrangement</button>
                 </div>
+                <p id="cake-correction-error" hidden></p>
               </div>
-              <section id="cake-step-size" data-builder-panel aria-labelledby="cake-step-size-heading">
-                <h3 class="cake-builder__step-title" id="cake-step-size-heading" tabindex="-1" aria-describedby="cake-step-progress">Size &amp; <em>shape</em></h3>
+            </div>
+            <!-- flavors and fillings -->
+            <section id="cake-step-size" data-builder-panel aria-labelledby="cake-step-size-heading">
+              <h3 class="cake-builder__step-title" id="cake-step-size-heading" tabindex="-1" aria-describedby="cake-step-progress">Size &amp; <em>shape</em></h3>
+              <div class="cake-builder__input">
+                <label for="cake-shape-options">Shape</label>
+                <select id="cake-shape-options" name="cake-shape">
+                  <option value="round">Round</option>
+                  <option value="square">Square</option>
+                </select>
+              </div>
+              <div id="cake-size-controls">
                 <div class="cake-builder__input">
-                  <label for="cake-shape-options">Shape</label>
-                  <select id="cake-shape-options" name="cake-shape">
-                    <option value="round">Round</option>
-                    <option value="square">Square</option>
+                  <label for="cake-tier-options">Tiers</label>
+                  <select id="cake-tier-options" name="cake-tiers">
+                    <option value="1">1 tier</option>
+                    <option value="2">2 tiers</option>
+                    <option value="3">3 tiers</option>
+                    <option value="4">4 tiers</option>
+                    <option value="5">5 tiers</option>
                   </select>
                 </div>
-                <div id="cake-size-controls">
-                  <div class="cake-builder__input">
-                    <label for="cake-tier-options">Tiers</label>
-                    <select id="cake-tier-options" name="cake-tiers">
-                      <option value="1">1 tier</option>
-                      <option value="2">2 tiers</option>
-                      <option value="3">3 tiers</option>
-                      <option value="4">4 tiers</option>
-                      <option value="5">5 tiers</option>
-                    </select>
-                  </div>
-                  <div class="cake-builder__input">
-                    <label for="cake-height-profile" hidden>Height</label>
-                    <select id="cake-height-profile"></select>
-                  </div>
-                </div>
-                <div id="cake-gallery-size" hidden>
-                  <h4 id="cake-gallery-title"></h4>
-                  <dl>
-                    <div><dt>Shape</dt><dd id="cake-gallery-shape"></dd></div>
-                    <div><dt>Tiers</dt><dd id="cake-gallery-tiers"></dd></div>
-                  </dl>
-                  <p class="hint">Shape and tiers are fixed for this design. Choose Look to change colors.</p>
-                  <button type="button" id="cake-switch-custom" class="cake-builder__text-button">Switch to a custom cake</button>
-                </div>
-                <div id="cake-tier-note" hidden>
-                  <p class="hint">Only the bottom tier is edible. <a href="contact.html">Want every tier edible? Ask us</a></p>
-                  <select id="cake-edibility" aria-label="Edible tiers" hidden></select>
-                </div>
                 <div class="cake-builder__input">
-                  <label for="cake-weight-options">How many people?</label>
-                  <select id="cake-weight-options" name="cake-weight"></select>
+                  <label for="cake-height-profile" hidden>Height</label>
+                  <select id="cake-height-profile"></select>
                 </div>
-              </section>
+              </div>
+              <div id="cake-gallery-size" hidden>
+                <h4 id="cake-gallery-title"></h4>
+                <dl>
+                  <div><dt>Shape</dt><dd id="cake-gallery-shape"></dd></div>
+                  <div><dt>Tiers</dt><dd id="cake-gallery-tiers"></dd></div>
+                </dl>
+                <p class="hint">Shape and tiers are fixed for this design. Choose Look to change colors.</p>
+                <button type="button" id="cake-switch-custom" class="cake-builder__text-button">Switch to a custom cake</button>
+              </div>
+              <div id="cake-tier-note" hidden>
+                <p class="hint">Only the bottom tier is edible. <a href="contact.html">Want every tier edible? Ask us</a></p>
+                <select id="cake-edibility" aria-label="Edible tiers" hidden></select>
+              </div>
+              <div class="cake-builder__input">
+                <label for="cake-weight-options">How many people?</label>
+                <select id="cake-weight-options" name="cake-weight"></select>
+              </div>
+            </section>
 
-              <section id="cake-step-filling" data-builder-panel aria-labelledby="cake-step-filling-heading" hidden>
-                <h3 class="cake-builder__step-title" id="cake-step-filling-heading" tabindex="-1" aria-describedby="cake-step-progress">Choose your <em>flavors</em></h3>
-                <div class="cake-builder__input">
-                  <label id="cake-flavor-label" for="cake-flavor">Sponge</label>
-                  <div id="cake-flavor-choices" class="cake-builder__choices" role="group" aria-labelledby="cake-flavor-label"></div>
-                  <select id="cake-flavor"></select>
-                </div>
-                <div class="cake-builder__input">
-                  <label id="cake-filling-label" for="cake-filling-options">Filling</label>
-                  <div id="cake-filling-choices" class="cake-builder__choices" role="group" aria-labelledby="cake-filling-label"></div>
-                  <select id="cake-filling-options" name="cake-filling" aria-describedby="cake-filling-description cake-filling-help"></select>
-                  <p class="hint" id="cake-filling-description"></p>
-                  <p class="hint" id="cake-filling-help"></p>
-                </div>
-              </section>
+            <!-- color and finish -->
+            <section id="cake-step-filling" data-builder-panel aria-labelledby="cake-step-filling-heading" hidden>
+              <h3 class="cake-builder__step-title" id="cake-step-filling-heading" tabindex="-1" aria-describedby="cake-step-progress">Choose your <em>flavors</em></h3>
+              <div class="cake-builder__input">
+                <label id="cake-flavor-label" for="cake-flavor">Sponge</label>
+                <div id="cake-flavor-choices" class="cake-builder__choices" role="group" aria-labelledby="cake-flavor-label"></div>
+                <select id="cake-flavor"></select>
+              </div>
+              <div class="cake-builder__input">
+                <label id="cake-filling-label" for="cake-filling-options">Filling</label>
+                <div id="cake-filling-choices" class="cake-builder__choices" role="group" aria-labelledby="cake-filling-label"></div>
+                <select id="cake-filling-options" name="cake-filling" aria-describedby="cake-filling-description cake-filling-help"></select>
+                <p class="hint" id="cake-filling-description"></p>
+                <p class="hint" id="cake-filling-help"></p>
+              </div>
+            </section>
 
-              <section id="cake-step-color" data-builder-panel aria-labelledby="cake-step-color-heading" hidden>
-                <h3 class="cake-builder__step-title" id="cake-step-color-heading" tabindex="-1" aria-describedby="cake-step-progress">Pick the <em>look</em></h3>
-                <div id="cake-gallery-colors" hidden></div>
-                <h4 class="cake-studio__section-title">Color</h4>
-                <div class="cake-builder__input" id="cake-color-scope">
-                  <label for="cake-color-target">Apply color to</label>
-                  <select id="cake-color-target" aria-describedby="cake-color-help"></select>
-                  <p class="hint" id="cake-color-help"></p>
-                  <button id="cake-tier-reset" class="cake-builder__text-button" type="button" hidden>Use whole-cake color</button>
-                </div>
-                <div class="cake-builder__input">
-                  <label for="cake-color-options" class="visually-hidden">Preset colors</label>
-                  <select id="cake-color-options" name="cake-color" aria-describedby="cake-current-color"></select>
-                  <div id="cake-color-swatches" class="cake-builder__swatches" role="group" aria-label="Preset frosting colors"></div>
+            <!-- personalize the cake -->
+            <section id="cake-step-color" data-builder-panel aria-labelledby="cake-step-color-heading" hidden>
+              <h3 class="cake-builder__step-title" id="cake-step-color-heading" tabindex="-1" aria-describedby="cake-step-progress">Pick the <em>look</em></h3>
+              <div id="cake-gallery-colors" hidden></div>
+              <h4 class="cake-studio__section-title">Color</h4>
+              <div class="cake-builder__input" id="cake-color-scope">
+                <label for="cake-color-target">Apply color to</label>
+                <select id="cake-color-target" aria-describedby="cake-color-help"></select>
+                <p class="hint" id="cake-color-help"></p>
+                <button id="cake-tier-reset" class="cake-builder__text-button" type="button" hidden>Use whole-cake color</button>
+              </div>
+              <div class="cake-builder__input">
+                <label for="cake-color-options" class="visually-hidden">Preset colors</label>
+                <select id="cake-color-options" name="cake-color" aria-describedby="cake-current-color"></select>
+                <div id="cake-color-swatches" class="cake-builder__swatches" role="group" aria-label="Preset frosting colors"></div>
 
-                  <p class="hint" id="cake-current-color">Blush</p>
-                </div>
-                <p id="cake-tier-color-summary" class="hint" aria-live="polite"></p>
-                <button id="cake-colors-reset" class="cake-builder__text-button" type="button">Reset tier colors</button>
-                <h4 class="cake-studio__section-title">Finish</h4>
+                <p class="hint" id="cake-current-color">Blush</p>
+              </div>
+              <p id="cake-tier-color-summary" class="hint" aria-live="polite"></p>
+              <button id="cake-colors-reset" class="cake-builder__text-button" type="button">Reset tier colors</button>
+              <h4 class="cake-studio__section-title">Finish</h4>
+              <div class="cake-builder__input">
+                <label id="cake-finish-label" for="cake-frosting" class="visually-hidden">Texture</label>
+                <div id="cake-finish-choices" class="cake-builder__choices" role="group" aria-labelledby="cake-finish-label"></div>
+                <select id="cake-frosting" aria-describedby="cake-finish-demo"></select>
+                <p id="cake-finish-demo" class="hint" hidden>Textured finishes are quoted after review.</p>
+              </div>
+              <details class="cake-builder__field-help" id="cake-fine-tune">
+                <summary>Fine-tune</summary>
                 <div class="cake-builder__input">
-                  <label id="cake-finish-label" for="cake-frosting" class="visually-hidden">Texture</label>
-                  <div id="cake-finish-choices" class="cake-builder__choices" role="group" aria-labelledby="cake-finish-label"></div>
-                  <select id="cake-frosting" aria-describedby="cake-finish-demo"></select>
-                  <p id="cake-finish-demo" class="hint" hidden>Textured finishes are quoted after review.</p>
+                  <label for="cake-ganache">Under the fondant</label>
+                  <select id="cake-ganache"></select>
                 </div>
-                <details class="cake-builder__field-help" id="cake-fine-tune">
-                  <summary>Fine-tune</summary>
-                  <div class="cake-builder__input">
-                    <label for="cake-ganache">Under the fondant</label>
-                    <select id="cake-ganache"></select>
-                  </div>
-                </details>
-              </section>
+              </details>
+            </section>
 
-              <section id="cake-step-decorations" data-builder-panel aria-labelledby="cake-step-decorations-heading" hidden>
-                <div class="cake-studio__decoration-heading">
-                  <h3 class="cake-builder__step-title" id="cake-step-decorations-heading" tabindex="-1" aria-describedby="cake-step-progress">Make it <em>yours</em></h3>
-                </div>
-                <div id="cake-flowers" role="tabpanel" aria-labelledby="cake-flowers-tab">
-                <div class="flower-tools">
-                  <button type="button" id="cake-arrange">Arrangement</button>
-                  <button type="button" id="cake-rearrange">Rearrange</button>
-                  <button type="button" id="cake-edit-pieces">Edit pieces</button>
-                </div>
-                <dialog id="cake-editor" aria-labelledby="cake-editor-title">
-                  <div class="editor-heading"><h4 id="cake-editor-title">Arrangement</h4><button type="button" id="cake-close-editor" autofocus>Close</button></div>
-                <div id="cake-composer" hidden>
-                  <p id="cake-arrange-note" role="status"></p>
-                  <details id="cake-format-picker">
-                    <summary>Arrangement format <span id="cake-format-current"></span></summary>
-                    <div id="cake-formats" role="group" aria-label="Arrangement format"></div>
-                    <details class="cake-studio__layouts" id="cake-layouts" hidden>
-                      <summary>Ready-made mixes</summary>
-                      <p class="hint" id="cake-layout-help" hidden></p>
-                      <div id="cake-layout-choices" role="group" aria-label="Preview a layout" aria-describedby="cake-layout-help"></div>
-                      <p class="hint" id="cake-layout-availability"></p>
-                      <p class="hint" id="cake-layout-status" role="status" aria-atomic="true"></p>
-                    </details>
+            <!-- selected piece controls -->
+            <section id="cake-step-decorations" data-builder-panel aria-labelledby="cake-step-decorations-heading" hidden>
+              <div class="cake-studio__decoration-heading">
+                <h3 class="cake-builder__step-title" id="cake-step-decorations-heading" tabindex="-1" aria-describedby="cake-step-progress">Make it <em>yours</em></h3>
+              </div>
+              <div id="cake-flowers" role="tabpanel" aria-labelledby="cake-flowers-tab">
+              <div class="flower-tools">
+                <button type="button" id="cake-arrange">Arrangement</button>
+                <button type="button" id="cake-rearrange">Rearrange</button>
+                <button type="button" id="cake-edit-pieces">Edit pieces</button>
+              </div>
+              <dialog id="cake-editor" aria-labelledby="cake-editor-title">
+                <div class="editor-heading"><h4 id="cake-editor-title">Arrangement</h4><button type="button" id="cake-close-editor" autofocus>Close</button></div>
+              <div id="cake-composer" hidden>
+                <p id="cake-arrange-note" role="status"></p>
+                <details id="cake-format-picker">
+                  <summary>Arrangement format <span id="cake-format-current"></span></summary>
+                  <div id="cake-formats" role="group" aria-label="Arrangement format"></div>
+                  <details class="cake-studio__layouts" id="cake-layouts" hidden>
+                    <summary>Ready-made mixes</summary>
+                    <p class="hint" id="cake-layout-help" hidden></p>
+                    <div id="cake-layout-choices" role="group" aria-label="Preview a layout" aria-describedby="cake-layout-help"></div>
+                    <p class="hint" id="cake-layout-availability"></p>
+                    <p class="hint" id="cake-layout-status" role="status" aria-atomic="true"></p>
                   </details>
-                </div>
-                <div id="cake-size-picker" hidden>
-                  <strong id="cake-size-caption">Decoration size <small>for new pieces</small></strong>
-                  <div id="cake-decoration-size" role="group" aria-labelledby="cake-size-caption"></div>
-                </div>
-                <details id="cake-piece-list" class="cake-interface__piece-list" hidden>
-                  <summary>On your cake <span id="cake-decoration-count">0 decorations</span></summary>
-                  <p class="hint">Choose a piece for editing without dragging.</p>
-                  <div id="cake-decoration-list" class="cake-builder__button-list" role="group" aria-label="Your decorations"></div>
-                  <section id="cake-selection-region" hidden class="cake-interface__inspector" aria-labelledby="cake-selection-heading" data-interface-slot="selection">
-                    <div class="cake-interface__inspector-heading">
-                      <img id="cake-selected-thumbnail" width="64" height="64" alt="" hidden>
-                      <h4 id="cake-selection-heading" tabindex="-1">Piece controls</h4>
-                    </div>
-                    <p id="cake-decoration-selected" class="hint"></p>
-                    <div id="cake-decoration-position" class="cake-builder__position-controls" role="group" aria-label="Position selected decoration" hidden>
-                      <div class="cake-builder__button-list">
-                        <button type="button" id="cake-deselect" class="cake-builder__text-button">Done</button>
-                        <button id="duplicate-btn" aria-keyshortcuts="Control+d Meta+d" class="cake-builder__text-button" type="button" disabled>Duplicate</button>
-                        <button type="button" id="cake-decoration-remove" class="cake-builder__text-button">Remove</button>
-                      </div>
-                      <label>Tier <select id="cake-decoration-selected-tier"></select></label>
-                      <div id="cake-flower-controls" class="cake-builder__flower-controls" hidden>
-                        <span id="cake-variant-label" hidden>Change variant</span>
-                        <div id="cake-variant-choices" role="group" aria-label="Change variant" hidden></div>
-                        <label hidden>Change variant <select id="cake-flower-variant"></select></label>
-                        <label>Surface <select id="cake-flower-surface">
-                          <option value="top">Top or ledge</option><option value="side">Side</option>
-                        </select></label>
-                        <label>Piece color <input id="cake-flower-tint" type="color"></label>
-                        <div id="cake-piece-size" role="group" aria-label="Selected piece size">
-                          <button type="button" id="cake-piece-smaller" aria-label="Make selected piece smaller">−</button>
-                          <span id="cake-piece-level"></span>
-                          <button type="button" id="cake-piece-larger" aria-label="Make selected piece larger">+</button>
-                        </div>
-                        <button type="button" id="cake-flower-reset-tint" class="cake-builder__text-button">Reset color</button>
-                      </div>
-                      <details class="cake-studio__more">
-                        <summary>Move and turn</summary>
-                        <div class="cake-builder__flower-controls" id="cake-angle-controls" hidden>
-                          <label>Turn ° <input id="cake-flower-rotation" type="number" min="0" max="359" step="1"></label>
-                          <label>Tilt ° <input id="cake-flower-tilt" type="number" step="1" aria-describedby="cake-flower-fit"></label>
-                          <p class="hint" id="cake-flower-fit"></p>
-                        </div>
-                        <p id="cake-decoration-move-help" class="hint">Directions follow the preview. Turn the cake to see the selected tier.</p>
-                        <div id="cake-move-distance" role="group" aria-label="Move distance">
-                          <button type="button" data-stride="0.2" aria-pressed="false">Fine</button>
-                          <button type="button" data-stride="1" aria-pressed="true">Regular</button>
-                          <button type="button" data-stride="5" aria-pressed="false">Large</button>
-                        </div>
-                        <div class="cake-builder__move-buttons">
-                          <button type="button" id="cake-decoration-up" aria-label="Move decoration up on screen">Up</button>
-                          <button type="button" id="cake-decoration-left" aria-label="Move decoration left">Left</button>
-                          <button type="button" id="cake-decoration-right" aria-label="Move decoration right">Right</button>
-                          <button type="button" id="cake-decoration-down" aria-label="Move decoration down on screen">Down</button>
-                        </div>
-                      </details>
-                    </div>
-                  </section>
                 </details>
-                <div class="cake-builder__input" id="cake-placement-choice" hidden>
-                  <label for="cake-decoration-tier">Placement</label>
-                  <select id="cake-decoration-tier"></select>
-                </div>
-                </dialog>
-                <h4 id="cake-catalog-heading" tabindex="-1" hidden>Decoration catalog</h4>
-                <button type="button" class="cake-builder__text-button" id="cake-skip-catalog" hidden>Skip catalog to step actions</button>
-                <div id="cake-decoration-search-tools" class="cake-builder__input" hidden>
-                  <label class="visually-hidden" for="cake-decoration-search">Search decorations in this category</label>
-                  <div class="cake-interface__search-row">
-                    <input id="cake-decoration-search" type="search" maxlength="80" autocomplete="off" placeholder="Search this category" aria-controls="cake-decoration-palette" aria-describedby="cake-catalog-results">
-                    <button id="cake-decoration-search-clear" class="cake-builder__text-button" type="button" hidden>Clear</button>
-                  </div>
-                </div>
-                <div id="cake-decoration-categories" class="cake-builder__decoration-categories" role="group" aria-label="Decoration categories"></div>
-                <p class="hint" id="cake-catalog-results" role="status" aria-atomic="true"></p>
-
-                <p id="cake-catalog-empty" class="cake-interface__empty" hidden></p>
-                <div id="cake-decoration-palette" data-visual="true" class="cake-builder__decoration-grid" role="group" aria-label="Add a decoration"></div>
-                </div>
-                <section id="cake-step-message" role="tabpanel" aria-labelledby="cake-message-tab" hidden>
-                <div class="cake-builder__input">
-                  <div class="cake-builder__label-row"><label for="cake-message" id="cake-message-label">Message on the cake <span class="hint">optional</span></label><span class="hint" id="cake-message-count">0 / 30</span></div>
-                  <input type="text" id="cake-message" maxlength="30" aria-describedby="cake-message-count cake-message-error" placeholder="Happy birthday, Ana!">
-                  <p class="hint" id="cake-count-warning" role="status" hidden></p>
-                  <p class="hint" id="cake-message-error" role="status" aria-atomic="true"></p>
-                  <button type="button" id="cake-message-discard" class="cake-builder__text-button" hidden>Discard message draft</button>
-                </div>
-                <button type="button" class="cake-builder__text-button" id="cake-read-message" hidden>View lettering</button>
-                <div id="cake-lettering-options">
-                  <div class="cake-builder__input">
-                    <label for="cake-message-style">Style</label>
-                    <select id="cake-message-style" aria-describedby="cake-message-help">
-                      <option value="piped">Icing lettering</option>
-                      <option value="plaque">Plaque</option>
-                      <option value="topper">Standing topper</option>
-                    </select>
-                    <p class="visually-hidden" id="cake-message-help">Centered on the top tier. Auto chooses a contrasting letter color.</p>
-                  </div>
-                  <div id="cake-type-options" hidden>
-                    <div class="cake-builder__input"><label for="cake-message-lettering">Lettering</label><select id="cake-message-lettering"></select></div>
-                    <div class="cake-builder__input"><label for="cake-message-color">Letter color</label><select id="cake-message-color"></select></div>
-                  </div>
-                </div>
-                </section>
-              </section>
-
-              <section id="cake-step-review" data-builder-panel aria-labelledby="cake-step-review-heading" hidden>
-                <div class="receipt">
-                <h3 class="cake-builder__step-title" id="cake-step-review-heading" tabindex="-1" aria-describedby="cake-step-progress">Your <em>sweet list</em></h3>
-                <button type="button" class="cake-builder__text-button" id="cake-review-message" hidden>View lettering</button>
-                <p id="cake-layout-warning" class="hint" hidden></p>
-                <dl id="cake-design-review" class="cake-builder__review receipt__lines"></dl>
-                <p id="cake-review-pricing" class="receipt__total"></p>
-                <p id="cake-review-basis" class="hint">The studio confirms the final price.</p>
-                </div>
-                <p id="cake-cart-help" class="hint"></p>
-                <div class="cake-builder__input">
-                  <div class="cake-builder__label-row"><label for="cake-notes">Notes for the baker</label><span class="hint" id="cake-notes-count">0 / 300</span></div>
-                  <textarea id="cake-notes" rows="2" aria-describedby="cake-notes-privacy cake-notes-count cake-notes-error" placeholder="Allergies, theme, delivery details…"></textarea>
-                  <p id="cake-reference-notes" hidden></p>
-                  <p class="hint" id="cake-notes-privacy">Left out of shared links.</p>
-                  <p class="hint" id="cake-notes-error" role="status" aria-atomic="true"></p>
-                  <button type="button" id="cake-notes-discard" class="cake-builder__text-button" hidden>Discard notes draft</button>
-                </div>
-                <details class="studio-estimate">
-                  <summary>Itemized estimate</summary>
-                  <dl id="cake-price-breakdown"></dl>
-                </details>
-                <div id="cake-tools">
-                  <button type="button" popovertarget="cake-save-panel" aria-label="Save">
-                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3.6 12A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 8.4 7Z"/></svg>Save
-                  </button>
-                  <button type="button" popovertarget="cake-share-panel" aria-label="Share">
-                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>Share
-                  </button>
-                </div>
-                <section popover id="cake-save-panel" class="cake-builder__saved-designs" aria-label="Save a design">
-                  <div class="cake-builder__input">
-                    <label for="design-name">Design name</label>
-                    <input id="design-name" type="text" maxlength="60" placeholder="e.g. Ana's birthday" autofocus>
-                  </div>
-                  <div class="cake-builder__button-list"><button id="save-design-btn" class="btn btn-secondary" type="button">Save</button></div>
-                  <ul id="saved-list" class="cake-builder__saved-list"></ul>
-                </section>
-                <section popover id="cake-share-panel" class="cake-builder__export" aria-label="Share a design">
-                  <div class="cake-builder__button-list" data-interface-slot="design-export">
-                    <button id="cake-share" class="btn btn-primary" type="button" aria-describedby="cake-share-help" autofocus>Copy link</button>
-                    <button id="cake-snapshot" class="btn btn-secondary" type="button">Download design sheet</button>
-                  </div>
-                  <p id="cake-share-help" class="hint">Anyone with the link can see your design and message. Notes stay private.</p>
-                  <div id="cake-share-result" class="cake-builder__input" hidden>
-                    <label for="cake-share-link">Copy your design link</label>
-                    <input id="cake-share-link" type="text" readonly>
-                  </div>
-                </section>
-                <a id="cake-cart-link" href="cart.html" hidden>View cart</a>
-              </section>
-
-            </div>
-            <p class="visually-hidden" id="cake-message-announcement" role="status" aria-atomic="true"></p>
-            <div id="cake-interface-feedback" class="cake-interface__feedback">
-              <aside id="cake-tray" aria-label="On your cake" hidden>
-                <div><strong>On your cake</strong><button type="button" id="cake-clear-pieces">Clear all</button></div>
-                <div id="cake-chips"></div>
-              </aside>
-              <span id="cake-live-count" class="visually-hidden" role="status" aria-live="polite"></span>
-              <p class="hint" id="cake-draft-status" role="status" aria-atomic="true"></p>
-              <button type="button" id="cake-edit-draft" class="cake-builder__text-button" hidden>Edit draft</button>
-              <p id="cake-tools-status" class="cake-builder__tools-status" role="status" aria-live="polite" aria-atomic="true"></p>
-              <p id="tools-status" class="hint" role="status" aria-live="polite" aria-atomic="true"></p>
-              <p class="hint" id="cake-decoration-placement-status" role="status" aria-atomic="true"></p>
-            </div>
-          </aside>
-          <div class="cake-builder__step-footer">
-              <div class="cake-studio__pricing">
-                <p id="cake-price-heading">From</p>
-                <p class="cake-builder__price" id="cake-price" aria-live="polite">Calculating…</p>
-                <span class="label" id="cake-quote" hidden>+ custom quote</span>
-                <span id="cake-price-change" aria-hidden="true" hidden></span>
               </div>
-              <div class="cake-builder__step-actions">
-                <button type="button" id="cake-step-back" hidden>Back</button>
-                <button type="button" id="cake-step-next" class="btn btn-primary">Next</button>
-                <span id="cake-cart-action" hidden><button id="cake-add-cart" aria-describedby="cake-cart-help" class="btn btn-primary" type="button" disabled>Add to inquiry</button></span>
+              <div id="cake-size-picker" hidden>
+                <strong id="cake-size-caption">Decoration size <small>for new pieces</small></strong>
+                <div id="cake-decoration-size" role="group" aria-labelledby="cake-size-caption"></div>
               </div>
+              <details id="cake-piece-list" class="cake-interface__piece-list" hidden>
+                <summary>On your cake <span id="cake-decoration-count">0 decorations</span></summary>
+                <p class="hint">Choose a piece for editing without dragging.</p>
+                <div id="cake-decoration-list" class="cake-builder__button-list" role="group" aria-label="Your decorations"></div>
+                <!-- cake message -->
+                <section id="cake-selection-region" hidden class="cake-interface__inspector" aria-labelledby="cake-selection-heading" data-interface-slot="selection">
+                  <div class="cake-interface__inspector-heading">
+                    <img id="cake-selected-thumbnail" width="64" height="64" alt="" hidden>
+                    <h4 id="cake-selection-heading" tabindex="-1">Piece controls</h4>
+                  </div>
+                  <p id="cake-decoration-selected" class="hint"></p>
+                  <div id="cake-decoration-position" class="cake-builder__position-controls" role="group" aria-label="Position selected decoration" hidden>
+                    <div class="cake-builder__button-list">
+                      <button type="button" id="cake-deselect" class="cake-builder__text-button">Done</button>
+                      <button id="duplicate-btn" aria-keyshortcuts="Control+d Meta+d" class="cake-builder__text-button" type="button" disabled>Duplicate</button>
+                      <button type="button" id="cake-decoration-remove" class="cake-builder__text-button">Remove</button>
+                    </div>
+                    <label>Tier <select id="cake-decoration-selected-tier"></select></label>
+                    <div id="cake-flower-controls" class="cake-builder__flower-controls" hidden>
+                      <span id="cake-variant-label" hidden>Change variant</span>
+                      <div id="cake-variant-choices" role="group" aria-label="Change variant" hidden></div>
+                      <label hidden>Change variant <select id="cake-flower-variant"></select></label>
+                      <label>Surface <select id="cake-flower-surface">
+                        <option value="top">Top or ledge</option><option value="side">Side</option>
+                      </select></label>
+                      <label>Piece color <input id="cake-flower-tint" type="color"></label>
+                      <div id="cake-piece-size" role="group" aria-label="Selected piece size">
+                        <button type="button" id="cake-piece-smaller" aria-label="Make selected piece smaller">−</button>
+                        <span id="cake-piece-level"></span>
+                        <button type="button" id="cake-piece-larger" aria-label="Make selected piece larger">+</button>
+                      </div>
+                      <button type="button" id="cake-flower-reset-tint" class="cake-builder__text-button">Reset color</button>
+                    </div>
+                    <details class="cake-studio__more">
+                      <summary>Move and turn</summary>
+                      <div class="cake-builder__flower-controls" id="cake-angle-controls" hidden>
+                        <label>Turn ° <input id="cake-flower-rotation" type="number" min="0" max="359" step="1"></label>
+                        <label>Tilt ° <input id="cake-flower-tilt" type="number" step="1" aria-describedby="cake-flower-fit"></label>
+                        <p class="hint" id="cake-flower-fit"></p>
+                      </div>
+                      <p id="cake-decoration-move-help" class="hint">Directions follow the preview. Turn the cake to see the selected tier.</p>
+                      <div id="cake-move-distance" role="group" aria-label="Move distance">
+                        <button type="button" data-stride="0.2" aria-pressed="false">Fine</button>
+                        <button type="button" data-stride="1" aria-pressed="true">Regular</button>
+                        <button type="button" data-stride="5" aria-pressed="false">Large</button>
+                      </div>
+                      <div class="cake-builder__move-buttons">
+                        <button type="button" id="cake-decoration-up" aria-label="Move decoration up on screen">Up</button>
+                        <button type="button" id="cake-decoration-left" aria-label="Move decoration left">Left</button>
+                        <button type="button" id="cake-decoration-right" aria-label="Move decoration right">Right</button>
+                        <button type="button" id="cake-decoration-down" aria-label="Move decoration down on screen">Down</button>
+                      </div>
+                    </details>
+                  </div>
+                </section>
+              </details>
+              <div class="cake-builder__input" id="cake-placement-choice" hidden>
+                <label for="cake-decoration-tier">Placement</label>
+                <select id="cake-decoration-tier"></select>
+              </div>
+              </dialog>
+              <h4 id="cake-catalog-heading" tabindex="-1" hidden>Decoration catalog</h4>
+              <button type="button" class="cake-builder__text-button" id="cake-skip-catalog" hidden>Skip catalog to step actions</button>
+              <div id="cake-decoration-search-tools" class="cake-builder__input" hidden>
+                <label class="visually-hidden" for="cake-decoration-search">Search decorations in this category</label>
+                <div class="cake-interface__search-row">
+                  <input id="cake-decoration-search" type="search" maxlength="80" autocomplete="off" placeholder="Search this category" aria-controls="cake-decoration-palette" aria-describedby="cake-catalog-results">
+                  <button id="cake-decoration-search-clear" class="cake-builder__text-button" type="button" hidden>Clear</button>
+                </div>
+              </div>
+              <div id="cake-decoration-categories" class="cake-builder__decoration-categories" role="group" aria-label="Decoration categories"></div>
+              <p class="hint" id="cake-catalog-results" role="status" aria-atomic="true"></p>
+
+              <p id="cake-catalog-empty" class="cake-interface__empty" hidden></p>
+              <div id="cake-decoration-palette" data-visual="true" class="cake-builder__decoration-grid" role="group" aria-label="Add a decoration"></div>
+              </div>
+              <!-- review and estimate -->
+              <section id="cake-step-message" role="tabpanel" aria-labelledby="cake-message-tab" hidden>
+              <div class="cake-builder__input">
+                <div class="cake-builder__label-row"><label for="cake-message" id="cake-message-label">Message on the cake <span class="hint">optional</span></label><span class="hint" id="cake-message-count">0 / 30</span></div>
+                <input type="text" id="cake-message" maxlength="30" aria-describedby="cake-message-count cake-message-error" placeholder="Happy birthday, Ana!">
+                <p class="hint" id="cake-count-warning" role="status" hidden></p>
+                <p class="hint" id="cake-message-error" role="status" aria-atomic="true"></p>
+                <button type="button" id="cake-message-discard" class="cake-builder__text-button" hidden>Discard message draft</button>
+              </div>
+              <button type="button" class="cake-builder__text-button" id="cake-read-message" hidden>View lettering</button>
+              <div id="cake-lettering-options">
+                <div class="cake-builder__input">
+                  <label for="cake-message-style">Style</label>
+                  <select id="cake-message-style" aria-describedby="cake-message-help">
+                    <option value="piped">Icing lettering</option>
+                    <option value="plaque">Plaque</option>
+                    <option value="topper">Standing topper</option>
+                  </select>
+                  <p class="visually-hidden" id="cake-message-help">Centered on the top tier. Auto chooses a contrasting letter color.</p>
+                </div>
+                <div id="cake-type-options" hidden>
+                  <div class="cake-builder__input"><label for="cake-message-lettering">Lettering</label><select id="cake-message-lettering"></select></div>
+                  <div class="cake-builder__input"><label for="cake-message-color">Letter color</label><select id="cake-message-color"></select></div>
+                </div>
+              </div>
+              </section>
+            </section>
+
+            <!-- saved designs -->
+            <section id="cake-step-review" data-builder-panel aria-labelledby="cake-step-review-heading" hidden>
+              <div class="receipt">
+              <h3 class="cake-builder__step-title" id="cake-step-review-heading" tabindex="-1" aria-describedby="cake-step-progress">Your <em>sweet list</em></h3>
+              <button type="button" class="cake-builder__text-button" id="cake-review-message" hidden>View lettering</button>
+              <p id="cake-layout-warning" class="hint" hidden></p>
+              <dl id="cake-design-review" class="cake-builder__review receipt__lines"></dl>
+              <p id="cake-review-pricing" class="receipt__total"></p>
+              <p id="cake-review-basis" class="hint">The studio confirms the final price.</p>
+              </div>
+              <p id="cake-cart-help" class="hint"></p>
+              <div class="cake-builder__input">
+                <div class="cake-builder__label-row"><label for="cake-notes">Notes for the baker</label><span class="hint" id="cake-notes-count">0 / 300</span></div>
+                <textarea id="cake-notes" rows="2" aria-describedby="cake-notes-privacy cake-notes-count cake-notes-error" placeholder="Allergies, theme, delivery details…"></textarea>
+                <p id="cake-reference-notes" hidden></p>
+                <p class="hint" id="cake-notes-privacy">Left out of shared links.</p>
+                <p class="hint" id="cake-notes-error" role="status" aria-atomic="true"></p>
+                <button type="button" id="cake-notes-discard" class="cake-builder__text-button" hidden>Discard notes draft</button>
+              </div>
+              <details class="studio-estimate">
+                <summary>Itemized estimate</summary>
+                <dl id="cake-price-breakdown"></dl>
+              </details>
+              <div id="cake-tools">
+                <button type="button" popovertarget="cake-save-panel" aria-label="Save">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3.6 12A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 8.4 7Z"/></svg>Save
+                </button>
+                <button type="button" popovertarget="cake-share-panel" aria-label="Share">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>Share
+                </button>
+              </div>
+              <!-- downloads and sharing -->
+              <section popover id="cake-save-panel" class="cake-builder__saved-designs" aria-label="Save a design">
+                <div class="cake-builder__input">
+                  <label for="design-name">Design name</label>
+                  <input id="design-name" type="text" maxlength="60" placeholder="e.g. Ana's birthday" autofocus>
+                </div>
+                <div class="cake-builder__button-list"><button id="save-design-btn" class="btn btn-secondary" type="button">Save</button></div>
+                <ul id="saved-list" class="cake-builder__saved-list"></ul>
+              </section>
+              <section popover id="cake-share-panel" class="cake-builder__export" aria-label="Share a design">
+                <div class="cake-builder__button-list" data-interface-slot="design-export">
+                  <button id="cake-share" class="btn btn-primary" type="button" aria-describedby="cake-share-help" autofocus>Copy link</button>
+                  <button id="cake-snapshot" class="btn btn-secondary" type="button">Download design sheet</button>
+                </div>
+                <p id="cake-share-help" class="hint">Anyone with the link can see your design and message. Notes stay private.</p>
+                <div id="cake-share-result" class="cake-builder__input" hidden>
+                  <label for="cake-share-link">Copy your design link</label>
+                  <input id="cake-share-link" type="text" readonly>
+                </div>
+              </section>
+              <a id="cake-cart-link" href="cart.html" hidden>View cart</a>
+            </section>
+
           </div>
+          <p class="visually-hidden" id="cake-message-announcement" role="status" aria-atomic="true"></p>
+          <div id="cake-interface-feedback" class="cake-interface__feedback">
+            <aside id="cake-tray" aria-label="On your cake" hidden>
+              <div><strong>On your cake</strong><button type="button" id="cake-clear-pieces">Clear all</button></div>
+              <div id="cake-chips"></div>
+            </aside>
+            <span id="cake-live-count" class="visually-hidden" role="status" aria-live="polite"></span>
+            <p class="hint" id="cake-draft-status" role="status" aria-atomic="true"></p>
+            <button type="button" id="cake-edit-draft" class="cake-builder__text-button" hidden>Edit draft</button>
+            <p id="cake-tools-status" class="cake-builder__tools-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <p id="tools-status" class="hint" role="status" aria-live="polite" aria-atomic="true"></p>
+            <p class="hint" id="cake-decoration-placement-status" role="status" aria-atomic="true"></p>
+          </div>
+        </aside>
+        <!-- price and step buttons -->
+        <div class="cake-builder__step-footer">
+            <div class="cake-studio__pricing">
+              <p id="cake-price-heading">From</p>
+              <p class="cake-builder__price" id="cake-price" aria-live="polite">Calculating…</p>
+              <span class="label" id="cake-quote" hidden>+ custom quote</span>
+              <span id="cake-price-change" aria-hidden="true" hidden></span>
+            </div>
+            <div class="cake-builder__step-actions">
+              <button type="button" id="cake-step-back" hidden>Back</button>
+              <button type="button" id="cake-step-next" class="btn btn-primary">Next</button>
+              <span id="cake-cart-action" hidden><button id="cake-add-cart" aria-describedby="cake-cart-help" class="btn btn-primary" type="button" disabled>Add to inquiry</button></span>
+            </div>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
+  </main>
 
-    <footer class="site-footer">
+  <!-- studio links and contact details -->
+  <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">
         <p class="site-footer__name"><img src="images/favicon.svg" alt="" width="28" height="28"> Crazy Cake Lady</p>
@@ -550,7 +564,7 @@
     <p class="site-footer__note">Student project for Web Design and Development. Prices marked "Sample" are not final.</p>
   </footer>
 
-    <button class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>
+  <button class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>
 
   <script type="module" src="js/shared/nav.js"></script>
   <script type="module" src="js/builder/main.js"></script>

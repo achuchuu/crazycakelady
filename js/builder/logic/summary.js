@@ -1,3 +1,4 @@
+// describes a cake in words for the review and inquiry
 import { weightOptions, shapeOptions, fillingOptions, normalizeHex, colorOptions, extras, catalog } from './menu.js';
 import { GalleryCakes } from './gallery.js';
 
@@ -5,8 +6,8 @@ function summarize(state) {
   const labels = {};
   const weight = weightOptions.find(option => option.id === state.weight).name;
   const count = state.decorations.length;
-  labels['details'] = count + (count === 1 ? ' decoration.' : ' decorations.')
-    + (state.message ? ' Message reads “' + state.message + '”.' : ' No message.');
+  labels['details'] = count + (count === 1 ? ' decoration.' : ' decorations.') +
+    (state.message ? ' Message reads “' + state.message + '”.' : ' No message.');
   const gallery = GalleryCakes?.get(state.inspiredBy?.id);
   labels['shape'] = gallery?.shapeLabel || shapeOptions.find(option => option.id === state.shape).name;
   labels['tiers'] = String(state.tiers);
@@ -21,9 +22,9 @@ function summarize(state) {
   }
   const visibleColors = Array.from({ length: state.tiers }, (_, i) => normalizeHex(state.tierColors?.[i] || state.color));
   const sameColor = new Set(visibleColors).size === 1;
-  labels['color'] = sameColor
-    ? colorOptions.find(option => option.hex === visibleColors[0])?.name || 'Custom color'
-    : 'Mixed tier colors';
+  labels['color'] = sameColor ?
+    colorOptions.find(option => option.hex === visibleColors[0])?.name || 'Custom color' :
+    'Mixed tier colors';
   const finish = extras.frostings.find(o => o.id === state.frosting)?.name || 'Smooth';
   labels['finish'] = catalog?.finishName(finish) || finish;
   labels.current = [
@@ -32,7 +33,6 @@ function summarize(state) {
     sameColor ? visibleColors[0] : 'Mixed colors', count + (count === 1 ? ' piece' : ' pieces'),
     state.message ? 'With lettering' : 'No lettering'
   ].join(' · ');
-
   return labels;
 }
 

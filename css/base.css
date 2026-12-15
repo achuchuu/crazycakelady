@@ -1,17 +1,12 @@
-/* =========================================================
-   base.css - design tokens, reset and typography
-   Owner: Shanti. Only Shanti changes token values (A5).
-   Every other CSS file uses these variables, never raw colors.
-   ========================================================= */
-
-/* ---------- Design tokens ---------- */
+/* sets shared colors, type, spacing and keyboard focus */
+/* site colors and sizes */
 :root {
-  --color-cream: #FFF8F0;          /* page background */
-  --color-blush: #F6E1DC;          /* soft section background */
-  --color-accent: #E8833A;         /* brand orange: decoration, borders, icons */
-  --color-accent-strong: #A24F14;  /* orange for buttons and links with text: 5.4:1 on cream, 4.6:1 on blush, 5.7:1 under white text */
-  --color-text: #3B2418;           /* dark chocolate body text */
-  --color-muted: #7A6458;          /* secondary text */
+  --color-cream: #FFF8F0;
+  --color-blush: #F6E1DC;
+  --color-accent: #E8833A;
+  --color-accent-strong: #A24F14;
+  --color-text: #3B2418;
+  --color-muted: #7A6458;
   --color-white: #FFFFFF;
   --color-error: #B3261E;
   --color-success: #2E7D32;
@@ -26,8 +21,8 @@
   --container: 1200px;
 }
 
-/* ---------- Small reset ---------- */
-/* Padding and borders stay inside an element's width, so sizes are predictable. */
+/* page defaults */
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -44,15 +39,14 @@ body {
   line-height: 1.6;
 }
 
-/* Images never overflow their box, which prevents horizontal scrolling on phones. */
 img {
   max-width: 100%;
   display: block;
   height: auto;
 }
 
-/* ---------- Typography ---------- */
-/* clamp(min, preferred, max): headings grow with the screen but never get too small or too big. */
+/* text */
+
 h1, h2, h3 {
   font-family: var(--font-heading);
   line-height: 1.2;
@@ -67,20 +61,19 @@ p {
   margin: 0 0 var(--space-3);
 }
 
-/* accent-strong, not accent, because plain orange text fails the 4.5:1 contrast rule. */
 a {
   color: var(--color-accent-strong);
 }
 
-/* ---------- Keyboard focus ---------- */
-/* :focus-visible shows the outline for keyboard users without showing it on every mouse click. */
+/* keyboard focus */
+
 :focus-visible {
   outline: 3px solid var(--color-accent-strong);
   outline-offset: 2px;
 }
 
-/* ---------- Skip link ---------- */
-/* Hidden off-screen until a keyboard user presses Tab, then it jumps them past the menu. */
+/* skip link */
+
 .skip-link {
   position: absolute;
   left: var(--space-3);
@@ -96,8 +89,8 @@ a {
   top: var(--space-3);
 }
 
-/* ---------- Utilities ---------- */
-/* Hides text visually but screen readers still read it (e.g. labels for icon buttons). */
+/* shared shortcuts */
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -110,8 +103,9 @@ a {
   border: 0;
 }
 
-/* ---------- Reduced motion ---------- */
-/* Respect users who turned off animations in their device settings. */
+/* respect reduced motion even when a page sets its own timing */
+
+/* reduced motion takes priority over local effects */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

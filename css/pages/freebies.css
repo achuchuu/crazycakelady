@@ -1,16 +1,10 @@
-/* css/freebies.css (Danielle)
-   Pastry-shop scene for freebies.html.
-   Mobile-first: base rules are for 375 px phones, then 768 px and up.
-   Only A5 tokens are used. color-mix() just blends two tokens into a see-through
-   version (for glass and shadows), so no raw colors are needed. */
-
-/* Make sure the hidden attribute always wins over the display rules below */
+/* lays out the practice pastry counter and box */
 .box-empty[hidden],
 .box-items[hidden] {
   display: none;
 }
 
-/* ---------- Demo notice banner ---------- */
+/* practice notice */
 .notice-banner {
   padding: var(--space-3);
   border-bottom: 2px solid var(--color-accent);
@@ -23,7 +17,7 @@
   margin: 0;
 }
 
-/* ---------- Scene layout: case on top, then box, then register ---------- */
+/* counter */
 .freebies-scene {
   display: grid;
   gap: var(--space-5);
@@ -35,17 +29,17 @@
   margin-top: 0;
 }
 
-/* ---------- Display case (glass front, wooden frame and shelves) ---------- */
+/* display case */
 .pastry-case {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
   padding: var(--space-2);
   list-style: none;
-  border: 8px solid var(--color-accent-strong);   /* wooden frame */
+  border: 8px solid var(--color-accent-strong);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  /* Glass: a soft diagonal shine over a pale background */
+
   background: linear-gradient(var(--color-blush), var(--color-cream));
   background:
     linear-gradient(
@@ -57,7 +51,6 @@
     linear-gradient(var(--color-blush), var(--color-cream));
 }
 
-/* Each slot holds one pastry and draws the shelf board under it */
 .pastry-slot {
   position: relative;
   display: flex;
@@ -66,7 +59,6 @@
   padding: var(--space-2) var(--space-1) var(--space-4);
 }
 
-/* Wooden shelf board (CSS gradients: grain lines over a brown fade) */
 .pastry-slot::after {
   content: "";
   position: absolute;
@@ -85,8 +77,6 @@
   box-shadow: 0 4px 6px color-mix(in srgb, var(--color-text) 25%, transparent);
 }
 
-/* The last row may be incomplete (5 pastries = rows of 3 and 2).
-   Stretch the last slot so the shelf board still runs the full width. */
 .pastry-slot:last-child:nth-child(3n + 2) {
   grid-column: span 2;
 }
@@ -95,13 +85,13 @@
   grid-column: span 3;
 }
 
-/* ---------- One pastry (a real button) ---------- */
+/* pastry buttons */
 .pastry {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
-  min-height: 44px;                 /* easy to tap */
+  min-height: 44px;
   padding: var(--space-1);
   border: 3px solid transparent;
   border-radius: var(--radius-sm);
@@ -137,7 +127,6 @@
   font-weight: 600;
 }
 
-/* The FREE tag. White on --color-accent-strong passes the 4.5:1 contrast rule. */
 .pastry-tag {
   padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
@@ -148,8 +137,6 @@
   letter-spacing: 0.05em;
 }
 
-/* Picked pastry: highlighted border and background, a dimmer picture, and the
-   words "IN BOX", so the state does not depend on color alone */
 .pastry[aria-pressed="true"] {
   border-color: var(--color-accent-strong);
   background: var(--color-blush);
@@ -163,22 +150,20 @@
   content: " · IN BOX";
 }
 
-/* Only shown if freebies.js turns on drag and drop */
 .pastry[draggable="true"] {
   cursor: grab;
 }
 
-/* ---------- Freebie box (an open cake box) ---------- */
+/* pastry box */
 .freebie-box {
   position: relative;
-  margin-top: var(--space-4);       /* room for the flap above the box */
+  margin-top: var(--space-4);
   padding: var(--space-4) var(--space-3) var(--space-3);
   border: 3px solid var(--color-accent);
   border-radius: 0 0 var(--radius) var(--radius);
   background: linear-gradient(var(--color-blush), var(--color-cream));
 }
 
-/* The open lid flap, drawn as a trapezoid above the box */
 .freebie-box::before {
   content: "";
   position: absolute;
@@ -190,7 +175,6 @@
   clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
 }
 
-/* Highlight while dragging a pastry over the box */
 .freebie-box.drag-over {
   outline: 3px dashed var(--color-accent-strong);
   outline-offset: 4px;
@@ -210,7 +194,6 @@
   list-style: none;
 }
 
-/* One picked item: picture, name and Remove button (built by freebies.js) */
 .box-item {
   display: flex;
   align-items: center;
@@ -233,13 +216,11 @@
   font-weight: 600;
 }
 
-/* Looks come from .btn .btn-secondary; this only places it on the right */
 .box-remove {
   margin-left: auto;
   padding-inline: var(--space-3);
 }
 
-/* "Drop into box" animation: freebies.js adds .drop-in to a newly added item */
 .box-item.drop-in {
   animation: drop-in 0.4s ease-out;
 }
@@ -255,7 +236,7 @@
   }
 }
 
-/* ---------- Register (the price is always free) ---------- */
+/* register */
 .register {
   padding: var(--space-4);
   border-radius: var(--radius);
@@ -265,7 +246,6 @@
   text-align: center;
 }
 
-/* The little display screen on the register */
 .register-total {
   margin: 0 0 var(--space-2);
   padding: var(--space-2);
@@ -281,7 +261,6 @@
   color: var(--color-blush);
 }
 
-/* "You can pick 3. Remove one to swap." Space is reserved so the page doesn't jump. */
 .limit-message {
   min-height: 1.5em;
   margin: 0 0 var(--space-2);
@@ -299,11 +278,11 @@
 }
 
 .register .btn:focus-visible {
-  outline: 3px solid var(--color-cream);   /* the usual outline is too faint on dark */
+  outline: 3px solid var(--color-cream);
   outline-offset: 2px;
 }
 
-/* ---------- Claim confirmation dialog ---------- */
+/* confirmation */
 .claim-dialog {
   width: calc(100% - 2 * var(--space-3));
   max-width: 420px;
@@ -338,7 +317,7 @@
   margin: 0;
 }
 
-/* ---------- Tablet and up: case on the left, box and register on the right ---------- */
+/* tablet layout */
 @media (min-width: 768px) {
   .freebies-scene {
     grid-template-columns: 3fr 2fr;
@@ -346,11 +325,12 @@
   }
 
   .case-area {
-    grid-row: 1 / span 2;           /* the case is as tall as the box and register together */
+    grid-row: 1 / span 2;
   }
 }
 
-/* ---------- Reduce motion: no hover lift, no drop animation ---------- */
+/* reduced motion */
+/* reduced motion takes priority over local effects */
 @media (prefers-reduced-motion: reduce) {
   .pastry {
     transition: none;

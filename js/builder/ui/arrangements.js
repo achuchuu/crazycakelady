@@ -1,11 +1,12 @@
+// lets the customer preview and accept a suggested layout
 import { CCLDesignJSON } from '../logic/json.js';
 import { DecorationComposition } from '../logic/composition.js';
 import { CakeDetails } from '../viewer/details.js';
 import { DecorationCatalog } from '../logic/decorations.js';
 import { CakeDecorationAssets } from '../viewer/assets.js';
 
-const same = (a,b) => CCLDesignJSON.stringify(a) === CCLDesignJSON.stringify(b);
-
+const same = (a, b) => CCLDesignJSON.stringify(a) === CCLDesignJSON.stringify(b);
+// give the preview its own copy of the current choices
 function prepareLayout(request, state, count) {
   const ids = port.reserve(request.token, count);
   if (ids.length !== count) return { ok: false };
@@ -14,13 +15,13 @@ function prepareLayout(request, state, count) {
   const fixed = state.decorations;
   const additions = plan.decorations.slice(fixed.length);
   if (!same(fixed, plan.decorations.slice(0, fixed.length)) ||
-      additions.length !== count || additions.some((piece, i) => piece.id !== ids[i])) {
+    additions.length !== count || additions.some((piece, i) => piece.id !== ids[i])) {
     return { ok: false };
   }
   const pieces = [...fixed, ...additions.map(({ id, ...piece }) => piece)];
   const preview = port.preview(request.token, pieces);
   if (!preview.ok || !current(request) ||
-      !same(api.getPresentationState().decorations, plan.decorations)) return { ok: false };
+    !same(api.getPresentationState().decorations, plan.decorations)) return { ok: false };
   request.pending = plan.decorations;
   return { ok: true };
 }
@@ -41,7 +42,9 @@ const explanations = {
 let api, port, renderer, engine;
 const byId = id => document.getElementById('cake-' + id);
 const panel = byId('layouts'), tier = byId('decoration-tier');
-const choices = byId('layout-choices'), status = byId('layout-status'), availability = byId('layout-availability');
+const choices = byId('layout-choices'),
+  status = byId('layout-status'),
+  availability = byId('layout-availability');
 const buttons = new Map(), failures = new Map();
 let active = null;
 const level = () => byId('decoration-size')?.dataset?.level;
@@ -49,6 +52,7 @@ const selectedTier = () => tier.value === 'auto' || tier.value === 'top' || !tie
 const current = request => active === request && api.getRevision() === request.revision &&
   api.getInteraction()?.token === request.token && api.getStep() === 3 && panel.open &&
   panel.isConnected !== false && selectedTier() === request.intent.tier && !renderer.contextLost && !renderer.disposed;
+
 function refresh() {
   const state = api.getCommittedState(), messages = new Set();
   for (const [layout, button] of buttons) {
@@ -61,20 +65,23 @@ function refresh() {
   }
   availability.textContent = [...messages].join(' ');
 }
+
 function reset() {
   active = null;
   choices.setAttribute('aria-busy', 'false');
   for (const button of buttons.values()) button.setAttribute('aria-pressed', 'false');
 }
+
+// clear the draft before another layout starts
 function stop(reason = '') {
   const request = active;
   if (request) {
-    // The session may still be waiting to take ownership of the token.
     if (api.getInteraction()?.token === request.token) api.cancelInteraction(request.token, 'layout-cancel');
     if (active === request) reset();
   }
   status.textContent = reason;
 }
+
 function fail(request, reason) {
   if (active !== request) return;
   const text = explanations[reason] || explanations.failed;
@@ -83,8 +90,8 @@ function fail(request, reason) {
     failures.set(request.layout.id, request.layout.name + ' needs more room on this tier.');
     refresh();
   }
-
 }
+// ignore a late result if the customer has changed the cake
 async function preview(layout) {
   stop();
   if (!panel.open || api.getStep() !== 3) return;
@@ -104,7 +111,6 @@ async function preview(layout) {
   status.textContent = 'Checking ' + layout.name.toLowerCase() + '…';
   try {
     const variants = new Set(check.templates.map(t => t.variant));
-    // Resolve the same resources the native renderer uses before composing.
     if (state.message) CakeDetails.messageBands(state);
     await Promise.all([...variants].map(v => CakeDecorationAssets.load(v)));
     if (!current(request)) return fail(request, 'changed');
@@ -119,6 +125,8 @@ async function preview(layout) {
     accept();
   } catch (_) { fail(request, 'loading'); }
 }
+
+// add the whole layout as one undo step
 function accept() {
   const request = active;
   if (!request?.ready) return;
@@ -155,14 +163,23 @@ function bindLayouts() {
   }
 }
 
+// edits elsewhere can make a preview out of date
 function watchChanges() {
   byId('editor')?.addEventListener('close', () => { if (active) stop(); });
   panel.addEventListener('toggle', () => {
     if (!panel.open) stop();
     else refresh();
   });
-  byId('decoration-size')?.addEventListener('change', () => { stop(); failures.clear(); refresh(); });
-  tier.addEventListener('change', () => { stop(); failures.clear(); refresh(); });
+  byId('decoration-size')?.addEventListener('change', () => {
+    stop();
+    failures.clear();
+    refresh();
+  });
+  tier.addEventListener('change', () => {
+    stop();
+    failures.clear();
+    refresh();
+  });
   byId('scene')?.addEventListener('webglcontextlost', () => { if (active) stop(explanations.unavailable); });
   document.fonts?.addEventListener?.('loadingdone', () => {
     if (active?.ready) stop(explanations.changed);
@@ -180,7 +197,6 @@ function watchChanges() {
     if (!active || token !== active.token || phase === 'begin') return;
     reset();
     status.textContent = reason === 'render-failed' ? explanations.failed : '';
-
   });
 }
 
@@ -198,4 +214,5 @@ function mount(settings) {
   reset();
   refresh();
 }
+
 export const BuilderArrangements = Object.freeze({ mount });

@@ -1,14 +1,10 @@
-/* =========================================================
-   shared
-   ========================================================= */
-
+/* sets the shared photo and text layouts */
 .plain-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-/* orange links are too light on blush, so use dark text */
 .section-blush a {
   color: var(--color-text);
   text-decoration-color: var(--color-accent-strong);
@@ -31,10 +27,7 @@ figcaption {
   font-size: 0.85rem;
 }
 
-
-
-
-/* ---------- two columns ---------- */
+/* two columns */
 .split {
   display: grid;
   gap: var(--space-5);
@@ -54,7 +47,6 @@ figcaption {
   }
 }
 
-/* arch photo frame */
 .arch {
   background: var(--color-white);
   border: 6px solid var(--color-white);
@@ -62,8 +54,8 @@ figcaption {
   box-shadow: var(--shadow);
 }
 
-/* ---------- whole row is clickable ---------- */
-/* the parent needs position: relative */
+/* clickable rows */
+
 .row-link {
   color: inherit;
   text-decoration: none;
@@ -75,7 +67,7 @@ figcaption {
   inset: 0;
 }
 
-/* ---------- values list ---------- */
+/* studio values */
 .values {
   display: grid;
   gap: var(--space-4);
@@ -89,7 +81,6 @@ figcaption {
   align-items: center;
 }
 
-/* round photo crop */
 .value-thumb {
   grid-row: span 2;
   width: 64px;
@@ -110,7 +101,7 @@ figcaption {
   margin: 0;
 }
 
-/* ---------- closing banner ---------- */
+/* closing banner */
 .closing-banner {
   position: relative;
   margin-top: 20px;
@@ -120,7 +111,6 @@ figcaption {
   background: var(--color-accent-strong);
 }
 
-/* scallops along the top edge */
 .closing-banner::before {
   content: "";
   position: absolute;
@@ -139,7 +129,6 @@ figcaption {
   justify-content: center;
 }
 
-/* buttons swap colors on the orange */
 .closing-banner .btn-primary {
   color: var(--color-accent-strong);
   background: var(--color-white);
@@ -162,7 +151,6 @@ figcaption {
   outline-color: var(--color-white);
 }
 
-/* fan of photos */
 .photo-fan {
   display: flex;
   justify-content: center;

@@ -1,3 +1,4 @@
+// lists the pictures and shapes for the decoration tray
 export const DecorationPackData = [
   {"id": "blackberry", "name": "Blackberry", "category": "fruit", "directory": "assets/models/ccl-fruits/blackberry/", "defaultVariant": "single", "variants": [
     {"id": "single", "mesh": "single/blackberry_web.json", "thumbnail": "single/thumbnail.png", "origin": [0, 0, 0], "bounds": [[-0.01096092, 0.0, -0.01113333], [0.01096092, 0.02506555, 0.01113333]], "dimensions": [0.02192184, 0.02506555, 0.02226666], "scale": [0.85, 1.15], "surfaces": ["tier_top", "ledge", "base_cluster"], "arrangementRole": "filler"},

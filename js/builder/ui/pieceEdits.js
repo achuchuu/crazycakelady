@@ -1,3 +1,4 @@
+// applies changes to a decoration from the editing tools
 import { getState, setState } from '../state/store.js';
 import { placementStatus, assetCatalog, placement, menu, context, listen, $ } from './bindings.js';
 import { renderInspector, setAttribute } from './inspector.js';
@@ -8,10 +9,13 @@ import { Builder } from '../state/api.js';
 
 let controlInteraction = null;
 const cancelledControls = new WeakSet();
+
 function changeDecorationTier({ target }) {
   const tier = target.value === 'top' ? undefined : Number(target.value);
   editDecoration({ tier }, true);
 }
+
+// check the new position before replacing the piece
 function editDecoration(changes, relocate = false) {
   const state = getState();
   const piece = state.decorations.find(item => item.id === state.selectedId);
@@ -27,13 +31,13 @@ function editDecoration(changes, relocate = false) {
   const variant = definition && assetCatalog.variant(definition, next.variant);
   if (variant) {
     if (changes.variant && DecorationSizes) {
-      const previous=DecorationSizes.level(piece);
-      next.scale=DecorationSizes.scale(next.type,next.variant,previous) ?? piece.scale;
+      const previous = DecorationSizes.level(piece);
+      next.scale = DecorationSizes.scale(next.type, next.variant, previous) ?? piece.scale;
     }
     const { suggestedScaleRange: [min, max] } = variant.placement;
     const limit = variant.behavior.manualTiltDegrees;
-    if (next.scale < min || next.scale > max || Math.abs(next.tilt) > limit || !Number.isInteger(next.tilt)
-      || !Number.isInteger(next.rotation) || next.rotation < 0 || next.rotation > 359) {
+    if (next.scale < min || next.scale > max || Math.abs(next.tilt) > limit || !Number.isInteger(next.tilt) ||
+      !Number.isInteger(next.rotation) || next.rotation < 0 || next.rotation > 359) {
       placementStatus(placement.explain('orientation'));
       renderInspector(state, false, editDecoration, state);
       return;
@@ -53,17 +57,20 @@ function editDecoration(changes, relocate = false) {
   setState({ ...state, decorations: state.decorations.map(item => item === piece ? next : item) });
   placementStatus('Decoration updated.');
 }
+
 function interactionMessage(reason) {
-  return ['surface', 'occupied', 'unsupported', 'geometry', 'outside', 'orientation', 'tier', 'collision', 'message'].includes(reason) ? placement.explain(reason)
-    : 'Enter a valid value. The original design is kept until you finish the edit.';
+  return ['surface', 'occupied', 'unsupported', 'geometry', 'outside', 'orientation', 'tier', 'collision', 'message'].includes(reason) ? placement.explain(reason) :
+    'Enter a valid value. The original design is kept until you finish the edit.';
 }
+
+// keep a slider drag in one undo step
 function previewControl(element, key, numeric) {
   const active = context.getInteraction();
-  const selected = controlInteraction && active?.token === controlInteraction.token
-    ? controlInteraction.id : getState().selectedId;
+  const selected = controlInteraction && active?.token === controlInteraction.token ?
+    controlInteraction.id : getState().selectedId;
   if (!selected) return { ok: false, reason: 'expired' };
   if (controlInteraction && (controlInteraction.element !== element || controlInteraction.id !== selected ||
-    context.getInteraction()?.token !== controlInteraction.token)) {
+      context.getInteraction()?.token !== controlInteraction.token)) {
     context.cancelInteraction(controlInteraction.token, 'control-changed');
     controlInteraction = null;
   }
@@ -77,6 +84,7 @@ function previewControl(element, key, numeric) {
   placementStatus(result.ok ? '' : interactionMessage(result.detail || result.reason));
   return result;
 }
+
 function finishControl(element) {
   if (!controlInteraction || controlInteraction.element !== element) return false;
   const current = controlInteraction;
@@ -87,6 +95,7 @@ function finishControl(element) {
   if (!committed?.ok) context.cancelInteraction(current.token, 'invalid-input');
   return true;
 }
+
 function cancelControl(element) {
   if (!controlInteraction || controlInteraction.element !== element) return;
   const { token } = controlInteraction;
@@ -95,27 +104,33 @@ function cancelControl(element) {
   context.cancelInteraction(token, 'cancelled-input');
   placementStatus('Edit cancelled.');
 }
+
 function bindInspector() {
   for (const [control, key, numeric, continuous] of [
     ['surface', 'surface'], ['tint', 'tint', false, true], ['custom-tint', 'tint', false, true],
     ['rotation', 'rotation', true, true], ['tilt', 'tilt', true, true]
   ]) {
-    const id = control==='custom-tint' ? 'cake-custom-tint' : 'cake-flower-' + control;
+    const id = control === 'custom-tint' ? 'cake-custom-tint' : 'cake-flower-' + control;
     if (continuous) {
-      listen(id, 'input', event => { cancelledControls.delete(event.target); previewControl(event.target, key, numeric); });
+      listen(id, 'input', event => {
+        cancelledControls.delete(event.target);
+        previewControl(event.target, key, numeric);
+      });
       listen(id, 'blur', event => finishControl(event.target));
       listen(id, 'pointercancel', event => cancelControl(event.target));
       listen(id, 'lostpointercapture', event => cancelControl(event.target));
       listen(id, 'keydown', event => {
         if (event.key === 'Escape' && context.getInteraction()) {
-          cancelControl(event.target); event.preventDefault();
+          cancelControl(event.target);
+          event.preventDefault();
         }
       });
     }
     listen(id, 'change', event => {
       if (continuous && cancelledControls.has(event.target)) { cancelledControls.delete(event.target); return; }
       if (continuous && finishControl(event.target)) return;
-      editDecoration({ [key]: numeric ? (event.target.value.trim() === '' ? NaN : Number(event.target.value)) : event.target.value }, key === 'surface');
+      editDecoration({
+        [key]: numeric ? (event.target.value.trim() === '' ? NaN : Number(event.target.value)) : event.target.value }, key === 'surface');
     });
   }
   document.addEventListener('builder:interaction', event => {
@@ -128,6 +143,8 @@ function bindInspector() {
   listen('cake-flower-reset-tint', 'click', () => editDecoration({ tint: null }));
   listen('cake-decoration-retry', 'click', () => renderer?.retryDecorationAssets());
 }
+
+// show loading problems next to the affected piece
 function showAssetStatus(status) {
   const live = $('cake-decoration-assets-status');
   if (!live || !status)
@@ -135,12 +152,14 @@ function showAssetStatus(status) {
   const { loading, failed } = status;
   const filePreview = window.location?.protocol === 'file:';
   const text = [loading.length ? 'Loading ' + loading.join(', ') + '…' : '',
-    failed.length ? (filePreview ? 'Open the site through a local web server to preview the decorations.'
-      : 'Preview unavailable for ' + failed.join(', ') + '. Your pieces are still in the design.') : '']
+    failed.length ? (filePreview ? 'Open the site through a local web server to preview the decorations.' :
+        'Preview unavailable for ' + failed.join(', ') + '. Your pieces are still in the design.') : '']
     .filter(Boolean).join(' ');
   if (live.textContent !== text) live.textContent = text;
   $('cake-decoration-retry').hidden = failed.length === 0 || filePreview;
 }
+
+// wrap around the tier when a move crosses the seam
 function moveOnWall(state, piece, dx, dy) {
   const surface = CakeGeometry.getStack(state.shape, state.heightProfile)[piece.tier || state.tiers];
   const point = (u, v) => renderer?.projectPoint?.(CakeGeometry.side(surface, u, v).position);
@@ -150,16 +169,18 @@ function moveOnWall(state, piece, dx, dy) {
   const vertical = top && bottom && top.y > bottom.y ? 1 : -1;
   return { u: piece.u + dx * horizontal / 64, v: piece.v + dy * vertical * .05 };
 }
-// Only the distance preference is transient. Each button move still
-// goes through the existing surface, support, message and collision checks.
+
 let stride = 1;
 const distances = $('cake-move-distance');
+
 function removeSelected() {
-  const s=getState();
+  const s = getState();
   if (!s.selectedId || Builder.getStep() === 5 || context.getInteraction()) return;
-  setState({ ...s, decorations:s.decorations.filter(d=>d.id!==s.selectedId), selectedId:null });
+  setState({ ...s, decorations: s.decorations.filter(d => d.id !== s.selectedId), selectedId: null });
   placementStatus('Piece removed. Undo to restore it.');
 }
+
+// arrow directions depend on the current view of the cake
 function bindMovement() {
   for (const choice of distances?.children || []) {
     choice.addEventListener('click', () => {
@@ -173,11 +194,11 @@ function bindMovement() {
       const selected = state.decorations.find(piece => piece.id === state.selectedId);
       if (!selected)
         return;
-      const position = selected.surface === 'side'
-        ? moveOnWall(state, selected, dx * stride, dy * stride)
-        : renderer?.moveDecoration
-          ? renderer.moveDecoration(selected.x, selected.y, dx, dy, selected.tier)
-          : { x: selected.x + dx * 5, y: selected.y + dy * 5 };
+      const position = selected.surface === 'side' ?
+        moveOnWall(state, selected, dx * stride, dy * stride) :
+        renderer?.moveDecoration ?
+        renderer.moveDecoration(selected.x, selected.y, dx, dy, selected.tier) :
+        { x: selected.x + dx * 5, y: selected.y + dy * 5 };
       if (!position) {
         placementStatus('Turn the cake so you can see the top of the selected tier before positioning a piece.');
         return;
@@ -196,4 +217,7 @@ function bindMovement() {
   listen('cake-decoration-remove', 'click', removeSelected);
 }
 
-export { changeDecorationTier, editDecoration, removeSelected, bindInspector, bindMovement, showAssetStatus };
+export {
+  changeDecorationTier, editDecoration, removeSelected, bindInspector, bindMovement,
+  showAssetStatus
+};

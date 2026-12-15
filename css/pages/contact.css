@@ -1,7 +1,4 @@
-/* --- Contact page (Danielle): inside the Forms section of components.css --- */
-/* Mobile-first. Tokens only. */
-
-/* Address: a soft callout with an orange stripe (<address> is italic by default) */
+/* styles the studio details and practice form */
 address {
   margin-bottom: var(--space-3);
   padding: var(--space-3);
@@ -11,7 +8,6 @@ address {
   font-style: normal;
 }
 
-/* Facebook / Messenger / order form / map: tappable cards, one per row on phones */
 .contact-links {
   display: grid;
   gap: var(--space-2);
@@ -31,18 +27,16 @@ address {
   border-radius: var(--radius-sm);
   background: var(--color-white);
   box-shadow: var(--shadow);
-  color: var(--color-accent-strong);   /* passes contrast on white */
+  color: var(--color-accent-strong);
   font-weight: 600;
   text-decoration: none;
 }
 
-/* Arrow shows the link opens in a new tab. The "/ ''" keeps screen readers quiet. */
 .contact-links a::after {
   content: "↗";
   content: "↗" / "";
 }
 
-/* Hover: keep the white background (text contrast), change border and underline */
 .contact-links a:hover {
   border-color: var(--color-accent);
   text-decoration: underline;
@@ -53,13 +47,12 @@ address {
   outline-offset: 2px;
 }
 
-/* ---------- Top of the page (Shanti) ---------- */
-/* Less empty space between the title, Find Us and the form */
+/* introduction */
+
 .contact-hero {
   padding-bottom: 0;
 }
 
-/* Find Us: a white card with address, phone and hours, next to the link cards */
 .contact-find {
   display: grid;
   gap: var(--space-3);
@@ -79,7 +72,6 @@ address {
   box-shadow: var(--shadow);
 }
 
-/* Phone and opening hours */
 .contact-find__info p {
   margin: 0 0 var(--space-1);
 }
@@ -93,13 +85,11 @@ address {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  /* The links stack in their own column here */
   .contact-find .contact-links {
     grid-template-columns: 1fr;
   }
 }
 
-/* The "Demo only" note under the form heading becomes a callout */
 #inquiry-heading + p {
   padding: var(--space-3);
   border-left: 4px solid var(--color-accent);
@@ -107,13 +97,12 @@ address {
   background: var(--color-blush);
 }
 
-/* ---------- Inquiry layout: form + "How it works" card ---------- */
+/* inquiry form */
 .inquiry-layout {
   display: grid;
   gap: var(--space-4);
 }
 
-/* The form sits on a white card with an orange top edge */
 #inquiry-form {
   padding: var(--space-4);
   border: 1px solid var(--color-blush);
@@ -127,7 +116,6 @@ address {
   margin-bottom: var(--space-3);
 }
 
-/* "About you" / "Your event" / "Your cake", with a thin line after the text */
 .form-group-title {
   display: flex;
   align-items: center;
@@ -143,8 +131,6 @@ address {
   background: var(--color-blush);
 }
 
-/* Text fields, select and textarea: cream fill, white when you type in them.
-   The border stays --color-muted so the box edge keeps 3:1 contrast. */
 #inquiry-form .form-field :is(input:not([type="file"]), select, textarea) {
   border-radius: var(--radius-sm);
   background: var(--color-cream);
@@ -160,12 +146,10 @@ address {
   background: var(--color-white);
 }
 
-/* Keep the red error border from components.css (this selector is stronger) */
 #inquiry-form .form-field :is(input:not([type="file"]), select, textarea)[aria-invalid="true"] {
   border: 2px solid var(--color-error);
 }
 
-/* Occasion and add-ons: each option is a tappable pill */
 #inquiry-form fieldset {
   flex-direction: row;
   flex-wrap: wrap;
@@ -192,14 +176,12 @@ address {
   border-color: var(--color-accent-strong);
 }
 
-/* Picked: blush fill, orange edge, bold text (the radio/checkbox still shows it too) */
 #inquiry-form .form-option:has(input:checked) {
   border: 2px solid var(--color-accent-strong);
   background: var(--color-blush);
   font-weight: 600;
 }
 
-/* The focus ring goes around the whole pill instead of the tiny input */
 #inquiry-form .form-option:has(input:focus-visible) {
   outline: 3px solid var(--color-accent-strong);
   outline-offset: 2px;
@@ -217,12 +199,10 @@ address {
   border: none;
 }
 
-/* The error line under the pills takes its own row */
 #inquiry-form fieldset .field-error {
   flex-basis: 100%;
 }
 
-/* Reference photo: a dashed drop zone */
 #inquiry-form #photo {
   padding: var(--space-3);
   border: 2px dashed var(--color-accent-strong);
@@ -235,7 +215,6 @@ address {
   background: var(--color-blush);
 }
 
-/* "Choose file" button inside the photo field, styled like .btn-secondary */
 #photo::file-selector-button {
   margin-right: var(--space-2);
   padding: var(--space-1) var(--space-3);
@@ -249,11 +228,11 @@ address {
 }
 
 #inquiry-form > .btn {
-  width: 100%;                        /* full-width, easy to tap on a phone */
+  width: 100%;
   margin-top: var(--space-3);
 }
 
-/* ---------- "How it works" card ---------- */
+/* how it works */
 .inquiry-aside {
   padding: var(--space-4);
   border-radius: var(--radius);
@@ -268,7 +247,6 @@ address {
   font-size: 1.75rem;
 }
 
-/* Numbered circles come from a CSS counter */
 .inquiry-steps {
   display: grid;
   gap: var(--space-4);
@@ -303,12 +281,11 @@ address {
   color: var(--color-white);
 }
 
-/* --color-muted is too dark on chocolate, so the note uses blush */
 .inquiry-aside .hint {
   color: var(--color-blush);
 }
 
-/* ---------- The "Thank you" box ---------- */
+/* practice summary */
 .form-success {
   padding: var(--space-4);
   border-radius: var(--radius);
@@ -320,12 +297,10 @@ address {
   color: var(--color-success);
 }
 
-/* Read-only summary looks different from an editable field */
 .form-field textarea[readonly] {
   background: var(--color-cream);
 }
 
-/* "Summary copied." Space is reserved so the page doesn't jump. */
 .copy-status {
   min-height: 1.5em;
   margin: 0 0 var(--space-2);
@@ -333,22 +308,19 @@ address {
   font-weight: 600;
 }
 
-/* Copy / Messenger / Order form / Start over: stacked on phones */
 .form-actions {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-/* ---------- Tablet and up ---------- */
+/* tablet layout */
 @media (min-width: 768px) {
-  /* Four link cards in two columns */
+
   .contact-links {
     grid-template-columns: 1fr 1fr;
   }
 
-  /* Form in two columns. Everything is full width,
-     except fields with class "half" (first | last, email | phone, date | time). */
   #inquiry-form {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -356,14 +328,13 @@ address {
     padding: var(--space-5);
   }
 
-  /* display: grid above would beat the hidden attribute after a valid submit */
   #inquiry-form[hidden] {
     display: none;
   }
 
   #inquiry-form > * {
     grid-column: 1 / -1;
-    min-width: 0;                      /* stops date inputs from overflowing the grid */
+    min-width: 0;
   }
 
   #inquiry-form > .half {
@@ -381,14 +352,13 @@ address {
   }
 }
 
-/* ---------- Desktop: "How it works" sits next to the form ---------- */
+/* desktop layout */
 @media (min-width: 1024px) {
   .inquiry-layout {
     grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
     align-items: start;
   }
 
-  /* Stays in view while you scroll the long form (below the sticky header) */
   .inquiry-aside {
     position: sticky;
     top: 96px;

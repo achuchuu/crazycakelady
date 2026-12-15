@@ -1,4 +1,4 @@
-/* Catalog editing never takes over navigation. */
+/* places the decoration controls around the selected piece */
 #cake-formats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:6px; }
 #cake-formats svg { width:64px; height:40px; }
 #cake-format-current { float:right; }
@@ -69,7 +69,7 @@
   #cake-editor { margin:auto 0 0; width:100%; max-width:100%; border-radius:20px 20px 0 0; }
   .cake-studio #cake-decoration-palette.cake-builder__decoration-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-/* Five discrete size stops. The projected buttons use the viewer's CSS pixels. */
+/* size choices */
 #cake-size-picker { margin: 8px 0 12px; color:#523527; font:600 .8125rem/1.35 Inter,sans-serif; }
 #cake-decoration-size {
   display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:5px;
@@ -102,7 +102,7 @@
 }
 #cake-size-caption small { font:400 .75rem/1.3 Inter,sans-serif; color:#745443; }
 
-/* One projected frame. Empty space in and around it stays pickable. */
+/* leave space around the handles for turning the cake */
 #cake-piece-outline {
   position:absolute; box-sizing:border-box; border-radius:6px;
   border:1.25px solid #783e23; box-shadow:0 0 0 1px #fff8ebe0, inset 0 0 0 1px #fff8ebbd;

@@ -1,3 +1,4 @@
+// shows the latest summary when the cake changes
 import { summarize } from '../../logic/summary.js';
 import { state } from '../../state/store.js';
 import { setText } from '../feedback.js';

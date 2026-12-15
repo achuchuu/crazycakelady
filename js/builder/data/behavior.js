@@ -1,3 +1,4 @@
+// sets the movement limits and resting angles for each decoration
 export const DecorationBehaviorData = Object.freeze({
   "anemone/standard": {"role":"secondary_focal","tilt":25,"anchors":[{"id":"primary","position":[0,0,0],"supportNormal":[0,-1,0]}],"botanicalParts":[{"material":"Sepal","boundsM":[[-0.0074654,0,-0.00792],[0.010563,0.0059361,0.0099475]],"role":"soft-foliage"}]},
   "babys_breath/standard": {"role":"filler","tilt":15,"anchors":[{"id":"primary","position":[0,0,0],"supportNormal":[0,-1,0]}],"botanicalParts":[{"material":"Stem","boundsM":[[-0.015241,-0.0001199,-0.0170151],[0.0182483,0.0507852,0.0164907]],"role":"rigid-stem"}]},
