@@ -212,9 +212,14 @@
       throw error;
     }
   }
+  function withGallerySize(source) {
+    if (!window.GalleryCakes?.valid(source.inspiredBy)) return source;
+    const {size} = window.GalleryCakes.get(source.inspiredBy.id);
+    return Object.keys(size).every(key => size[key] === source[key]) ? source : {...source, ...size};
+  }
   function normalizeState(input) {
     const source = input && typeof input === 'object' && !Array.isArray(input)
-      ? input : {};
+      ? withGallerySize(input) : {};
     requireDesignCapacity(source);
     const shape = shapeOptions.some(option => option.id === source.shape) ? source.shape : DEFAULT_STATE.shape;
     const tierCount = Number(source.tiers);
@@ -275,6 +280,7 @@
       decorations,
       selectedId: ids.has(source.selectedId) ? source.selectedId : null,
       message: typeof source.message === 'string' ? source.message.slice(0, 30) : '',
+      ...(window.GalleryCakes?.valid(source.inspiredBy) ? {inspiredBy:copy(source.inspiredBy)} : {}),
       notes: typeof source.notes === 'string' ? source.notes.slice(0, 300) : '',
       ...(window.BuilderCustomization?.normalize(source, extras) || {})
     };
@@ -318,9 +324,10 @@
     if (fallback) {
       fallback.hidden = !previewUnavailable;
       if (previewUnavailable) {
-        fallback.src = 'images/cake-bases/preview-' + state.shape + '-'
+        const gallery = window.GalleryCakes?.get(state.inspiredBy?.id);
+        fallback.src = gallery?.previewImage || 'images/cake-bases/preview-' + state.shape + '-'
           + (state.heightProfile === 'tall' ? 'tall' : state.tiers) + '.png';
-        fallback.alt = 'Static sample rendering of a ' + state.shape + ', '
+        fallback.alt = gallery ? gallery.title + '. Original photo, without edits.' : 'Static sample rendering of a ' + state.shape + ', '
           + state.tiers + '-tier cake in blush. Color, weight and view are illustrative.';
       }
     }
@@ -346,11 +353,18 @@
   }
   function renderSummary() {
     const weight = weightOptions.find(option => option.id === state.weight).name;
-    setText(document.getElementById('cake-summary-shape'), shapeOptions.find(option => option.id === state.shape).name);
+    const gallery = window.GalleryCakes?.get(state.inspiredBy?.id);
+    setText(document.getElementById('cake-summary-shape'), gallery?.shapeLabel || shapeOptions.find(option => option.id === state.shape).name);
     setText(document.getElementById('cake-summary-tiers'), String(state.tiers));
     setText(document.getElementById('cake-summary-tier-unit'), state.tiers === 1 ? 'tier' : 'tiers');
     setText(document.getElementById('cake-summary-weight'), weight);
     setText(document.getElementById('cake-summary-filling'), fillingOptions.find(option => option.id === state.filling)?.name || 'Filling unavailable');
+    if (gallery) {
+      setText(document.getElementById('cake-summary-color'), 'Gallery colors');
+      setText(document.getElementById('cake-summary-finish'), gallery.title);
+      setText(document.getElementById('cake-current-summary'), window.GalleryCakes.notes(state.inspiredBy).join(' · '));
+      return;
+    }
     const visibleColors = Array.from({ length: state.tiers }, (_, i) => normalizeHex(state.tierColors?.[i] || state.color));
     const sameColor = new Set(visibleColors).size === 1;
     setText(document.getElementById('cake-summary-color'), sameColor
@@ -375,7 +389,7 @@
       : info.kind === 'starting' ? guide
         : 'Includes sample prices');
   }
-  const visualFields = ['shape', 'tiers', 'heightProfile', 'weight', 'color', 'tierColors',
+  const visualFields = ['inspiredBy', 'shape', 'tiers', 'heightProfile', 'weight', 'color', 'tierColors',
     'frosting', 'decorations', 'message', 'messageStyle', 'messageLettering', 'messageColor'];
   const priceFields = ['shape', 'tiers', 'heightProfile', 'edibility', 'weight', 'filling', 'frosting'];
   const transformFields = new Set(['x', 'y', 'u', 'v', 'tier', 'surface', 'scale', 'rotation', 'tilt', 'variant', 'tint']);
@@ -399,7 +413,7 @@
     return design.decorations.map(piece => [piece.type, piece.variant || ''].join('/')).sort();
   }
   function describeChange(before, after, previousId, nextId) {
-    const fields = Object.keys(after).filter(key => !same(before[key], after[key]));
+    const fields = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(key => !same(before[key], after[key]));
     const previous = new Map(before.decorations.map(piece => [piece.id, piece]));
     const current = new Map(after.decorations.map(piece => [piece.id, piece]));
     const decorationIds = [...new Set([...previous.keys(), ...current.keys()])]
@@ -525,6 +539,12 @@
     }
     return commitDesign(next, normalizedId, options);
   }
+  function switchToCustomCake() {
+    if (!state.inspiredBy) return;
+    const {shape, tiers, heightProfile, weight, edibility} = DEFAULT_STATE;
+    const {inspiredBy, ...custom} = getState();
+    setState({...custom, shape, tiers, heightProfile, weight, edibility}, {label:'Switch to a custom cake'});
+  }
   // The legacy reader uses the same pure migration path as the rest of Builder.
   function normalizeDesign(input) { return copy(normalizeState(input)); }
   function applyDesign(document, options = {}) {
@@ -536,8 +556,10 @@
       throw error;
     }
     const { selectedId: restoredSelection, ...design } = window.BuilderDesignCodec.toState(document, { capacity: MAX_DECORATIONS });
-    // A canonical restore is one authored edit. Stored coordinates must not go
-    // through legacy projection, normalization or placement.
+    // Old reference cards could have unrelated sizing. Only those need the
+    // existing size conversion. Canonical designs retain exact coordinates.
+    const sized = withGallerySize(design);
+    if (sized !== design) return setState(sized, {...options, label: options.label || 'Restore Gallery cake'});
     return commitDesign(design, restoredSelection, { ...options, label: options.label || 'Restore design' });
   }
   function undo() {
@@ -765,7 +787,7 @@
   // Preserve any other features teammates may have registered on window.Builder.
   window.Builder = Object.assign(window.Builder || {}, { getState, setState, getPrice, getPriceBreakdown, getPriceInfo,
     getCommittedState, getPresentationState, getRevision, getLimits, getHistoryStatus,
-    normalizeDesign, applyDesign, getDesignCapacity: () => MAX_DECORATIONS,
+    normalizeDesign, applyDesign, switchToCustomCake, getStep: () => currentStep, getDesignCapacity: () => MAX_DECORATIONS,
     selectDecoration, undo, redo, beginInteraction, previewInteraction, invalidateInteraction, previewTextInteraction, commitInteraction, cancelInteraction, getInteraction });
   Object.entries(controls).forEach(([key, control]) => {
     control?.addEventListener('change', () => {
@@ -803,7 +825,7 @@
       back.hidden = currentStep === 0;
     if (next) {
       next.hidden = currentStep === total - 1;
-      const labels = ['Inside', 'Finish', 'Decorate', 'Message', 'Review'];
+      const labels = ['Inside', 'Look', 'Decorate', 'Message', 'Review'];
       next.textContent = 'Next: ' + (labels[currentStep] || 'Review');
     }
     setText(document.getElementById('cake-step-progress'), `Step ${currentStep + 1} of ${total}`);

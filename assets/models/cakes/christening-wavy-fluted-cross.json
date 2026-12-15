@@ -1,0 +1,309 @@
+{
+  "assetId": "christening-wavy-fluted-cross",
+  "displayName": "Wavy-fluted white cross cake",
+  "units": "meters",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "growthAxis": [
+    0,
+    1,
+    0
+  ],
+  "outwardAxis": [
+    0,
+    0,
+    -1
+  ],
+  "boundsWeb": [
+    [
+      -0.14986775815486908,
+      -0.05130000039935112,
+      -0.15061421692371368
+    ],
+    [
+      0.1973055601119995,
+      0.38106071949005127,
+      0.1496441513299942
+    ]
+  ],
+  "dimensionsWebXYZ": [
+    0.3471733182668686,
+    0.4323607198894024,
+    0.3002583682537079
+  ],
+  "stats": {
+    "bytes": 2798208,
+    "triangles": 84038,
+    "vertices": 51733,
+    "primitives": 21,
+    "materials": 21,
+    "nodes": 13,
+    "bounds": [
+      [
+        -0.14986775815486908,
+        -0.05130000039935112,
+        -0.15061421692371368
+      ],
+      [
+        0.1973055601119995,
+        0.38106071949005127,
+        0.1496441513299942
+      ]
+    ],
+    "dimensions": [
+      0.3471733182668686,
+      0.4323607198894024,
+      0.3002583682537079
+    ],
+    "neutralVertexColors": true,
+    "errors": [],
+    "warnings": [],
+    "sha256": "2d15baad00dd852fc7596b27a1b2752c8fc1eb488fe825e9e225c6b0611add6c"
+  },
+  "parts": [
+    {
+      "partId": "cake_board",
+      "label": "Cake board",
+      "group": "board",
+      "nodes": [
+        "board__cake_board"
+      ],
+      "materials": [
+        "MAT__cake_board"
+      ],
+      "defaultColor": "#FFF9EE",
+      "recolorable": true
+    },
+    {
+      "partId": "display_base",
+      "label": "Display base",
+      "group": "stand",
+      "nodes": [
+        "stand__display_base"
+      ],
+      "materials": [
+        "MAT__display_base"
+      ],
+      "defaultColor": "#F5F2ED",
+      "recolorable": true
+    },
+    {
+      "partId": "base_disc_01",
+      "label": "Base disc 01",
+      "group": "body",
+      "nodes": [
+        "body__base_disc_01"
+      ],
+      "materials": [
+        "MAT__base_disc_01"
+      ],
+      "defaultColor": "#FFF9EE",
+      "recolorable": true
+    },
+    {
+      "partId": "base_disc_02",
+      "label": "Base disc 02",
+      "group": "body",
+      "nodes": [
+        "body__base_disc_02"
+      ],
+      "materials": [
+        "MAT__base_disc_02"
+      ],
+      "defaultColor": "#FCF6E9",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_01",
+      "label": "Tier 01",
+      "group": "body",
+      "nodes": [
+        "body__tier_01"
+      ],
+      "materials": [
+        "MAT__tier_01"
+      ],
+      "defaultColor": "#FAF6E8",
+      "recolorable": true
+    },
+    {
+      "partId": "front_cross",
+      "label": "Front cross",
+      "group": "misc",
+      "nodes": [
+        "misc__front_cross"
+      ],
+      "materials": [
+        "MAT__front_cross"
+      ],
+      "defaultColor": "#FFF9E9",
+      "recolorable": true
+    },
+    {
+      "partId": "flowering_branch",
+      "label": "Flowering branch",
+      "group": "leaf",
+      "nodes": [
+        "leaf__flowering_branch"
+      ],
+      "materials": [
+        "MAT__flowering_branch"
+      ],
+      "defaultColor": "#4C2B2B",
+      "recolorable": true
+    },
+    {
+      "partId": "white_rose_1",
+      "label": "Rose",
+      "group": "flower",
+      "nodes": [
+        "flower__white_rose_1"
+      ],
+      "materials": [
+        "MAT__white_rose_1__petals",
+        "MAT__white_rose_1__center",
+        "MAT__white_rose_1__stem"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "white_rose_2",
+      "label": "Rose",
+      "group": "flower",
+      "nodes": [
+        "flower__white_rose_2"
+      ],
+      "materials": [
+        "MAT__white_rose_2__petals",
+        "MAT__white_rose_2__center",
+        "MAT__white_rose_2__stem"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "white_rose_3",
+      "label": "Rose",
+      "group": "flower",
+      "nodes": [
+        "flower__white_rose_3"
+      ],
+      "materials": [
+        "MAT__white_rose_3__petals",
+        "MAT__white_rose_3__center",
+        "MAT__white_rose_3__stem"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "white_rose_4",
+      "label": "Rose",
+      "group": "flower",
+      "nodes": [
+        "flower__white_rose_4"
+      ],
+      "materials": [
+        "MAT__white_rose_4__petals",
+        "MAT__white_rose_4__center",
+        "MAT__white_rose_4__stem"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "small_white_blossoms",
+      "label": "Small white blossoms",
+      "group": "flower",
+      "nodes": [
+        "flower__small_white_blossoms"
+      ],
+      "materials": [
+        "MAT__small_white_blossoms__petals",
+        "MAT__small_white_blossoms__center"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    }
+  ],
+  "builderStarter": null,
+  "edition": "web",
+  "spec": {
+    "id": "christening-wavy-fluted-cross",
+    "builderStarter": null,
+    "authorSpace": "Centimeters, right / away / up",
+    "layers": [
+      {
+        "part": "cake_board",
+        "radius": 15,
+        "bottom": 0,
+        "height": 3.16,
+        "style": "satin",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "base_disc_01",
+        "radius": 13.29,
+        "bottom": 3.125,
+        "height": 2.34,
+        "style": "satin",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "base_disc_02",
+        "radius": 9.42,
+        "bottom": 5.44,
+        "height": 5.77,
+        "style": "plaster",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "tier_01",
+        "radius": 7.82,
+        "bottom": 11.16,
+        "height": 17.88,
+        "style": "flute",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      }
+    ],
+    "flowers": [],
+    "assumptions": "Single view reconstruction. Scale, supports, hidden faces and counts beyond visible boundaries are inferred.",
+    "ao": "Neutral vertex AO from 18 global directions, short-range cosine weighting. Glass and neutral stand-ins excluded from color changes."
+  }
+}

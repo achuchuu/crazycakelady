@@ -1030,6 +1030,7 @@
     }
     // Use the Builder's validated menu names; keep the review out of the state.
     function renderReview(state) {
+      const gallery = global.GalleryCakes?.get(state.inspiredBy?.id);
       const name = (options, id, fallback) => options?.find(option => option.id === id)?.name
         || fallback || id.replace(/[-_]/g, ' ').replace(/^./, letter => letter.toUpperCase());
       const colorName = value => menu.colors?.find(option => option.hex === hex(value))?.name
@@ -1057,10 +1058,10 @@
         return name + ' × ' + count + details;
       });
       const rows = [
-        ['Cake', [name(menu.shapes, state.shape) + ' · ' + state.tiers
+        ['Cake', [(gallery?.shapeLabel || name(menu.shapes, state.shape)) + ' · ' + state.tiers
           + (state.tiers === 1 ? ' tier' : ' tiers') + ' · ' + name(menu.weights, state.weight)]],
         ['Inside', ['Filling: ' + name(menu.fillings, state.filling, 'Not selected')]],
-        ['Finish', [name(menu.frostings, state.frosting) + ' · ' + colorLines[0], ...colorLines.slice(1)]],
+        ['Finish', gallery ? [gallery.title] : [name(menu.frostings, state.frosting) + ' · ' + colorLines[0], ...colorLines.slice(1)]],
         ['Decorations', decorationLines.length ? decorationLines : ['None']],
         ['Message', state.message ? ['“' + state.message + '”',
           state.messageStyle === 'topper' ? 'Standing topper' : state.messageStyle === 'piped' ? 'Icing lettering' : 'Plaque'] : ['None']]

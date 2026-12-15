@@ -7,6 +7,27 @@
   const status = document.querySelector(".filter-status");
   const emptyMessage = document.querySelector(".filter-empty");
 
+  cards.forEach(card => {
+    const id = card.querySelector("img").getAttribute("src").split("/").pop().replace(/\.webp$/, "");
+    const cake = window.GalleryCakes?.get(id);
+    if (!cake) return;
+    card.dataset.cakeId = id;
+    const customize = card.querySelector("a[href='builder.html']");
+    const url = "builder.html?from=" + encodeURIComponent(id);
+    if (cake.starter) {
+      customize.href = url;
+      customize.hidden = false;
+    } else if (cake.model) {
+      // Open the Gallery model even when no procedural preset was supplied.
+      const view = document.createElement("a");
+      view.className = "cake-reference-link";
+      view.href = url;
+      view.textContent = "3D";
+      view.setAttribute("aria-label", "Customize " + cake.title + " in 3D");
+      card.append(view);
+    }
+  });
+
   // Show only the cards of one category ("all" shows every card).
   function applyFilter(filter) {
     let count = 0;

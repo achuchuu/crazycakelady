@@ -1,0 +1,283 @@
+{
+  "assetId": "custom-star-wars",
+  "displayName": "Blue space-theme cake with swap-in placeholders",
+  "units": "meters",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "growthAxis": [
+    0,
+    1,
+    0
+  ],
+  "outwardAxis": [
+    0,
+    0,
+    -1
+  ],
+  "boundsWeb": [
+    [
+      -0.16939419507980347,
+      0.0,
+      -0.16952913999557495
+    ],
+    [
+      0.1704999953508377,
+      0.428600013256073,
+      0.17026956379413605
+    ]
+  ],
+  "dimensionsWebXYZ": [
+    0.3398941904306412,
+    0.428600013256073,
+    0.339798703789711
+  ],
+  "stats": {
+    "bytes": 1751240,
+    "triangles": 55368,
+    "vertices": 27738,
+    "primitives": 14,
+    "materials": 14,
+    "nodes": 11,
+    "bounds": [
+      [
+        -0.16939419507980347,
+        0.0,
+        -0.16952913999557495
+      ],
+      [
+        0.1704999953508377,
+        0.428600013256073,
+        0.17026956379413605
+      ]
+    ],
+    "dimensions": [
+      0.3398941904306412,
+      0.428600013256073,
+      0.339798703789711
+    ],
+    "neutralVertexColors": true,
+    "errors": [],
+    "warnings": [],
+    "sha256": "b3d4c0ee2b6e819d16a0ad10d86ce9886ca1903672332266cebcaade105cd7dd"
+  },
+  "parts": [
+    {
+      "partId": "cake_board",
+      "label": "Cake board",
+      "group": "board",
+      "nodes": [
+        "board__cake_board"
+      ],
+      "materials": [
+        "MAT__cake_board"
+      ],
+      "defaultColor": "#436D92",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_01",
+      "label": "Tier 01",
+      "group": "body",
+      "nodes": [
+        "body__tier_01"
+      ],
+      "materials": [
+        "MAT__tier_01"
+      ],
+      "defaultColor": "#3C6392",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_02",
+      "label": "Tier 02",
+      "group": "body",
+      "nodes": [
+        "body__tier_02"
+      ],
+      "materials": [
+        "MAT__tier_02__ombre",
+        "MAT__tier_02__whipped"
+      ],
+      "defaultColor": "#88A6B8",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_03",
+      "label": "Tier 03",
+      "group": "body",
+      "nodes": [
+        "body__tier_03"
+      ],
+      "materials": [
+        "MAT__tier_03"
+      ],
+      "defaultColor": "#6A8A9D",
+      "recolorable": true
+    },
+    {
+      "partId": "yellow_disc_1",
+      "label": "Yellow disc 1",
+      "group": "misc",
+      "nodes": [
+        "misc__yellow_disc_1"
+      ],
+      "materials": [
+        "MAT__yellow_disc_1"
+      ],
+      "defaultColor": "#FFF37C",
+      "recolorable": true
+    },
+    {
+      "partId": "yellow_disc_2",
+      "label": "Yellow disc 2",
+      "group": "misc",
+      "nodes": [
+        "misc__yellow_disc_2"
+      ],
+      "materials": [
+        "MAT__yellow_disc_2__disc",
+        "MAT__yellow_disc_2__lip"
+      ],
+      "defaultColor": "#D39836",
+      "recolorable": true
+    },
+    {
+      "partId": "figure_01",
+      "label": "Neutral stand-in 01",
+      "group": "placeholder",
+      "nodes": [
+        "placeholder__figure_01"
+      ],
+      "materials": [
+        "MAT__figure_01"
+      ],
+      "defaultColor": "#B6B3AC",
+      "recolorable": false
+    },
+    {
+      "partId": "figure_02",
+      "label": "Neutral stand-in 02",
+      "group": "placeholder",
+      "nodes": [
+        "placeholder__figure_02"
+      ],
+      "materials": [
+        "MAT__figure_02"
+      ],
+      "defaultColor": "#B6B3AC",
+      "recolorable": false
+    },
+    {
+      "partId": "figure_03",
+      "label": "Neutral stand-in 03",
+      "group": "placeholder",
+      "nodes": [
+        "placeholder__figure_03"
+      ],
+      "materials": [
+        "MAT__figure_03"
+      ],
+      "defaultColor": "#B6B3AC",
+      "recolorable": false
+    },
+    {
+      "partId": "base_domes",
+      "label": "Base domes",
+      "group": "misc",
+      "nodes": [
+        "misc__base_domes"
+      ],
+      "materials": [
+        "MAT__base_domes__domes",
+        "MAT__base_domes__walls",
+        "MAT__base_domes__recess"
+      ],
+      "defaultColor": "#F0D2A5",
+      "recolorable": true
+    }
+  ],
+  "builderStarter": null,
+  "edition": "web",
+  "spec": {
+    "id": "custom-star-wars",
+    "builderStarter": null,
+    "authorSpace": "Centimeters, right / away / up",
+    "layers": [
+      {
+        "part": "cake_board",
+        "radius": 16.96,
+        "bottom": 0,
+        "height": 1.04,
+        "style": "swirl",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "tier_01",
+        "radius": 14.75,
+        "bottom": 1.0,
+        "height": 4.28,
+        "style": "cloud",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "tier_02",
+        "radius": 10.35,
+        "bottom": 5.24,
+        "height": 15.84,
+        "style": "cloud",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "tier_03",
+        "radius": 8.51,
+        "bottom": 21.02,
+        "height": 21.67,
+        "style": "cloud",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      }
+    ],
+    "flowers": [],
+    "assumptions": "Single view reconstruction. Scale, supports, hidden faces and counts beyond visible boundaries are inferred.",
+    "remap": {
+      "vehicle_01": "figure_01",
+      "figure_01": "figure_02",
+      "top_detail_01": "figure_03"
+    },
+    "ao": "Neutral vertex AO from 18 global directions, short-range cosine weighting. Glass and neutral stand-ins excluded from color changes."
+  }
+}

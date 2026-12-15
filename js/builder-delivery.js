@@ -19,7 +19,9 @@
     check(codec() && json() && typeof api?.getDesignCapacity === 'function', 'INTEGRATION_REQUIRED', 'The complete Builder persistence tools are required. Reload the Builder; your current design is unchanged.');
     return codec().validate(codec().capture(stateOf(api)), { capacity: api.getDesignCapacity() });
   }
+  const bakerNotes = state => global.GalleryCakes?.bakerNotes(state) ?? state.notes;
   function specifications(state) {
+    const gallery = global.GalleryCakes?.get(state.inspiredBy?.id);
     const catalog = global.BuilderCatalog, registry = global.DecorationCatalog;
     const name = (list, id) => list?.find(o => o.id === id)?.name || id || 'Not specified';
     const colors = typeof COLORS === 'undefined' ? [] : COLORS;
@@ -40,14 +42,15 @@
     });
     const messageStyles = { plaque: 'Flat plaque', topper: 'Standing topper', piped: 'Piped icing (visual approximation)' };
     return [
-      ['Cake', [name(typeof SHAPES === 'undefined' ? [] : SHAPES, state.shape) + ' \u00b7 ' + state.tiers + (state.tiers === 1 ? ' tier' : ' tiers'),
-        name(catalog.profiles, state.heightProfile), name(typeof WEIGHTS === 'undefined' ? [] : WEIGHTS, state.weight) + ' requested (illustrative preview size)',
+      ['Cake', [(gallery?.shapeLabel || name(typeof SHAPES === 'undefined' ? [] : SHAPES, state.shape)) + ' \u00b7 ' + state.tiers + (state.tiers === 1 ? ' tier' : ' tiers'),
+        gallery?.title || name(catalog.profiles, state.heightProfile), name(typeof WEIGHTS === 'undefined' ? [] : WEIGHTS, state.weight) + ' requested (illustrative preview size)',
         'Edible tiers: ' + (state.edibility === 'unspecified' ? 'Not specified in this saved design'
           : state.tiers === 1 ? 'One edible tier' : name(catalog.edibility, state.edibility))]],
       ['Inside', ['Cake flavor: ' + name(catalog.flavors, state.flavor),
         'Filling: ' + name(typeof FILLINGS === 'undefined' ? [] : FILLINGS, state.filling), 'Ganache: ' + name(catalog.ganaches, state.ganache)]],
-      ['Finish', [name(catalog.appearances, state.frosting), 'Coating: ' + (state.coating === catalog.coating.id ? catalog.coating.name : 'Not specified')]],
-      ['Tier colors', Array.from({ length: state.tiers }, (_, i) => 'Tier ' + (i + 1) + ': ' + color(state.tierColors[i] || state.color))],
+      ['Finish', [gallery ? 'Gallery design' : name(catalog.appearances, state.frosting), 'Coating: ' + (state.coating === catalog.coating.id ? catalog.coating.name : 'Not specified')]],
+      ['Tier colors', gallery ? gallery.tiers.map(part => part.label + ': ' + color(state.inspiredBy.partColors[part.partId] || part.defaultColor))
+        : Array.from({ length: state.tiers }, (_, i) => 'Tier ' + (i + 1) + ': ' + color(state.tierColors[i] || state.color))],
       ['Decorations', [state.decorations.length + ' pieces total', ...(pieces.length ? pieces : ['None added'])]],
       ['Message', state.message ? [state.message, messageStyles[state.messageStyle],
         'Lettering: ' + name(catalog.lettering, state.messageLettering), 'Letter color: ' + name(catalog.messageColors, state.messageColor)] : ['None added']]
@@ -106,7 +109,7 @@
       if (!allowReference) throw fail(error.code || 'PREVIEW_FAILED', error.message +
         (/Download JSON|download.*JSON/i.test(error.message) ? '' : ' Download JSON to keep the exact design, then retry the decoration preview or reload after saving.'));
       const s = bundle.state;
-      return { image: 'images/cake-bases/preview-' + s.shape + '-' + (s.heightProfile === 'tall' ? 'tall' : s.tiers) + '.png',
+      return { image: global.GalleryCakes?.get(s.inspiredBy?.id)?.previewImage || 'images/cake-bases/preview-' + s.shape + '-' + (s.heightProfile === 'tall' ? 'tall' : s.tiers) + '.png',
         previewKind: 'reference', warning: 'Static reference only; not a rendering of this design. ' + error.message };
     }
   }
@@ -115,7 +118,7 @@
     const image = await preview(api, bundle, { size: 240, highResolution: false, allowReference: true, timeoutMs });
     assertCurrent(api, bundle);
     const lines = bundle.specifications.map(([label, values]) => label + ': ' + values.join('; '));
-    if (bundle.state.notes) lines.push('Notes: ' + bundle.state.notes);
+    if (bakerNotes(bundle.state)) lines.push('Notes: ' + bakerNotes(bundle.state));
     lines.push('Price basis: ' + (bundle.pricing.guideDate ? bundle.pricing.guideDate + ' \u00b7 ' : '') + bundle.pricing.note);
     if (image.warning) lines.push(image.warning);
     check(global.CartStore?.addDesign, 'CART_UNAVAILABLE', 'The cart is unavailable. Download the exact design JSON instead.');
@@ -152,7 +155,7 @@
       '<p>' + escape(title + ': ' + money(bundle.total)) + '</p>' +
       (bundle.total === null ? '<p>Known subtotal only: ' + escape(money(bundle.pricing.knownSubtotal)) + '; unpriced options still require a quote.</p>' : '') +
       '<p>' + escape((bundle.pricing.guideDate ? bundle.pricing.guideDate + ' \u00b7 ' : '') + bundle.pricing.note) + '</p>' +
-      '<h2>Private notes for the baker</h2><pre>' + escape(bundle.state.notes || 'None') + '</pre></details></body></html>';
+      '<h2>Private notes for the baker</h2><pre>' + escape(bakerNotes(bundle.state) || 'None') + '</pre></details></body></html>';
   }
   async function exportSheet(api = global.Builder, { timeoutMs } = {}) {
     const bundle = capture(api);

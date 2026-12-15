@@ -1548,7 +1548,7 @@ test('step progress and footer actions stay coherent while returning between rev
   assert.equal(h.ids.get('cake-step-progress').textContent,'Step 1 of 6');
   assert.equal(h.ids.get('cake-cart-action').hidden,true);
   h.ids.get('cake-step-next').emit('click');
-  assert.equal(h.ids.get('cake-step-next').textContent,'Next: Finish');
+  assert.equal(h.ids.get('cake-step-next').textContent,'Next: Look');
   for(let i=0;i<4;i++)h.ids.get('cake-step-next').emit('click');
   assert.equal(h.ids.get('cake-step-progress').textContent,'Step 6 of 6');
   assert.equal(h.ids.get('cake-step-next').hidden,true);assert.equal(h.ids.get('cake-cart-action').hidden,false);

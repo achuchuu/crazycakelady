@@ -1,0 +1,29 @@
+#cake-reference-notes { white-space:pre-line; overflow-wrap:anywhere; font-size:.875rem; margin:8px 0; }
+#cake-gallery-size { margin-bottom:18px; }
+#cake-gallery-size h4 { font:700 1.35rem/1.18 var(--font-heading,serif); text-wrap:balance; }
+#cake-gallery-size dl { display:flex; margin:16px 0 10px; gap:32px; }
+#cake-gallery-size dt { color:var(--color-muted); font-size:.85rem; }
+#cake-gallery-size dd { margin:2px 0; font-weight:600; }
+.cake-studio #cake-switch-custom { min-height:44px; margin-top:10px; }
+#cake-gallery-colors:not([hidden]) ~ :not(#cake-fine-tune) { display:none; }
+:where(#cake-gallery-colors) button, #cake-gallery-colors summary {
+  min-height:44px; background:transparent; color:var(--color-accent-strong);
+  font-weight:600; font-size:.875rem; cursor:pointer;
+}
+#cake-gallery-colors summary { padding-block:10px; }
+:where(#cake-gallery-colors) button { border:0; border-radius:10px; }
+.ref-parts strong { display:block; font:600 .76rem/1.4 var(--font-body); color:var(--color-muted); }
+.ref-parts { position:relative; overflow:auto; max-height:184px; border-top:1px solid var(--studio-control); }
+.ref-parts strong { margin:10px 8px 2px; }
+.ref-parts button { width:100%; display:flex; align-items:center; gap:10px; text-align:left; padding:5px 9px; color:var(--color-text); }
+.ref-parts button::before { content:''; flex:0 0 20px; height:20px; border:1px solid var(--color-muted); background:var(--part); border-radius:50%; }
+.ref-parts button[aria-pressed=true],#cake-gallery-colors button:hover { background:var(--color-cream); border-radius:9px; }
+.ref-parts button[aria-pressed=true]::after { content:'✓'; margin-left:auto; }
+.ref-actions { display:flex; align-items:center; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
+.ref-actions input[type=color] { width:48px; height:44px; padding:4px; cursor:pointer; }
+.ref-actions button:disabled { color:var(--color-muted); cursor:default; }
+.ref-editor > strong { display:block; margin-bottom:5px; }
+.ref-actions button { padding:0 9px; border:1px solid var(--studio-control); }
+.ref-actions button:disabled { opacity:1; }
+.ref-parts button { border-bottom:1px solid var(--color-cream); }
+.ref-parts button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--studio-control); }

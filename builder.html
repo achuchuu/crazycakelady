@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/builder.css?v=studio-overhaul">
     <link rel="stylesheet" href="css/builder-studio.css?v=studio-polish-footer">
+    <link rel="stylesheet" href="css/builder-design.css">
+    <link rel="stylesheet" href="css/builder-reference.css">
   </head>
   <body class="builder-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -153,7 +155,7 @@
               <ol>
                 <li><button type="button" id="cake-step-button-size" data-builder-step="0" aria-controls="cake-step-size" aria-current="step" aria-label="Step 1: Size and shape"><span aria-hidden="true">1</span> Size</button></li>
                 <li><button type="button" id="cake-step-button-filling" data-builder-step="1" aria-controls="cake-step-filling" aria-label="Step 2: Inside"><span aria-hidden="true">2</span> Inside</button></li>
-                <li><button type="button" id="cake-step-button-color" data-builder-step="2" aria-controls="cake-step-color" aria-label="Step 3: Finish and color"><span aria-hidden="true">3</span> Finish</button></li>
+                <li><button type="button" id="cake-step-button-color" data-builder-step="2" aria-controls="cake-step-color" aria-label="Step 3: Look"><span aria-hidden="true">3</span> Look</button></li>
                 <li><button type="button" data-builder-step="3" aria-controls="cake-step-decorations" aria-label="Step 4: Decorate"><span aria-hidden="true">4</span> Decorate</button></li>
                 <li><button type="button" data-builder-step="4" aria-controls="cake-step-message" aria-label="Step 5: Message"><span aria-hidden="true">5</span> Message</button></li>
                 <li><button type="button" data-builder-step="5" aria-controls="cake-step-review" aria-label="Step 6: Review"><span aria-hidden="true">6</span> Review</button></li>
@@ -174,7 +176,7 @@
                     <option value="square">Square</option>
                   </select>
                 </div>
-                <div class="cake-builder__field-pair">
+                <div id="cake-size-controls" class="cake-builder__field-pair">
                   <div class="cake-builder__input">
                     <label for="cake-tier-options">Tiers</label>
                     <select id="cake-tier-options" name="cake-tiers">
@@ -189,6 +191,15 @@
                     <label for="cake-height-profile">Height</label>
                     <select id="cake-height-profile" aria-describedby="cake-profile-help"></select>
                   </div>
+                </div>
+                <div id="cake-gallery-size" hidden>
+                  <h4 id="cake-gallery-title"></h4>
+                  <dl>
+                    <div><dt>Shape</dt><dd id="cake-gallery-shape"></dd></div>
+                    <div><dt>Tiers</dt><dd id="cake-gallery-tiers"></dd></div>
+                  </dl>
+                  <p class="hint">Shape and tiers are fixed for this design. Choose Look to change colors.</p>
+                  <button type="button" id="cake-switch-custom" class="cake-builder__text-button">Switch to a custom cake</button>
                 </div>
                 <div class="cake-builder__input">
                   <label for="cake-edibility">Edible tiers</label>
@@ -237,7 +248,8 @@
               </section>
 
               <section id="cake-step-color" data-builder-panel aria-labelledby="cake-step-color-heading" hidden>
-                <h3 class="cake-builder__step-title" id="cake-step-color-heading" tabindex="-1" aria-describedby="cake-step-progress">Finish &amp; color</h3>
+                <h3 class="cake-builder__step-title" id="cake-step-color-heading" tabindex="-1" aria-describedby="cake-step-progress">Look</h3>
+                <div id="cake-gallery-colors" hidden></div>
                 <div class="cake-builder__input">
                   <label id="cake-finish-label" for="cake-frosting">Texture</label>
                   <div id="cake-finish-choices" class="cake-builder__choices" role="group" aria-labelledby="cake-finish-label"></div>
@@ -363,6 +375,7 @@
                 <div class="cake-builder__input">
                   <div class="cake-builder__label-row"><label for="cake-notes">Notes for the baker</label><span class="hint" id="cake-notes-count">0 / 300</span></div>
                   <textarea id="cake-notes" rows="2" maxlength="300" aria-describedby="cake-notes-count" placeholder="Anything else the baker should know?"></textarea>
+                  <p id="cake-reference-notes" hidden></p>
                 </div>
                 <details class="cake-builder__estimate">
                   <summary>Itemized estimate</summary>
@@ -454,6 +467,10 @@
     <script src="js/nav.js" defer></script>
     <script src="js/builder-data.js" defer></script>
     <script src="js/builder-catalog.js?v=studio-overhaul" defer></script>
+    <script src="js/gallery-data.js" defer></script>
+    <script src="js/gallery-cakes.js" defer></script>
+    <script src="js/studio-glb.js" defer></script>
+    <script src="js/builder-choices.js" defer></script>
     <script src="js/cake-models.js?v=placement-1" defer></script>
     <script src="js/decoration-pack-data.js?v=decoration-packs" defer></script>
     <script src="js/decoration-catalog.js?v=decoration-packs" defer></script>
@@ -475,5 +492,6 @@
     <script src="js/builder-studio.js?v=studio-polish" defer></script>
     <script src="js/builder-thumbnails.js?v=phase3a" defer></script>
     <script src="js/builder-interface.js?v=studio-overhaul" defer></script>
+    <script src="js/builder-reference.js" defer></script>
   </body>
 </html>

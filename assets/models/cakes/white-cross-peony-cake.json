@@ -1,0 +1,362 @@
+{
+  "assetId": "white-cross-peony-cake",
+  "displayName": "White cross and peony cake",
+  "units": "meters",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "growthAxis": [
+    0,
+    1,
+    0
+  ],
+  "outwardAxis": [
+    0,
+    0,
+    -1
+  ],
+  "boundsWeb": [
+    [
+      -0.27441179752349854,
+      -0.18262936174869537,
+      -0.2674213945865631
+    ],
+    [
+      0.26580366492271423,
+      0.4137561321258545,
+      0.2655678689479828
+    ]
+  ],
+  "dimensionsWebXYZ": [
+    0.5402154624462128,
+    0.5963854938745499,
+    0.5329892635345459
+  ],
+  "stats": {
+    "bytes": 3069792,
+    "triangles": 94852,
+    "vertices": 57419,
+    "primitives": 22,
+    "materials": 22,
+    "nodes": 16,
+    "bounds": [
+      [
+        -0.27441179752349854,
+        -0.18262936174869537,
+        -0.2674213945865631
+      ],
+      [
+        0.26580366492271423,
+        0.4137561321258545,
+        0.2655678689479828
+      ]
+    ],
+    "dimensions": [
+      0.5402154624462128,
+      0.5963854938745499,
+      0.5329892635345459
+    ],
+    "neutralVertexColors": true,
+    "errors": [],
+    "warnings": [],
+    "sha256": "b41e6ce24a87d244b043b90584d8069b78c7a0a00565c885cd858945cf96bef3"
+  },
+  "parts": [
+    {
+      "partId": "cake_board",
+      "label": "Cake board",
+      "group": "board",
+      "nodes": [
+        "board__cake_board"
+      ],
+      "materials": [
+        "MAT__cake_board"
+      ],
+      "defaultColor": "#FFF9ED",
+      "recolorable": true
+    },
+    {
+      "partId": "glass_stand",
+      "label": "Clear fluted pedestal",
+      "group": "stand",
+      "nodes": [
+        "stand__glass_stand"
+      ],
+      "materials": [
+        "MAT__glass_stand"
+      ],
+      "defaultColor": "#FAF9F6",
+      "recolorable": true
+    },
+    {
+      "partId": "table_cloth",
+      "label": "Draped table linen",
+      "group": "cloth",
+      "nodes": [
+        "cloth__table_cloth"
+      ],
+      "materials": [
+        "MAT__table_cloth"
+      ],
+      "defaultColor": "#F7F4F3",
+      "recolorable": true
+    },
+    {
+      "partId": "base_disc_01",
+      "label": "Base disc 01",
+      "group": "body",
+      "nodes": [
+        "body__base_disc_01"
+      ],
+      "materials": [
+        "MAT__base_disc_01"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "base_disc_02",
+      "label": "Base disc 02",
+      "group": "body",
+      "nodes": [
+        "body__base_disc_02"
+      ],
+      "materials": [
+        "MAT__base_disc_02"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_01",
+      "label": "Tier 01",
+      "group": "body",
+      "nodes": [
+        "body__tier_01"
+      ],
+      "materials": [
+        "MAT__tier_01"
+      ],
+      "defaultColor": "#FFF9EE",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_02",
+      "label": "Tier 02",
+      "group": "body",
+      "nodes": [
+        "body__tier_02"
+      ],
+      "materials": [
+        "MAT__tier_02"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "front_cross",
+      "label": "Front cross",
+      "group": "misc",
+      "nodes": [
+        "misc__front_cross"
+      ],
+      "materials": [
+        "MAT__front_cross"
+      ],
+      "defaultColor": "#FFF9E9",
+      "recolorable": true
+    },
+    {
+      "partId": "botanical_relief",
+      "label": "Botanical relief",
+      "group": "misc",
+      "nodes": [
+        "misc__botanical_relief"
+      ],
+      "materials": [
+        "MAT__botanical_relief"
+      ],
+      "defaultColor": "#FBF5E7",
+      "recolorable": true
+    },
+    {
+      "partId": "relief_leaves",
+      "label": "Relief leaves",
+      "group": "leaf",
+      "nodes": [
+        "leaf__relief_leaves"
+      ],
+      "materials": [
+        "MAT__relief_leaves"
+      ],
+      "defaultColor": "#FAF4E4",
+      "recolorable": true
+    },
+    {
+      "partId": "relief_daisy",
+      "label": "Relief daisy",
+      "group": "flower",
+      "nodes": [
+        "flower__relief_daisy"
+      ],
+      "materials": [
+        "MAT__relief_daisy"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "peony_open",
+      "label": "Peony",
+      "group": "flower",
+      "nodes": [
+        "flower__peony_open"
+      ],
+      "materials": [
+        "MAT__peony_open__petals",
+        "MAT__peony_open__center",
+        "MAT__peony_open__stem",
+        "MAT__peony_open__pollen"
+      ],
+      "defaultColor": "#FFD7C2",
+      "recolorable": true
+    },
+    {
+      "partId": "peony_bud",
+      "label": "Peony",
+      "group": "flower",
+      "nodes": [
+        "flower__peony_bud"
+      ],
+      "materials": [
+        "MAT__peony_bud__petals",
+        "MAT__peony_bud__center",
+        "MAT__peony_bud__stem"
+      ],
+      "defaultColor": "#F6CDB5",
+      "recolorable": true
+    },
+    {
+      "partId": "leaf_rose_leaves_compact_01",
+      "label": "Rose leaves \u00b7 compact",
+      "group": "leaf",
+      "nodes": [
+        "leaf__leaf_rose_leaves_compact_01"
+      ],
+      "materials": [
+        "MAT__leaf_rose_leaves_compact_01__Stem_rose_leaves",
+        "MAT__leaf_rose_leaves_compact_01__Leaf_rose_leaves"
+      ],
+      "defaultColor": "#6B6840",
+      "recolorable": true
+    },
+    {
+      "partId": "leaf_curved_01",
+      "label": "Leaf \u00b7 curved",
+      "group": "leaf",
+      "nodes": [
+        "leaf__leaf_curved_01"
+      ],
+      "materials": [
+        "MAT__leaf_curved_01__Leaf_leaf",
+        "MAT__leaf_curved_01__Stem_leaf"
+      ],
+      "defaultColor": "#525F40",
+      "recolorable": true
+    }
+  ],
+  "builderStarter": null,
+  "edition": "web",
+  "spec": {
+    "id": "white-cross-peony-cake",
+    "builderStarter": null,
+    "authorSpace": "Centimeters, right / away / up",
+    "layers": [
+      {
+        "part": "cake_board",
+        "radius": 16.39,
+        "bottom": 0,
+        "height": 3.28,
+        "style": "satin",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "base_disc_01",
+        "radius": 14.07,
+        "bottom": 3.24,
+        "height": 1.18,
+        "style": "rib",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "base_disc_02",
+        "radius": 13.7,
+        "bottom": 4.399,
+        "height": 1.86,
+        "style": "satin",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "tier_01",
+        "radius": 9.92,
+        "bottom": 6.21,
+        "height": 5.71,
+        "style": "rib",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "tier_02",
+        "radius": 9.15,
+        "bottom": 11.89,
+        "height": 19.1,
+        "style": "satin",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      }
+    ],
+    "flowers": [],
+    "assumptions": "Single view reconstruction. Scale, supports, hidden faces and counts beyond visible boundaries are inferred.",
+    "ao": "Neutral vertex AO from 18 global directions, short-range cosine weighting. Glass and neutral stand-ins excluded from color changes."
+  }
+}

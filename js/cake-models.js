@@ -271,6 +271,6 @@
     return modelCache[shape];
   }
 
-  global.CakeGeometry = Object.freeze({ getStack, top, side, regions, isTopExposed, footprintDistance, percentToLocal, decorationPercent, messageLayout, containsFootprint: within });
+  global.CakeGeometry = Object.freeze({ getStack, describe, top, side, regions, isTopExposed, footprintDistance, percentToLocal, decorationPercent, messageLayout, containsFootprint: within });
   global.CAKE_MODELS = Object.freeze({ get round() { return model('round'); }, get square() { return model('square'); } });
 })(window);

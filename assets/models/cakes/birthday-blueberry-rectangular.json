@@ -1,0 +1,258 @@
+{
+  "assetId": "birthday-blueberry-rectangular",
+  "displayName": "Rectangular blueberry and meadow-flower cake",
+  "units": "meters",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "growthAxis": [
+    0,
+    1,
+    0
+  ],
+  "outwardAxis": [
+    0,
+    0,
+    -1
+  ],
+  "boundsWeb": [
+    [
+      -0.1983499974012375,
+      0.0,
+      -0.08865029364824295
+    ],
+    [
+      0.1983499974012375,
+      0.10224923491477966,
+      0.08304999768733978
+    ]
+  ],
+  "dimensionsWebXYZ": [
+    0.396699994802475,
+    0.10224923491477966,
+    0.17170029133558273
+  ],
+  "stats": {
+    "bytes": 3042024,
+    "triangles": 87768,
+    "vertices": 57787,
+    "primitives": 23,
+    "materials": 23,
+    "nodes": 14,
+    "bounds": [
+      [
+        -0.1983499974012375,
+        0.0,
+        -0.08865029364824295
+      ],
+      [
+        0.1983499974012375,
+        0.10224923491477966,
+        0.08304999768733978
+      ]
+    ],
+    "dimensions": [
+      0.396699994802475,
+      0.10224923491477966,
+      0.17170029133558273
+    ],
+    "neutralVertexColors": true,
+    "errors": [],
+    "warnings": [],
+    "sha256": "f0b3ed653469d22313211d6bcd9be09756ae28dcd16d3ed99d41dd9d5ce8d520"
+  },
+  "parts": [
+    {
+      "partId": "cake_board",
+      "label": "Cake board",
+      "group": "board",
+      "nodes": [
+        "board__cake_board"
+      ],
+      "materials": [
+        "MAT__cake_board"
+      ],
+      "defaultColor": "#FAF0D3",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_01",
+      "label": "Tier 01",
+      "group": "body",
+      "nodes": [
+        "body__tier_01"
+      ],
+      "materials": [
+        "MAT__tier_01"
+      ],
+      "defaultColor": "#FFFCE1",
+      "recolorable": true
+    },
+    {
+      "partId": "yellow_bloom_1",
+      "label": "Yellow bloom 1",
+      "group": "flower",
+      "nodes": [
+        "flower__yellow_bloom_1"
+      ],
+      "materials": [
+        "MAT__yellow_bloom_1__petals",
+        "MAT__yellow_bloom_1__pollen"
+      ],
+      "defaultColor": "#FFE663",
+      "recolorable": true
+    },
+    {
+      "partId": "yellow_bloom_2",
+      "label": "Yellow bloom 2",
+      "group": "flower",
+      "nodes": [
+        "flower__yellow_bloom_2"
+      ],
+      "materials": [
+        "MAT__yellow_bloom_2__petals",
+        "MAT__yellow_bloom_2__pollen"
+      ],
+      "defaultColor": "#F5D137",
+      "recolorable": true
+    },
+    {
+      "partId": "yellow_bloom_3",
+      "label": "Yellow bloom 3",
+      "group": "flower",
+      "nodes": [
+        "flower__yellow_bloom_3"
+      ],
+      "materials": [
+        "MAT__yellow_bloom_3__petals",
+        "MAT__yellow_bloom_3__pollen"
+      ],
+      "defaultColor": "#EDBF39",
+      "recolorable": true
+    },
+    {
+      "partId": "yellow_bloom_4",
+      "label": "Yellow bloom 4",
+      "group": "flower",
+      "nodes": [
+        "flower__yellow_bloom_4"
+      ],
+      "materials": [
+        "MAT__yellow_bloom_4__petals",
+        "MAT__yellow_bloom_4__pollen"
+      ],
+      "defaultColor": "#F9D15E",
+      "recolorable": true
+    },
+    {
+      "partId": "yellow_bloom_5",
+      "label": "Yellow bloom 5",
+      "group": "flower",
+      "nodes": [
+        "flower__yellow_bloom_5"
+      ],
+      "materials": [
+        "MAT__yellow_bloom_5__petals",
+        "MAT__yellow_bloom_5__pollen"
+      ],
+      "defaultColor": "#FFDA49",
+      "recolorable": true
+    },
+    {
+      "partId": "white_daisies",
+      "label": "White daisies",
+      "group": "flower",
+      "nodes": [
+        "flower__white_daisies"
+      ],
+      "materials": [
+        "MAT__white_daisies__petals",
+        "MAT__white_daisies__pollen"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "blueberries",
+      "label": "Blueberries",
+      "group": "fruit",
+      "nodes": [
+        "fruit__blueberries"
+      ],
+      "materials": [
+        "MAT__blueberries__wax",
+        "MAT__blueberries__crown"
+      ],
+      "defaultColor": "#354165",
+      "recolorable": true
+    },
+    {
+      "partId": "scattered_pale_petals",
+      "label": "Scattered pale petals",
+      "group": "flower",
+      "nodes": [
+        "flower__scattered_pale_petals"
+      ],
+      "materials": [
+        "MAT__scattered_pale_petals__ivory",
+        "MAT__scattered_pale_petals__mist"
+      ],
+      "defaultColor": "#EEF2F0",
+      "recolorable": true
+    },
+    {
+      "partId": "tiny_blue_blossoms",
+      "label": "Tiny blue blossoms",
+      "group": "flower",
+      "nodes": [
+        "flower__tiny_blue_blossoms"
+      ],
+      "materials": [
+        "MAT__tiny_blue_blossoms__petals",
+        "MAT__tiny_blue_blossoms__center"
+      ],
+      "defaultColor": "#31789F",
+      "recolorable": true
+    },
+    {
+      "partId": "green_stems",
+      "label": "Green stems",
+      "group": "leaf",
+      "nodes": [
+        "leaf__green_stems"
+      ],
+      "materials": [
+        "MAT__green_stems"
+      ],
+      "defaultColor": "#51622D",
+      "recolorable": true
+    },
+    {
+      "partId": "muscari_clusters",
+      "label": "Muscari clusters",
+      "group": "flower",
+      "nodes": [
+        "flower__muscari_clusters"
+      ],
+      "materials": [
+        "MAT__muscari_clusters__bells",
+        "MAT__muscari_clusters__mouth"
+      ],
+      "defaultColor": "#293B74",
+      "recolorable": true
+    }
+  ],
+  "builderStarter": null,
+  "edition": "web",
+  "spec": {
+    "id": "birthday-blueberry-rectangular",
+    "builderStarter": null,
+    "authorSpace": "Centimeters, right / away / up",
+    "layers": [],
+    "flowers": [],
+    "assumptions": "Single view reconstruction. Scale, supports, hidden faces and counts beyond visible boundaries are inferred.",
+    "ao": "Neutral vertex AO from 18 global directions, short-range cosine weighting. Glass and neutral stand-ins excluded from color changes."
+  }
+}

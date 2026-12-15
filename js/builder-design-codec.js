@@ -18,7 +18,9 @@
     'message', 'messageStyle', 'messageLettering', 'messageColor', 'decorations']);
   const PIECE_FIELDS = Object.freeze(['id', 'type', 'x', 'y', 'tier', 'surface', 'variant',
     'u', 'v', 'scale', 'rotation', 'tilt', 'tint']);
-  const COMPACT_FIELDS = Object.freeze(DESIGN_FIELDS.filter(key => key !== 'decorations'));
+  // Append optional fields after all original c4 bits. Old snapshots require none of them.
+  const ALLOWED_FIELDS = [...DESIGN_FIELDS, 'inspiredBy'];
+  const COMPACT_FIELDS = Object.freeze(ALLOWED_FIELDS.filter(key => key !== 'decorations'));
   const own = (o, key) => Object.hasOwn(o, key);
   const record = o => o !== null && typeof o === 'object' && !Array.isArray(o);
   const number = n => typeof n === 'number' && Number.isFinite(n);
@@ -99,7 +101,7 @@
     check(Number.isInteger(capacity) && capacity >= 0 && capacity <= TRANSPORT_PIECES,
       'INVALID_CAPACITY', 'Supply a supported capacity without changing the production limit.');
     const required = partial ? ['shape', 'tiers', 'weight', 'filling', 'color'] : DESIGN_FIELDS;
-    fields(value, DESIGN_FIELDS, required, 'Design');
+    fields(value, ALLOWED_FIELDS, required, 'Design');
     oneOf(value.shape, ['round', 'square'], 'Cake shape');
     range(value.tiers, 1, catalog.maxTiers, 'Tier count', true);
     oneOf(value.weight, ['1kg', '2kg', '3kg'], 'Weight request');
@@ -123,6 +125,8 @@
     validateOptional('tierColors', v => check(Array.isArray(v) &&
       (partial ? v.length <= catalog.maxTiers : v.length === catalog.maxTiers) && v.every(c => c === null || hex(c)),
     'INVALID_COLOR', 'Tier colors must preserve the supported bottom-to-top color slots.'));
+    validateOptional('inspiredBy', ref => check(global.GalleryCakes?.valid(ref),
+      'INVALID_REFERENCE', 'Unknown cake, part or reference color.'));
     validateOptional('decorations', pieces => {
       check(Array.isArray(pieces), 'INVALID_DECORATIONS', 'Decorations must be an array.');
       check(pieces.length <= capacity, 'CAPACITY_EXCEEDED', 'This design exceeds the supported ' + capacity + '-piece limit. No pieces were loaded.',
@@ -146,10 +150,10 @@
   }
   function capture(state) {
     const raw = json.clone(state);
-    fields(raw, [...DESIGN_FIELDS, 'notes', 'selectedId'], DESIGN_FIELDS, 'Builder snapshot');
+    fields(raw, [...ALLOWED_FIELDS, 'notes', 'selectedId'], DESIGN_FIELDS, 'Builder snapshot');
     if (own(raw, 'notes')) string(raw.notes, 300, 'Private notes');
     if (own(raw, 'selectedId')) check(raw.selectedId === null || identity(raw.selectedId), 'INVALID_SELECTION', 'Invalid transient selection.');
-    const design = Object.fromEntries(DESIGN_FIELDS.map(key => [key, raw[key]]));
+    const design = Object.fromEntries(ALLOWED_FIELDS.filter(key=>own(raw,key)).map(key => [key, raw[key]]));
     return validate({ format: FORMAT, version: VERSION, schema: SCHEMA, design, privateData: { notes: raw.notes ?? '' } });
   }
   function toState(document, options) {
@@ -163,7 +167,7 @@
   }
   function migrateLegacy(state, { normalize } = {}) {
     const raw = json.clone(state);
-    fields(raw, [...DESIGN_FIELDS, 'notes', 'selectedId'], ['shape', 'tiers', 'weight', 'filling', 'color'], 'Legacy state');
+    fields(raw, [...ALLOWED_FIELDS, 'notes', 'selectedId'], ['shape', 'tiers', 'weight', 'filling', 'color'], 'Legacy state');
     if (own(raw, 'notes')) string(raw.notes, 300, 'Private notes');
     if (own(raw, 'selectedId')) check(raw.selectedId === null || identity(raw.selectedId), 'INVALID_SELECTION', 'Invalid legacy selection.');
     const design = { ...raw }; delete design.notes; delete design.selectedId;

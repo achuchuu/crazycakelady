@@ -170,15 +170,17 @@
       if (preview.document) requireThat(c.serialize(checkedDocument(preview.document, capacity)) === json,
         'STALE_CART_DESIGN', 'The preview and editable design differ. Nothing was added; try again.');
       const s = c.toState(checked), count = s.decorations.length;
-      const parts = [nameOf(typeof SHAPES === 'undefined' ? [] : SHAPES, s.shape), s.tiers + (s.tiers === 1 ? ' tier' : ' tiers'),
+      const gallery = global.GalleryCakes?.get(s.inspiredBy?.id);
+      const parts = [gallery?.shapeLabel || nameOf(typeof SHAPES === 'undefined' ? [] : SHAPES, s.shape), s.tiers + (s.tiers === 1 ? ' tier' : ' tiers'),
         nameOf(typeof WEIGHTS === 'undefined' ? [] : WEIGHTS, s.weight), nameOf(typeof FILLINGS === 'undefined' ? [] : FILLINGS, s.filling),
-        (typeof COLORS === 'undefined' ? [] : COLORS).find(color => color.hex.toLowerCase() === s.color.toLowerCase())?.name || s.color, count + (count === 1 ? ' decoration' : ' decorations')];
+        gallery?.title || (typeof COLORS === 'undefined' ? [] : COLORS).find(color => color.hex.toLowerCase() === s.color.toLowerCase())?.name || s.color, count + (count === 1 ? ' decoration' : ' decorations')];
       if (s.message) parts.push('Message: ' + s.message);
+      if (s.inspiredBy) parts.push(...global.GalleryCakes.notes(s.inspiredBy));
       if (s.notes) parts.push('Notes: ' + s.notes);
       const validImage = typeof preview.image === 'string' && preview.image.length <= 150000 &&
         (/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=\r\n]+$/.test(preview.image) ||
         /^images\/cake-bases\/preview-(round|square)-([1-5]|tall)\.png$/.test(preview.image));
-      const image = validImage ? preview.image : 'images/cake-bases/preview-' + s.shape + '-' + (s.heightProfile === 'tall' ? 'tall' : s.tiers) + '.png';
+      const image = validImage ? preview.image : gallery?.previewImage || 'images/cake-bases/preview-' + s.shape + '-' + (s.heightProfile === 'tall' ? 'tall' : s.tiers) + '.png';
       const details = typeof preview.details === 'string' ? preview.details : parts.join(' \u00b7 ');
       const reference = quotation(price, preview);
       // No 3000-character truncation. The whole cart write either fits or fails.

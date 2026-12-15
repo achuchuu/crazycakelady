@@ -73,9 +73,10 @@
       }
     }
     y += 36;
-    if (state.notes) {
+    const notes = global.GalleryCakes?.bakerNotes(state) ?? state.notes;
+    if (notes) {
       text('Private notes for the baker', 80, y, '700 30px ' + heading); y += 48;
-      for (const line of lines(state.notes, '30px ' + body, 1440)) { text(line, 80, y, '30px ' + body); y += 42; }
+      for (const line of lines(notes, '30px ' + body, 1440)) { text(line, 80, y, '30px ' + body); y += 42; }
       y += 30;
     }
     const footer = [

@@ -372,6 +372,7 @@
       this._listen(canvas, 'webglcontextlost', event => {
         event.preventDefault();
         this.contextLost = true;
+        this._releaseGallery();
         this.details?.assets?.dispose(false);
         // Lost-context handles cannot be reused. Drop renderer-owned references;
         // CPU asset promises remain owned by the existing shared asset cache.
@@ -575,6 +576,31 @@
       }).catch(() => { });
       return pending;
     }
+    _releaseGallery() {
+      this.galleryRequest?.abort();
+      this.galleryRequest = null;
+      if (!this.gallery) return;
+      const key = this.modelKey();
+      if (!this.contextLost) this.models.get(key)?.dispose();
+      this.models.delete(key);
+    }
+    async _loadGallery() {
+      const key = this.modelKey();
+      const controller = this.galleryRequest = new AbortController();
+      try {
+        const model = await global.GalleryCakes.mount(this.gl, this.gallery.id, controller.signal);
+        if (controller.signal.aborted) {
+          model.dispose();
+          throw controller.signal.reason;
+        }
+        model.colors(this.gallery.partColors);
+        this.models.set(key, model);
+        return model;
+      } catch (error) {
+        if (controller.signal.aborted) throw error;
+        throw Error('This Gallery cake could not load in 3D.');
+      }
+    }
     async select(shape, tiers, profile = 'standard') {
       const desired = selection(shape, tiers), token = ++this.requestVersion;
       this.profile = profile === 'tall' && desired.tiers === 1 ? 'tall' : 'standard';
@@ -582,7 +608,7 @@
       if (!this.models.has(this.modelKey()))
         this.onStatus('Loading 3D cake…', false);
       try {
-        const model = await this._load(desired.shape, this.profile);
+        const model = this.gallery ? await this._loadGallery() : await this._load(desired.shape, this.profile);
         if (this.disposed || this.contextLost || token !== this.requestVersion)
           return this.getSelection();
         if (model.meshes.length <= desired.tiers)
@@ -610,7 +636,7 @@
           }
         }
         if (this.autoFitStructure) {
-          this._setCameraStructure(target);
+          this._setCameraStructure(model.parts || target);
           this._updateCameraDetails({ constrain: false });
           this._refreshFitBaseline();
           this._reanchor();
@@ -641,13 +667,28 @@
     }
     getSelection() { return { ...this.selection }; }
     getView() { return { ...this.view }; }
-    modelKey(shape = this.selection.shape, profile = this.profile) {
-      return shape + (profile === 'tall' ? '-tall' : '');
+    modelKey(shape, profile = this.profile) {
+      if (shape === undefined && this.gallery) return 'gallery:' + this.gallery.id;
+      return (shape ?? this.selection.shape) + (profile === 'tall' ? '-tall' : '');
     }
     getRotationMatrix() { return matMul(rotateX(this.view.pitch), rotateY(this.view.yaw)); }
     // Builder owns the design. Only a different shape/tier selection changes
     // which cached meshes are drawn; color and weight update uniforms/transforms.
     update(state) {
+      const changedBase = this.gallery?.id !== state.inspiredBy?.id;
+      if (changedBase) {
+        this._releaseGallery();
+        this.current = [];
+        this.transition = null;
+        this._invalidateScene();
+        this.view.zoom = DEFAULT_VIEW.zoom;
+        this.view.yaw = state.inspiredBy ? 0 : DEFAULT_VIEW.yaw;
+      }
+      this.gallery = state.inspiredBy;
+      if (this.gallery && !changedBase) {
+        this.models.get(this.modelKey())?.colors(this.gallery.partColors);
+        this.requestDraw();
+      }
       // A committed snapshot supersedes any temporary render-only preview.
       this.clearDecorationPreview();
       this.setWeight(state.weight);
@@ -655,7 +696,10 @@
       const tierColors = Array.from({ length: global.BuilderCatalog?.maxTiers || 3 }, (_, i) => normalizeColor(state.tierColors?.[i]));
       const frosting = this.frostings.find(item => item.id === state.frosting);
       const finish = frosting ? [frosting.grain, frosting.ridges, frosting.sheen] : [0, 0, 1];
-      const details = { decorations: state.decorations || [], message: state.message || '', messageStyle: state.messageStyle || 'plaque', ...(state.message ? {messageLettering:state.messageLettering,messageColor:state.messageColor,surfaceColor:tierColors[Math.max(0,Number(state.tiers)-1)] || normalizeColor(state.color) || this.color} : {}) };
+      const body = this.gallery && global.GalleryCakes.get(this.gallery.id).tiers.at(-1);
+      const surfaceColor = body ? this.gallery.partColors[body.partId] || body.defaultColor
+        : tierColors[Math.max(0,Number(state.tiers)-1)] || normalizeColor(state.color) || this.color;
+      const details = { decorations: state.decorations || [], message: state.message || '', messageStyle: state.messageStyle || 'plaque', ...(state.message ? {messageLettering:state.messageLettering,messageColor:state.messageColor,surfaceColor} : {}) };
       const pattern = frosting?.pattern || 0;
       if (JSON.stringify([tierColors, finish, details, pattern]) !== JSON.stringify([this.tierColors, this.finish, this.detailState, this.pattern])) {
         this.tierColors = tierColors;
@@ -666,8 +710,9 @@
       }
       const next = selection(state.shape, state.tiers);
       const profile = state.heightProfile === 'tall' && next.tiers === 1 ? 'tall' : 'standard';
-      if (next.shape !== this.selection.shape || next.tiers !== this.selection.tiers || profile !== this.profile) {
-        return this.select(next.shape, next.tiers, profile);
+      if (changedBase || next.shape !== this.selection.shape || next.tiers !== this.selection.tiers || profile !== this.profile) {
+        this.ready = this.select(next.shape, next.tiers, profile);
+        return this.ready;
       }
       return Promise.resolve(this.getSelection());
     }
@@ -989,6 +1034,7 @@
           return;
         input.focus({ preventScroll: true });
         input.setPointerCapture(event.pointerId);
+        this.galleryTap = this.gallery && !this.pointers.size && [0, 2].includes(global.Builder?.getStep());
         this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, type: event.pointerType });
         this._reanchor();
       });
@@ -1040,7 +1086,15 @@
           return;
         if (input.hasPointerCapture(event.pointerId))
           input.releasePointerCapture(event.pointerId);
+        const tap = this.galleryTap && event.type === 'pointerup' && !this.gesture?.axis;
+        this.galleryTap = false;
         this._reanchor();
+        if (tap && this.gallery) {
+          const rect = input.getBoundingClientRect();
+          const hit = this.pick(event.clientX - rect.left, event.clientY - rect.top);
+          if (hit?.partId) input.dispatchEvent(new CustomEvent('gallery:part',
+            {detail: {id:this.gallery.id, partId:hit.partId}}));
+        }
       };
       this._listen(input, 'pointerup', end);
       this._listen(input, 'pointercancel', end);
@@ -1265,14 +1319,18 @@
       const visibleOpacity = new Map(visible.map(item => [item.mesh, item.opacity]));
       gl.useProgram(this.program);
       gl.uniformMatrix4fv(this.loc.mvp, false, mvp);
-      gl.uniformMatrix3fv(this.loc.rotation, false, new Float32Array([
+      const orientation = new Float32Array([
         rotation[0], rotation[1], rotation[2], rotation[4], rotation[5], rotation[6],
         rotation[8], rotation[9], rotation[10]
-      ]));
+      ]);
+      gl.uniformMatrix3fv(this.loc.rotation, false, orientation);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      visible.filter(item => item.opacity >= .9999).forEach(item => this._drawMesh(item.mesh, 1, visibleOpacity));
+      if (modelToDraw?.draw) {
+        modelToDraw.draw(mvp, orientation);
+        gl.useProgram(this.program);
+      } else visible.filter(item => item.opacity >= .9999).forEach(item => this._drawMesh(item.mesh, 1, visibleOpacity));
       const mv = matMul(view, model);
       const depth = mesh => mv[2] * mesh.center[0] + mv[6] * mesh.center[1]
         + mv[10] * mesh.center[2] + mv[14];
@@ -1601,11 +1659,14 @@
         limit = distance;
         hit = { id: item.owner || null, kind, tier: item.anchorTier || null, distance,
           point: ray.origin.map((value, axis) => value + ray.direction[axis] * distance), approximate };
+        if (kind === 'cake' && item.id) hit.partId = item.id;
       };
       const opacity = new Map(this._weightsAt(performance.now()).map(item => [item.mesh, item.opacity]));
-      const surfaces = this.models.get(this.modelKey()).meshes;
-      for (const [mesh, alpha] of opacity) {
-        if (alpha <= .95 || rayBox(ray.origin, ray.direction, mesh.bounds, limit) === null) continue;
+      const { meshes:surfaces, parts } = this.models.get(this.modelKey());
+      // Use the same camera ray and depth limit for Gallery pieces (including
+      // locked foreground objects) and editable attachments.
+      for (const mesh of parts || opacity.keys()) {
+        if ((!parts && opacity.get(mesh) <= .95) || rayBox(ray.origin, ray.direction, mesh.bounds, limit) === null) continue;
         accept(rayTriangles(ray.origin, ray.direction, mesh.vertices, mesh.indices, 3, limit), mesh, 'cake');
       }
       this._visitProxyCandidates(ray.origin, ray.direction, limit, (item, near) => {
@@ -1703,6 +1764,7 @@
       if (this.disposed)
         return;
       this.disposed = true;
+      this._releaseGallery();
       this.generation++;
       this.requestVersion++;
       if (this.frameId !== null)

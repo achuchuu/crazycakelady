@@ -1,0 +1,375 @@
+{
+  "assetId": "tulip-vase-cake",
+  "displayName": "Tilted vase and white tulip cake",
+  "units": "meters",
+  "attachmentOrigin": [
+    0,
+    0,
+    0
+  ],
+  "growthAxis": [
+    0,
+    1,
+    0
+  ],
+  "outwardAxis": [
+    0,
+    0,
+    -1
+  ],
+  "boundsWeb": [
+    [
+      -0.29840087890625,
+      -0.1985948383808136,
+      -0.2907993793487549
+    ],
+    [
+      0.2890402376651764,
+      0.582216203212738,
+      0.28878381848335266
+    ]
+  ],
+  "dimensionsWebXYZ": [
+    0.5874411165714264,
+    0.7808110415935516,
+    0.5795831978321075
+  ],
+  "stats": {
+    "bytes": 2786992,
+    "triangles": 88430,
+    "vertices": 49925,
+    "primitives": 39,
+    "materials": 39,
+    "nodes": 17,
+    "bounds": [
+      [
+        -0.29840087890625,
+        -0.1985948383808136,
+        -0.2907993793487549
+      ],
+      [
+        0.2890402376651764,
+        0.582216203212738,
+        0.28878381848335266
+      ]
+    ],
+    "dimensions": [
+      0.5874411165714264,
+      0.7808110415935516,
+      0.5795831978321075
+    ],
+    "neutralVertexColors": true,
+    "errors": [],
+    "warnings": [],
+    "sha256": "5d66966c1526b10814ca61c7a8dbafe56e020682bdee7764d96bab61a9ecca52"
+  },
+  "parts": [
+    {
+      "partId": "cake_board",
+      "label": "Cake board",
+      "group": "board",
+      "nodes": [
+        "board__cake_board"
+      ],
+      "materials": [
+        "MAT__cake_board"
+      ],
+      "defaultColor": "#FFF9EE",
+      "recolorable": true
+    },
+    {
+      "partId": "glass_stand",
+      "label": "Clear fluted pedestal",
+      "group": "stand",
+      "nodes": [
+        "stand__glass_stand"
+      ],
+      "materials": [
+        "MAT__glass_stand"
+      ],
+      "defaultColor": "#FAF9F6",
+      "recolorable": true
+    },
+    {
+      "partId": "table_cloth",
+      "label": "Draped table linen",
+      "group": "cloth",
+      "nodes": [
+        "cloth__table_cloth"
+      ],
+      "materials": [
+        "MAT__table_cloth"
+      ],
+      "defaultColor": "#F7F4F3",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_01",
+      "label": "Tier 01",
+      "group": "body",
+      "nodes": [
+        "body__tier_01"
+      ],
+      "materials": [
+        "MAT__tier_01"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "tier_02",
+      "label": "Tier 02",
+      "group": "body",
+      "nodes": [
+        "body__tier_02"
+      ],
+      "materials": [
+        "MAT__tier_02"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "tilted_vase",
+      "label": "Tilted vase",
+      "group": "body",
+      "nodes": [
+        "body__tilted_vase"
+      ],
+      "materials": [
+        "MAT__tilted_vase"
+      ],
+      "defaultColor": "#FFFDF2",
+      "recolorable": true
+    },
+    {
+      "partId": "white_tulip_1",
+      "label": "Tulip",
+      "group": "flower",
+      "nodes": [
+        "flower__white_tulip_1"
+      ],
+      "materials": [
+        "MAT__white_tulip_1__petals",
+        "MAT__white_tulip_1__center",
+        "MAT__white_tulip_1__stem"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "white_tulip_2",
+      "label": "Tulip",
+      "group": "flower",
+      "nodes": [
+        "flower__white_tulip_2"
+      ],
+      "materials": [
+        "MAT__white_tulip_2__petals",
+        "MAT__white_tulip_2__center",
+        "MAT__white_tulip_2__stem"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "white_tulip_3",
+      "label": "Tulip",
+      "group": "flower",
+      "nodes": [
+        "flower__white_tulip_3"
+      ],
+      "materials": [
+        "MAT__white_tulip_3__petals",
+        "MAT__white_tulip_3__center",
+        "MAT__white_tulip_3__stem"
+      ],
+      "defaultColor": "#FFFCF6",
+      "recolorable": true
+    },
+    {
+      "partId": "arching_dark_sprig",
+      "label": "Arching dark sprig",
+      "group": "leaf",
+      "nodes": [
+        "leaf__arching_dark_sprig"
+      ],
+      "materials": [
+        "MAT__arching_dark_sprig__stem",
+        "MAT__arching_dark_sprig__flower"
+      ],
+      "defaultColor": "#39402B",
+      "recolorable": true
+    },
+    {
+      "partId": "leaf_lavender_short_filler_01",
+      "label": "Lavender \u00b7 short_filler",
+      "group": "leaf",
+      "nodes": [
+        "leaf__leaf_lavender_short_filler_01"
+      ],
+      "materials": [
+        "MAT__leaf_lavender_short_filler_01__Stem_lavender",
+        "MAT__leaf_lavender_short_filler_01__Leaf_lavender",
+        "MAT__leaf_lavender_short_filler_01__Blossom_Calyx",
+        "MAT__leaf_lavender_short_filler_01__Blossom_Lavender"
+      ],
+      "defaultColor": "#6B6840",
+      "recolorable": true
+    },
+    {
+      "partId": "cat_1",
+      "label": "Cat 1",
+      "group": "figure",
+      "nodes": [
+        "figure__cat_1"
+      ],
+      "materials": [
+        "MAT__cat_1__coat",
+        "MAT__cat_1__markings",
+        "MAT__cat_1__eyes",
+        "MAT__cat_1__nose"
+      ],
+      "defaultColor": "#CD9C60",
+      "recolorable": false
+    },
+    {
+      "partId": "cat_2",
+      "label": "Cat 2",
+      "group": "figure",
+      "nodes": [
+        "figure__cat_2"
+      ],
+      "materials": [
+        "MAT__cat_2__coat",
+        "MAT__cat_2__markings",
+        "MAT__cat_2__eyes",
+        "MAT__cat_2__nose"
+      ],
+      "defaultColor": "#FAF7EB",
+      "recolorable": false
+    },
+    {
+      "partId": "cat_3",
+      "label": "Cat 3",
+      "group": "figure",
+      "nodes": [
+        "figure__cat_3"
+      ],
+      "materials": [
+        "MAT__cat_3__coat",
+        "MAT__cat_3__markings",
+        "MAT__cat_3__eyes",
+        "MAT__cat_3__nose"
+      ],
+      "defaultColor": "#FFF7DC",
+      "recolorable": false
+    },
+    {
+      "partId": "cat_4",
+      "label": "Cat 4",
+      "group": "figure",
+      "nodes": [
+        "figure__cat_4"
+      ],
+      "materials": [
+        "MAT__cat_4__coat",
+        "MAT__cat_4__markings",
+        "MAT__cat_4__eyes",
+        "MAT__cat_4__nose"
+      ],
+      "defaultColor": "#FFFAED",
+      "recolorable": false
+    },
+    {
+      "partId": "vase_small_flower",
+      "label": "Vase small flower",
+      "group": "flower",
+      "nodes": [
+        "flower__vase_small_flower"
+      ],
+      "materials": [
+        "MAT__vase_small_flower__petal",
+        "MAT__vase_small_flower__heart"
+      ],
+      "defaultColor": "#855F6A",
+      "recolorable": true
+    }
+  ],
+  "builderStarter": null,
+  "edition": "web",
+  "spec": {
+    "id": "tulip-vase-cake",
+    "builderStarter": null,
+    "authorSpace": "Centimeters, right / away / up",
+    "layers": [
+      {
+        "part": "cake_board",
+        "radius": 17.93,
+        "bottom": 0,
+        "height": 3.49,
+        "style": "satin",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "tier_01",
+        "radius": 15.24,
+        "bottom": 3.43,
+        "height": 5.68,
+        "style": "rough",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          0,
+          0
+        ]
+      },
+      {
+        "part": "tier_02",
+        "radius": 8.17,
+        "bottom": 9.02,
+        "height": 16.84,
+        "style": "plaster",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "baseXY": [
+          -0.48,
+          0
+        ]
+      },
+      {
+        "part": "tilted_vase",
+        "radius": 6.69,
+        "bottom": 26.06,
+        "height": 11.94,
+        "style": "rough",
+        "axis": [
+          0.345,
+          0.019,
+          0.938
+        ],
+        "baseXY": [
+          4.02,
+          -0.19
+        ]
+      }
+    ],
+    "flowers": [],
+    "assumptions": "Single view reconstruction. Scale, supports, hidden faces and counts beyond visible boundaries are inferred.",
+    "ao": "Neutral vertex AO from 18 global directions, short-range cosine weighting. Glass and neutral stand-ins excluded from color changes."
+  }
+}
