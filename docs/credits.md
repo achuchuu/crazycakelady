@@ -1,17 +1,17 @@
 # Credits and acknowledgements
 
-Every outside asset used on the site is listed here. Kate keeps this file up to date.
+Kate compiled the original photo and artwork credits. The [project credits](THIRD-PARTY.md) also cover the 3D assets and their permission records.
 
 ## Photos
 
 All cake photos belong to **Crazy Cake Lady** and are used with the owner's permission.
 They were saved from the studio's Facebook page (https://www.facebook.com/crazycakeladyiloilo)
-on 2026-11-20, then resized and compressed by Kate. Each photo has two files: a large version
-(1000px wide, for the lightbox and hero) and a `-thumb` version (400x500, cropped).
+on 2026-11-20, then resized and compressed by Kate. For the original lightbox and hero, Kate prepared
+a large version of each photo (up to 1000px wide) and a cropped 400 × 500px thumbnail with the suffix `-thumb.jpg`.
 
-Proof of permission: screenshot pending; it will be saved in `docs/evidence/` once Kate adds it.
+The team reports permission to use the photos. Kate’s screenshot of the approval is still pending in [the evidence folder](evidence/).
 
-All 37 photos below appear on the Gallery page. Some also appear on Home or About.
+Kate prepared these 37 photos for the original Gallery. Home and About still use the selections listed below. The [current Gallery](../cakes.html) uses Stacey’s [11 catalog photos](#cakes-page-photos).
 
 | Files (in `images/gallery/`) | Also used on |
 |---|---|
@@ -64,9 +64,9 @@ The photos are credited here rather than under each picture on the pages.
 
 ## Cakes page photos
 
-11 photos on the Cakes page (`images/cakes/`), added by Stacey on 2026-11-23. Each one is from a
+Stacey added the 11 Gallery photos in `images/cakes/` on 2026-11-23. Each one is from a
 Crazy Cake Lady Facebook post, used with permission (confirmed by Stacey, 2026-11-23). The post
-for each photo is listed in `docs/offerings.md`, in the same order. Each file is 800 x 600 `.webp`.
+for each photo is listed in [the offerings list](offerings.md), in the same order. Each file is 800 x 600 `.webp`.
 
 | File (in `images/cakes/`) | Cake |
 |---|---|
@@ -82,16 +82,16 @@ for each photo is listed in `docs/offerings.md`, in the same order. Each file is
 | `custom-mech.webp` | 10. Mech-themed custom cake |
 | `custom-star-wars.webp` | 11. Star Wars-themed three-tier custom cake |
 
+The table keeps the original photo titles. For cake 6, the listing describes three tiers. The [builder](../js/builder/logic/gallery.js) counts two cake tiers and treats the tilted vase as a separate part.
+
 Cakes 9 to 11 show characters owned by other companies (Moana, Star Wars). They are the studio's
 own posted cakes; the owner should confirm she is fine with us showing them.
 
-`images/custom-cake.webp` (the cart picture for builder designs) is an illustration drawn by
-Stacey with AI help, not a photo of a real cake.
+Stacey created `images/custom-cake.webp` with AI assistance as a placeholder illustration for the original cart.
 
 ## Builder decorations
 
-8 original SVG drawings by Kate, made with AI help (Claude) on 2026-11-23, for the Cake Builder's
-decoration step. Our own work, in the site's colors.
+Kate created these eight original SVG drawings with Claude on 2026-11-23 for the builder’s decoration step. They remain part of the team’s design work. Personalize uses the separate [3D decoration packs](THIRD-PARTY.md#visual-sources).
 
 | File (in `images/decorations/`) |
 |---|
@@ -109,7 +109,8 @@ decoration step. Our own work, in the site's colors.
 | File | What it is | Source |
 |---|---|---|
 | `images/favicon.svg` | small two-tier cake icon | drawn by Shanti with AI help (Claude) |
-| `images/cake-bases/` | 3D cake models for the builder | made by Jehna (Blender exports plus generated tiers, see `docs/jehna.md`) |
+| `images/cake-bases/` | Still previews of the earlier cake bases | Jehna’s earlier work included Blender exports and generated tiers. The current builder [generates standard tiers in JavaScript](../js/builder/viewer/cake.js). |
+| `assets/models/cakes/` | Gallery cake models | Modeled in Blender by Jehna using the studio’s cake photographs as references. See [Jehna’s report](jehna.md#my-work-in-blender). |
 
 ## Freebies illustrations
 
@@ -154,8 +155,7 @@ Prices and delivery rates come from the studio's own published guides, saved in 
 - `price-guide-big-events-2025-10.jpg`: Big Events price guide, dated October 2025
 - `delivery-rates.jpg`: delivery rates (undated)
 
-All prices are shown on the site as "starts at" prices, with the guide's date and its note that
-prices may change without notice.
+The studio’s guides give starting prices that may change without notice. Gallery listings are priced on inquiry. The [builder](jehna.md#details-that-mattered-to-me) separates known amounts, sample extras and choices that require a custom quote.
 
 ## AI assistance
 
@@ -167,4 +167,4 @@ Every member used AI and logged it in their own file, as the course requires:
 | Shanti | Claude Code | `docs/shanti.md` |
 | Stacey | AI assistant | `docs/stacey.md` |
 | Danielle | Claude | `docs/danielle.md` |
-| Jehna | AI assistant | `docs/jehna.md` |
+| Jehna | ChatGPT, Codex and Claude | [Design a Cake](jehna.md#ai-assistance) |
